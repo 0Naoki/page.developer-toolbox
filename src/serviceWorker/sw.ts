@@ -1,5 +1,5 @@
 /** 一覧の静的ファイルだけを保存するSW。消去通知を受けた後は、補充・保存を再開しない。 */
-import { cacheName, classifyRequest, isOwnCache, matchesHash, navigationFile, relativePath, trustedHeaders, type OfflineManifest } from './logic';
+import { cacheName, classifyRequest, isOwnCache, matchesHash, navigationFile, pathInScope, trustedHeaders, type OfflineManifest } from './logic';
 
 declare const __OFFLINE_MANIFEST__: OfflineManifest;
 declare const self: ServiceWorkerGlobalScope;
@@ -13,9 +13,9 @@ let clearing = false;
 let repaired = false;
 const abort = new AbortController();
 
-/** ネットワーク経由の取得も同じ範囲に限り、リダイレクト・Cookie・リファラーを送らない。 */
+/** ネットワーク経由の取得も同じ範囲に限り、リダイレクト・Cookie・リファラーを送らない。画面の読み込みのクエリはそのまま送る。 */
 function network(url: string): Promise<Response> {
-  if (relativePath(url, scope) === null) return Promise.reject(new Error('範囲外の取得です'));
+  if (pathInScope(url, scope) === null) return Promise.reject(new Error('範囲外の取得です'));
   return fetch(new Request(url, { cache: 'reload', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', signal: abort.signal }));
 }
 
@@ -26,9 +26,21 @@ async function verified(path: string): Promise<Response | undefined> {
     const response = await caches.match(url, { cacheName: name });
     if (!response) return undefined;
     const bytes = await response.arrayBuffer();
-    if (!await matchesHash(bytes, files.get(path) ?? '')) return undefined;
+    if (!await matchesHash(bytes, files.get(path) ?? '')) {
+      await discard(url);
+      return undefined;
+    }
     return new Response(bytes, { headers: trustedHeaders(path) });
   } catch { return undefined; }
+}
+
+/**
+ * 照合に合わない項目を消す。消去の通知の後は、削除したキャッシュを開き直して作り直さないよう何もしない。
+ * 確認と登録を同期で行うため、消去の通知は、この削除が終わってから応答する。
+ */
+function discard(url: string): Promise<unknown> {
+  if (clearing) return Promise.resolve();
+  return track((async () => { await (await caches.open(name)).delete(url); })());
 }
 
 /** 全ファイルを照合して保存する。削除後に遅い補充が名前を作り直さないよう、消去時は完了まで待つ。 */
@@ -77,7 +89,7 @@ self.addEventListener('message', (event) => {
 self.addEventListener('fetch', (event) => {
   const kind = classifyRequest(event.request, scope, paths);
   if (kind === 'passthrough') return;
-  const path = relativePath(event.request.url, scope) ?? '';
+  const path = pathInScope(event.request.url, scope) ?? '';
   if (kind === 'precached') {
     event.respondWith((async () => (await verified(path)) ?? network(event.request.url))());
     return;

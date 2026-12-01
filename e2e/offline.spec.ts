@@ -24,6 +24,9 @@ test('オフラインで、まだ開いていない全ツールとライセン�
   await context.setOffline(true);
   const offlineResponse = await page.reload();
   expect(offlineResponse?.headers()['x-content-type-options']).toBe('nosniff');
+  /** 共有リンクに付く追跡用のクエリがあっても開ける */
+  await page.goto('./?utm_source=share');
+  await expect(page.getByRole('heading', { level: 1, name: '開発者向けユーティリティ', exact: true })).toBeVisible();
   await page.goto('./unknown/nested/path');
   await expect(page.getByRole('heading', { level: 1, name: '開発者向けユーティリティ', exact: true })).toBeVisible();
   for (const tool of toolCatalog) {

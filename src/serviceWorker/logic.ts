@@ -7,20 +7,27 @@ export const cachePrefix = (scope: string): string => `${OFFLINE_CACHE_PREFIX}${
 export const cacheName = (scope: string, version: string): string => `${cachePrefix(scope)}${version}`;
 export const isOwnCache = (name: string, scope: string): boolean => name.startsWith(cachePrefix(scope));
 
-/** クエリ・フラグメント・範囲外の要求は一覧のファイルと同一視しない。 */
-export function relativePath(url: string, scope: string): string | null {
+/** 同じオリジンで範囲内のURLだけ、範囲からの相対パスを返す。クエリは見ない（画面の読み込みの判定に使う）。 */
+export function pathInScope(url: string, scope: string): string | null {
   const parsed = new URL(url);
   const base = new URL(scope);
-  if (parsed.origin !== base.origin || !parsed.pathname.startsWith(base.pathname) || parsed.search || parsed.hash) return null;
+  if (parsed.origin !== base.origin || !parsed.pathname.startsWith(base.pathname)) return null;
   return parsed.pathname.slice(base.pathname.length);
 }
 
+/** クエリ・フラグメント・範囲外の要求は一覧のファイルと同一視しない。 */
+export function relativePath(url: string, scope: string): string | null {
+  const parsed = new URL(url);
+  if (parsed.search || parsed.hash) return null;
+  return pathInScope(url, scope);
+}
+
+/** 画面の読み込みは、共有リンクに付く追跡用のクエリがあってもオフラインで開けるよう、クエリを見ずに範囲だけで判定する。 */
 export function classifyRequest(request: { url: string; method: string; mode: string }, scope: string, files: ReadonlySet<string>): 'navigate' | 'precached' | 'passthrough' {
   if (request.method !== 'GET') return 'passthrough';
+  if (request.mode === 'navigate') return pathInScope(request.url, scope) === null ? 'passthrough' : 'navigate';
   const path = relativePath(request.url, scope);
-  if (path === null) return 'passthrough';
-  if (request.mode === 'navigate') return 'navigate';
-  return files.has(path) ? 'precached' : 'passthrough';
+  return path !== null && files.has(path) ? 'precached' : 'passthrough';
 }
 
 /** 一覧にある文書の直接表示はその文書を返し、画面の入口と未知のパスには入口のHTMLを返す。 */

@@ -29,7 +29,7 @@ async function environment(t) {
     open: async (name) => {
       if (!storage.has(name)) storage.set(name, new Map());
       const entries = storage.get(name);
-      return { put: async (url, value) => entries.set(url, value.clone()) };
+      return { put: async (url, value) => entries.set(url, value.clone()), delete: async (url) => entries.delete(url) };
     },
     match: async (url, options) => storage.get(options.cacheName)?.get(url)?.clone(),
   };
@@ -146,4 +146,33 @@ test('同じ一覧のSWの更新に失敗しても、使用中のキャッシュ
   const navigation = env.emit('fetch', { request: env.request('./', 'navigate') });
   assert.equal(await (await navigation.response).text(), env.html);
   await navigation.done;
+});
+
+test('追跡用のクエリが付いた画面の読み込みも、オンラインではそのまま取得し、オフラインでは保存版を返す', async (t) => {
+  const env = await environment(t);
+  await env.emit('install').done;
+  const online = env.emit('fetch', { request: env.request('./?utm_source=share', 'navigate') });
+  assert.equal(await (await online.response).text(), env.html);
+  await online.done;
+  assert.equal(env.requests.at(-1).url, env.scope + '?utm_source=share');
+  env.setOffline(true);
+  for (const path of ['./?utm_source=share', 'index.html?x=1']) {
+    const page = env.emit('fetch', { request: env.request(path, 'navigate') });
+    assert.equal(await (await page.response).text(), env.html);
+    await page.done;
+  }
+  const nested = env.emit('fetch', { request: env.request('unknown/nested?x=1', 'navigate') });
+  assert.equal((await nested.response).headers.get('Location'), env.scope);
+  await nested.done;
+});
+
+test('照合に合わないキャッシュの項目を消し、ネットワークの応答で入れ直さない', async (t) => {
+  const env = await environment(t);
+  await env.emit('install').done;
+  const entries = [...env.storage.values()][0];
+  entries.set(env.scope + 'app.js', new Response('self.tampered = true;'));
+  const asset = env.emit('fetch', { request: env.request('app.js') });
+  assert.equal(await (await asset.response).text(), 'self.original = true;');
+  assert.equal(entries.has(env.scope + 'app.js'), false);
+  assert.equal(env.storage.size, 1);
 });

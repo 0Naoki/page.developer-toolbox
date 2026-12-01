@@ -430,3 +430,34 @@ it('オフライン用の消去を先に待ち、失敗しても入力を消し�
   unsubscribe();
   vi.unstubAllGlobals();
 });
+
+it('通知を受けたタブと起動時の照合では、オフライン用のデータに触れない', async () => {
+  /** Cache Storage とSWの登録はオリジンで共有するため、消すのは消去を始めたタブだけ。通知のたびに消すと、再読み込みで登録し直したSWまで消える */
+  vi.resetModules();
+  const local = memoryStorage({ [`${APP_PREFIX}event:clear`]: 'after' });
+  const session = memoryStorage({ [`${INPUT_PREFIX}json`]: 'old', [`${APP_PREFIX}event:tab-generation`]: 'before' });
+  const target = new EventTarget();
+  let receive: ((event: { data: string }) => void) | null = null;
+  vi.stubGlobal('window', target);
+  vi.stubGlobal('localStorage', local);
+  vi.stubGlobal('sessionStorage', session);
+  vi.stubGlobal('navigator', {});
+  vi.stubGlobal('BroadcastChannel', class {
+    close = () => undefined;
+    set onmessage(callback: (event: { data: string }) => void) { receive = callback; }
+  });
+  const { prepareStorage, subscribeClearData } = await import('./index');
+  /** 起動時の照合：世代のずれで、このタブの入力だけを消す */
+  prepareStorage(['json']);
+  expect(session.getItem(`${INPUT_PREFIX}json`)).toBeNull();
+  const listener = vi.fn();
+  const unsubscribe = subscribeClearData(listener);
+  /** 別タブからの通知：storage イベントと BroadcastChannel の両方 */
+  local.setItem(`${APP_PREFIX}event:clear`, 'later');
+  target.dispatchEvent(Object.assign(new Event('storage'), { key: `${APP_PREFIX}event:clear`, newValue: 'later', storageArea: local }));
+  (receive as unknown as (event: { data: string }) => void)({ data: 'clear' });
+  await vi.waitFor(() => expect(listener).toHaveBeenCalledWith({ ok: true }));
+  expect(clearOfflineData).not.toHaveBeenCalled();
+  unsubscribe();
+  vi.unstubAllGlobals();
+});

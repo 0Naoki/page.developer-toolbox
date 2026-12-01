@@ -1,6 +1,6 @@
 /** オフラインで保存・返却してよい要求と、配置先ごとのキャッシュ境界を検査する。 */
 import { describe, expect, it } from 'vitest';
-import { cacheName, classifyRequest, isOwnCache, matchesHash, navigationFile, relativePath, trustedHeaders } from './logic';
+import { cacheName, classifyRequest, isOwnCache, matchesHash, navigationFile, pathInScope, relativePath, trustedHeaders } from './logic';
 
 const scope = 'https://example.test/toolbox/';
 const files = new Set(['index.html', 'assets/main.js', 'THIRD_PARTY_LICENSES.txt']);
@@ -14,7 +14,12 @@ describe('要求とキャッシュの境界', () => {
       expect(classifyRequest(request(path), scope, files)).toBe('passthrough');
     }
     expect(classifyRequest(request('assets/main.js', 'cors', 'POST'), scope, files)).toBe('passthrough');
-    expect(classifyRequest(request('./?q=value', 'navigate'), scope, files)).toBe('passthrough');
+    /** 共有リンクに付く追跡用のクエリがあっても、範囲内の画面の読み込みはオフラインで開ける */
+    for (const path of ['./?utm_source=share', 'index.html?x=1', 'unknown/nested?x=1']) expect(classifyRequest(request(path, 'navigate'), scope, files)).toBe('navigate');
+    for (const path of ['/toolbox?x=1', '/toolbox-other/', 'https://other.test/toolbox/']) expect(classifyRequest(request(path, 'navigate'), scope, files)).toBe('passthrough');
+    expect(classifyRequest(request('./', 'navigate', 'POST'), scope, files)).toBe('passthrough');
+    expect(pathInScope(new URL('index.html?x=1', scope).href, scope)).toBe('index.html');
+    expect(relativePath(new URL('index.html?x=1', scope).href, scope)).toBeNull();
     expect(relativePath(new URL('./', scope).href, scope)).toBe('');
     expect(navigationFile('THIRD_PARTY_LICENSES.txt', files)).toBe('THIRD_PARTY_LICENSES.txt');
     expect(navigationFile('unknown', files)).toBe('index.html');
