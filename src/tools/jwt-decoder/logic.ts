@@ -1,7 +1,7 @@
 import { base64ToBytes } from '../../lib/bytes';
 import { parseJsonSource, serializeJsonTree, stringifyNode, type JsonNode } from '../../lib/jsonTree';
 import { MAX_DATE_MS } from '../../lib/time/timezone';
-import { formatJstLabeled, jstZoneLabel, relativeFrom, showsMillis } from '../../lib/time/dateTimeFormat';
+import { formatJstParts, relativeFrom, showsMillis } from '../../lib/time/dateTimeFormat';
 import { TIME_CLAIMS, headerWarnings, isNumericDate, millisWarning, timeClaimTypeWarnings, type HeaderWarning } from './diagnostics';
 import { errorMessage } from '../../lib/errors';
 
@@ -192,9 +192,8 @@ export function parseJwt(token: string): ParsedJwt {
       /** 範囲外の値で日時の書式が例外を投げると、ほかの部分も表示できなくなるため、この項目だけ日時を出さない */
       if (!Number.isFinite(ms) || Math.abs(ms) > MAX_DATE_MS) return { name: k, label: LABELS[k], epoch, epochText, jst: null, zone: null, ms: null };
       const date = new Date(ms);
-      const zone = jstZoneLabel(date);
-      const labeled = formatJstLabeled(date, showsMillis(date));
-      return { name: k, label: LABELS[k], epoch, epochText, jst: labeled.slice(0, -(zone.length + 1)), zone, ms };
+      const { text: jst, zone } = formatJstParts(date, showsMillis(date));
+      return { name: k, label: LABELS[k], epoch, epochText, jst, zone, ms };
     });
 
   return {
