@@ -157,7 +157,7 @@ test('cron式：意味と次回の実行日時を JST で表示し、式を読�
   await page.getByRole('group', { name: '形式' }).getByRole('button', { name: 'EventBridge', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('6項目');
   await page.getByRole('textbox', { name: 'cron式', exact: true }).fill('0 0 31 2 ? *');
-  await expect(page.getByText('200年先まで探しましたが', { exact: false })).toBeVisible();
+  await expect(page.getByText('基準日時の年から200年後の年末までの範囲に、この式の実行日時が見つかりません', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('textbox', { name: 'cron式', exact: true })).toHaveValue('0 0 31 2 ? *');
 });

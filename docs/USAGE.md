@@ -89,7 +89,7 @@ JWTデコーダーのヘッダ・ペイロード、Base64 のデコード結果�
 |---|---|---|---|
 | Base64 / URLエンコード | <!-- limit:base64.input:start -->テキスト800万単位<!-- limit:base64.input:end -->、<!-- limit:base64.file:start -->ファイル5 MiB<!-- limit:base64.file:end --> | <!-- limit:base64.preview:start -->出力は先頭50,000単位<!-- limit:base64.preview:end -->（テキストのコピーは全文）。入れ替えは逆方向の入力上限内のテキスト出力に対応。16進ダンプは先頭<!-- limit:base64.hex:start -->16 KiB<!-- limit:base64.hex:end -->分を表示・コピーし、全体は「ファイルに保存」で取り出す。data: URI の <!-- limit:base64.mime:start -->MIME タイプの表示は先頭256単位の抜粋<!-- limit:base64.mime:end --> | <!-- limit:base64.sync:start -->10万単位を超える<!-- limit:base64.sync:end -->テキストは Worker で変換し、10秒で打ち切る |
 | 進数変換・ビット演算 | <!-- limit:radix.digits:start -->4,096桁<!-- limit:radix.digits:end -->。<!-- limit:radix.float:start -->浮動小数点の欄は1,000単位<!-- limit:radix.float:end -->。<!-- limit:radix.shift:start -->シフト量は0〜4,096<!-- limit:radix.shift:end --> | — | — |
-| cron式の解説 | <!-- limit:cron.input:start -->1,000単位<!-- limit:cron.input:end --> | — | 実行日時は<!-- limit:cron.years:start -->200年先<!-- limit:cron.years:end -->まで探す（日時で表せる上限の275760年9月13日を超えたら、そこで探索を終える） |
+| cron式の解説 | <!-- limit:cron.input:start -->1,000単位<!-- limit:cron.input:end --> | — | 実行日時は、式を読むタイムゾーンでの基準日時の年から<!-- limit:cron.years:start -->200年後の年末<!-- limit:cron.years:end -->まで探す。日時の有効範囲を超えたら探索を終える |
 | UNIX時間の期間計算 | <!-- limit:epoch.duration-input:start -->期間は1,000単位<!-- limit:epoch.duration-input:end -->まで | — | 年・月・日・経過ミリ秒を単位ごとに整数として合算し、安全な整数の範囲外はエラー |
 | 和暦 ⇔ 西暦 | 明治6年（<!-- limit:wareki.minimum:start -->1873年）1月1日以降<!-- limit:wareki.minimum:end --> | — | — |
 | 営業日計算 | <!-- limit:business.ordinal:start -->第n営業日は1〜31の整数<!-- limit:business.ordinal:end -->。<!-- limit:business.span:start -->期間30年<!-- limit:business.span:end -->まで。n営業日後は<!-- limit:business.offset:start -->±3,000営業日<!-- limit:business.offset:end -->まで。祝日は<!-- limit:business.holiday-years:start -->1980〜2099年<!-- limit:business.holiday-years:end --> | 期間内の平日以外の休みは<!-- limit:business.preview:start -->先頭100件を表示<!-- limit:business.preview:end -->し、残りの件数を示す（全件はコピーで取り出す） | — |
@@ -295,7 +295,9 @@ JavaScriptの文字列には、UTF-8で表せない「対になっていない�
   - 符号は次の符号まで引き継ぎます。`-1d 24h` は1日と24時間を引き、`-1d +24h` は1日を引いて24時間を足します。途中で日時の範囲を超えても、経過時間との相殺後が範囲内なら返します。たとえば UTC の上限に `1d -24h` を足すと元の時刻になります。範囲外の中間時刻の時差は、その範囲の端で得られる値を使います。
   - 有効範囲は UTC の `-271821-04-20T00:00:00.000Z` から `+275760-09-13T00:00:00.000Z` までです。たとえば `Asia/Tokyo` で `+275760-09-12T00:00:00.000Z` に `1d` を足すと、上限の日時になります。タイムゾーンで見た日付や時刻がこの表記を超えていても、実際の時刻が範囲内なら計算できます。
 - **cron式の解説**の「式を組み立てる」では、何分ごと・毎時・毎日・毎週・毎月と時刻を選ぶと、今の形式の書き方で式を作ります。曜日は `MON` などの名前で書きます。形式によって日曜を 0 と数えるか 1 と数えるかが違っても、同じ曜日になるようにするためです。
-- **cron式の解説**の夏時間の扱いは、飛ばされる時刻は実行せず、2回ある時刻は1回目だけ実行するものとして計算します。実際の動作は実装によって異なります。実行される日時が200年先まで見つからない式は「実行されない」と表示します。Spring の `@Scheduled` は Quartz に似ていますが、曜日の数字が異なる（日曜が 0）ため、曜日は `MON` などの名前で書いてください。
+- **cron式の解説**の夏時間の扱いは、飛ばされる時刻は実行せず、2回ある時刻は1回目だけ実行するものとして計算します。実際の動作は実装によって異なります。
+  式を読むタイムゾーンでの基準日時の年から200年後の年末まで探索し、実行日時が見つからなければその旨を表示します。
+  Spring の `@Scheduled` は Quartz に似ていますが、曜日の数字が異なる（日曜が 0）ため、曜日は `MON` などの名前で書いてください。
 - Kubernetes の CronJob は形式で **Kubernetes** を選びます。
   - `5/15 * * * *` は毎時5・20・35・50分、`?` は `*` と同じです。
   - 曜日は0〜6（日〜土）で、7・逆順の範囲・`L`・`W`・`#` は受け付けません。

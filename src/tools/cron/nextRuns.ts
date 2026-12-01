@@ -4,7 +4,7 @@ import { JST_ZONE } from '../../lib/time/timezone';
 import { DateRangeError, NonexistentTimeError, nonexistentGapEnd, utcOf, wallOf, zonedToUtc, type Wall, type Zone } from '../../lib/time/timezone';
 import { fieldOf, isDayOrWeekday, type CronExpression, type CronField, type FieldName } from './parse';
 
-/** この年数の先まで探して見つからなければ「実行されない」とする（2月29日と曜日の組み合わせや、年の指定も見つかる長さ） */
+/** 基準日時の年から、この年数だけ後の年末まで探索する。日時の有効範囲を超えた候補で探索を終える。 */
 export const SEARCH_YEARS = 200;
 
 /** day（その月にある日）が土日なら、同じ月の中で最も近い平日 */
