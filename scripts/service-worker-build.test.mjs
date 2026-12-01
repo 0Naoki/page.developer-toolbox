@@ -14,7 +14,7 @@ test('一覧のパスは、ブラウザがそのファイルを要求すると�
     assert.equal(urlPathOf(name), requested(name), name);
   }
   /** ファイル名のままでは区切りと読まれる文字は、符号化した参照と一致させる */
-  for (const [name, reference] of [['100%.txt', '100%25.txt'], ['q?.txt', 'q%3F.txt'], ['h#.txt', 'h%23.txt'], ['back\\slash.txt', 'back%5Cslash.txt']]) {
+  for (const [name, reference] of [['100%.txt', '100%25.txt'], ['q?.txt', 'q%3F.txt'], ['h#.txt', 'h%23.txt'], ['back\\slash.txt', 'back%5Cslash.txt'], ['trailing ', 'trailing%20'], ['tab\tname.txt', 'tab%09name.txt'], ['line\nbreak.txt', 'line%0Abreak.txt']]) {
     assert.equal(urlPathOf(name), requested(reference), name);
   }
 });
@@ -26,11 +26,12 @@ test('一覧は配信フォルダのファイル名から作り、名前の記�
     await writeFile(join(folder, 'icons/[logo].png'), 'png');
     await writeFile(join(folder, 'a+b@c.txt'), 'text');
     const expected = ['a+b@c.txt', 'icons/[logo].png'];
-    /** Windows ではファイル名に `:`・`\` を使えないため、POSIX でだけ作る */
+    /** Windows ではファイル名に `:`・`\`・制御文字・末尾の空白を使えないため、POSIX でだけ作る */
     if (process.platform !== 'win32') {
-      await writeFile(join(folder, 'a:b.txt'), 'colon');
-      await writeFile(join(folder, 'back\\slash.txt'), 'backslash');
-      expected.push('a:b.txt', 'back%5Cslash.txt');
+      for (const [name, path] of [['a:b.txt', 'a:b.txt'], ['back\\slash.txt', 'back%5Cslash.txt'], ['trailing ', 'trailing%20'], ['tab\tname.txt', 'tab%09name.txt'], ['line\nbreak.txt', 'line%0Abreak.txt']]) {
+        await writeFile(join(folder, name), name);
+        expected.push(path);
+      }
     }
     assert.deepEqual((await offlineManifest(folder)).files.map((file) => file.path), expected.sort());
   } finally { await rm(folder, { recursive: true, force: true }); }

@@ -9,12 +9,13 @@ const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 /**
  * 配信フォルダからの相対パスを、ブラウザが要求の URL の pathname に書く表記にそろえる（SW は pathname と一覧を照合する）。
  * encodeURIComponent だと `[`・`]`・`+`・`@`・`,` なども符号化され、それらを含むファイルの要求が一覧に一致しない。
- * URL の解析に任せたうえで、ファイル名のままでは区切りと読まれる `%`・`?`・`#`・`\` だけを先に符号化する。
+ * URL の解析に任せたうえで、ファイル名のままでは区切りと読まれる `%`・`?`・`#`・`\` と、解析で取り除かれる空白・制御文字
+ * （末尾の空白、名前の中のタブ・改行など）だけを先に符号化する。
  * `a:b.txt` の `a:` をスキームと読まないよう、`./` を付けて相対パスとして解決する（SW 側の logic.ts の fileUrl と同じ）。
  *
  * @param name - `/` で区切った、配信フォルダからの相対パス。
  */
-export const urlPathOf = (name) => new URL(`./${name.split('/').map((segment) => segment.replace(/[%?#\\]/g, encodeURIComponent)).join('/')}`, 'https://example.invalid/').pathname.slice(1);
+export const urlPathOf = (name) => new URL(`./${name.split('/').map((segment) => segment.replace(/[%?#\\\x00-\x20\x7f]/g, encodeURIComponent)).join('/')}`, 'https://example.invalid/').pathname.slice(1);
 
 /** 配信フォルダ内の通常ファイルを再帰的に全件収集する。隠しファイルやテスト資材も対象で、SW自身だけは循環するため除く。 */
 export async function offlineManifest(directory) {
