@@ -45,6 +45,9 @@ export function isOwnClient(origin: string, clientUrl: string | null, scope: str
   return origin === new URL(scope).origin && clientUrl !== null && pathInScope(clientUrl, scope) !== null;
 }
 
+/** 一覧のパスの絶対 URL。`a:b.txt` の `a:` をスキームと読まないよう、範囲からの相対パスとして解決する。 */
+export const fileUrl = (path: string, scope: string): string => new URL(`./${path}`, scope).href;
+
 /** 一覧にある文書の直接表示はその文書を返し、画面の入口と未知のパスには入口のHTMLを返す。 */
 export const navigationFile = (path: string, files: ReadonlySet<string>): string => files.has(path) ? path : 'index.html';
 

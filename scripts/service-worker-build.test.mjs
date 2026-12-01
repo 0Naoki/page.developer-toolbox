@@ -9,14 +9,31 @@ import { offlineManifest, urlPathOf, writeServiceWorker } from './service-worker
 test('一覧のパスは、ブラウザがそのファイルを要求するときの pathname と同じ表記にする', () => {
   const base = 'https://example.test/toolbox/';
   /** HTML などからファイル名のまま参照したときに、ブラウザが要求する URL の pathname（範囲からの相対） */
-  const requested = (reference) => new URL(reference, base).pathname.slice(new URL(base).pathname.length);
-  for (const name of ['index.html', 'icons/[logo].png', 'a+b,c@d:e.txt', "it's (1)!~*.txt", 'space name.txt', '日本語.txt']) {
+  const requested = (reference) => new URL(`./${reference}`, base).pathname.slice(new URL(base).pathname.length);
+  for (const name of ['index.html', 'icons/[logo].png', 'a+b,c@d:e.txt', 'a:b.txt', 'icons/c:d.png', "it's (1)!~*.txt", 'space name.txt', '日本語.txt']) {
     assert.equal(urlPathOf(name), requested(name), name);
   }
   /** ファイル名のままでは区切りと読まれる文字は、符号化した参照と一致させる */
   for (const [name, reference] of [['100%.txt', '100%25.txt'], ['q?.txt', 'q%3F.txt'], ['h#.txt', 'h%23.txt'], ['back\\slash.txt', 'back%5Cslash.txt']]) {
     assert.equal(urlPathOf(name), requested(reference), name);
   }
+});
+
+test('一覧は配信フォルダのファイル名から作り、名前の記号を区切りやスキームと読まない', async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'dev-toolbox-offline-names-'));
+  try {
+    await mkdir(join(folder, 'icons'));
+    await writeFile(join(folder, 'icons/[logo].png'), 'png');
+    await writeFile(join(folder, 'a+b@c.txt'), 'text');
+    const expected = ['a+b@c.txt', 'icons/[logo].png'];
+    /** Windows ではファイル名に `:`・`\` を使えないため、POSIX でだけ作る */
+    if (process.platform !== 'win32') {
+      await writeFile(join(folder, 'a:b.txt'), 'colon');
+      await writeFile(join(folder, 'back\\slash.txt'), 'backslash');
+      expected.push('a:b.txt', 'back%5Cslash.txt');
+    }
+    assert.deepEqual((await offlineManifest(folder)).files.map((file) => file.path), expected.sort());
+  } finally { await rm(folder, { recursive: true, force: true }); }
 });
 
 test('静的ファイルを並べ替え、SW自身を除外し、同じ入力から同じSWを作る', async () => {

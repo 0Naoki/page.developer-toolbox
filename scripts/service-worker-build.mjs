@@ -1,7 +1,7 @@
 /** 配信する静的ファイルを列挙・照合し、依存を持たない固定名のSWを書き出す。 */
 import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
-import { resolve, join, relative } from 'node:path';
+import { resolve, join } from 'node:path';
 import { build } from 'vite';
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -10,25 +10,29 @@ const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
  * 配信フォルダからの相対パスを、ブラウザが要求の URL の pathname に書く表記にそろえる（SW は pathname と一覧を照合する）。
  * encodeURIComponent だと `[`・`]`・`+`・`@`・`,` なども符号化され、それらを含むファイルの要求が一覧に一致しない。
  * URL の解析に任せたうえで、ファイル名のままでは区切りと読まれる `%`・`?`・`#`・`\` だけを先に符号化する。
+ * `a:b.txt` の `a:` をスキームと読まないよう、`./` を付けて相対パスとして解決する（SW 側の logic.ts の fileUrl と同じ）。
+ *
+ * @param name - `/` で区切った、配信フォルダからの相対パス。
  */
-export const urlPathOf = (name) => new URL(name.split('/').map((segment) => segment.replace(/[%?#\\]/g, encodeURIComponent)).join('/'), 'https://example.invalid/').pathname.slice(1);
+export const urlPathOf = (name) => new URL(`./${name.split('/').map((segment) => segment.replace(/[%?#\\]/g, encodeURIComponent)).join('/')}`, 'https://example.invalid/').pathname.slice(1);
 
 /** 配信フォルダ内の通常ファイルを再帰的に全件収集する。隠しファイルやテスト資材も対象で、SW自身だけは循環するため除く。 */
 export async function offlineManifest(directory) {
   const files = [];
-  const visit = async (folder) => {
+  /** 相対パスはフォルダ名を `/` でつないで作る。OS のパスを置き換えると、POSIX のファイル名の `\` まで区切りになるため */
+  const visit = async (folder, segments) => {
     for (const entry of await readdir(folder, { withFileTypes: true })) {
       const path = join(folder, entry.name);
       if (entry.isSymbolicLink()) throw new Error('配信フォルダにシンボリックリンクは置けません');
-      if (entry.isDirectory()) await visit(path);
+      if (entry.isDirectory()) await visit(path, [...segments, entry.name]);
       else if (entry.isFile()) {
-        const name = relative(directory, path).replaceAll('\\', '/');
+        const name = [...segments, entry.name].join('/');
         if (name === 'sw.js') continue;
         files.push({ path: urlPathOf(name), sha256: sha256(await readFile(path)) });
       }
     }
   };
-  await visit(directory);
+  await visit(directory, []);
   files.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
   return { version: sha256(JSON.stringify(files)).slice(0, 16), files };
 }

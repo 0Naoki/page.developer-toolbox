@@ -1,5 +1,5 @@
 /** 一覧の静的ファイルだけを保存するSW。消去通知を受けた後は、補充・保存を再開しない。 */
-import { cacheName, classifyRequest, CLEAR_MESSAGE, isOwnCache, isOwnClient, matchesHash, navigationFile, pathInScope, STOPPED_MESSAGE, trustedHeaders, type OfflineManifest } from './logic';
+import { cacheName, classifyRequest, CLEAR_MESSAGE, fileUrl, isOwnCache, isOwnClient, matchesHash, navigationFile, pathInScope, STOPPED_MESSAGE, trustedHeaders, type OfflineManifest } from './logic';
 
 declare const __OFFLINE_MANIFEST__: OfflineManifest;
 declare const self: ServiceWorkerGlobalScope;
@@ -22,7 +22,7 @@ function network(url: string): Promise<Response> {
 /** 読めないキャッシュは未取得として扱う。読み出しでは空のキャッシュを作らない。 */
 async function verified(path: string): Promise<Response | undefined> {
   try {
-    const url = new URL(path, scope).href;
+    const url = fileUrl(path, scope);
     const response = await caches.match(url, { cacheName: name });
     if (!response) return undefined;
     const bytes = await response.arrayBuffer();
@@ -50,7 +50,7 @@ async function populate(install: boolean): Promise<void> {
   for (const [path, hash] of files) {
     if (clearing) return;
     if (!install && await verified(path)) continue;
-    const url = new URL(path, scope).href;
+    const url = fileUrl(path, scope);
     const response = await network(url);
     if (!response.ok) throw new Error('静的ファイルを取得できません');
     const bytes = await response.arrayBuffer();

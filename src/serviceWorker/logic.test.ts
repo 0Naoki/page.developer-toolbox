@@ -1,6 +1,6 @@
 /** オフラインで保存・返却してよい要求と、配置先ごとのキャッシュ境界を検査する。 */
 import { describe, expect, it } from 'vitest';
-import { cacheName, classifyRequest, isOwnCache, isOwnClient, matchesHash, navigationFile, pathInScope, relativePath, trustedHeaders } from './logic';
+import { cacheName, classifyRequest, fileUrl, isOwnCache, isOwnClient, matchesHash, navigationFile, pathInScope, relativePath, trustedHeaders } from './logic';
 
 const scope = 'https://example.test/toolbox/';
 const files = new Set(['index.html', 'assets/main.js', 'THIRD_PARTY_LICENSES.txt']);
@@ -23,6 +23,11 @@ describe('要求とキャッシュの境界', () => {
     expect(relativePath(new URL('./', scope).href, scope)).toBe('');
     expect(navigationFile('THIRD_PARTY_LICENSES.txt', files)).toBe('THIRD_PARTY_LICENSES.txt');
     expect(navigationFile('unknown', files)).toBe('index.html');
+    /** コロンを含む名前もスキームと読まず、要求の pathname と同じパスに戻る */
+    for (const path of ['a:b.txt', 'icons/[logo].png', 'index.html']) {
+      expect(fileUrl(path, scope)).toBe(`${scope}${path}`);
+      expect(classifyRequest({ url: fileUrl(path, scope), mode: 'cors', method: 'GET' }, scope, new Set([path]))).toBe('precached');
+    }
   });
   it('消去の通知は、同じ配置先のページからだけ受け付ける', () => {
     expect(isOwnClient('https://example.test', 'https://example.test/toolbox/#/json', scope)).toBe(true);
