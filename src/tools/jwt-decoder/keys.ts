@@ -46,8 +46,7 @@ export function shortSecretWarning(alg: unknown, bytes: Uint8Array): string | nu
     : null;
 }
 
-/** 公開鍵の読み込み */
-
+/** 検証に使う公開鍵（SPKI の DER か JWK）と、画面に示す読み込み元 */
 export type PublicKey =
   | { format: 'spki'; der: Uint8Array<ArrayBuffer>; source: string }
   | { format: 'jwk'; jwk: Record<string, unknown>; source: string };

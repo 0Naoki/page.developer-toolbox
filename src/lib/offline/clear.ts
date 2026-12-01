@@ -1,5 +1,5 @@
 /** 自分の範囲のSWとキャッシュだけを消す。非同期処理を、入力の消去を行うロックの外で完了させる。 */
-import { isOwnCache } from '../../serviceWorker/logic';
+import { CLEAR_MESSAGE, isOwnCache, STOPPED_MESSAGE } from '../../serviceWorker/logic';
 import { offlineScope } from './serviceWorkerPolicy';
 
 const CLEAR_TIMEOUT = 5000;
@@ -16,8 +16,8 @@ function stop(worker: ServiceWorker, milliseconds: number): Promise<boolean> {
       resolve(success);
     };
     const timer = setTimeout(() => finish(false), milliseconds);
-    channel.port1.onmessage = (event) => { if (event.data === 'stopped') finish(true); };
-    try { worker.postMessage('dev-toolbox:offline:clear', [channel.port2]); } catch { finish(false); }
+    channel.port1.onmessage = (event) => { if (event.data === STOPPED_MESSAGE) finish(true); };
+    try { worker.postMessage(CLEAR_MESSAGE, [channel.port2]); } catch { finish(false); }
   });
 }
 

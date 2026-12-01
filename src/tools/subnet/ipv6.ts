@@ -165,8 +165,7 @@ export function formatCount(n: bigint): string {
   return `2^${n.toString(2).length - 1}（${exact}）`;
 }
 
-/** 種別 */
-
+/** 特別な用途のアドレス範囲と、その名前・根拠の RFC */
 type Special6 = { cidr: string; label: string; rfc?: string };
 
 /** 特別な用途のアドレス（IANA IPv6 Special-Purpose Address Registry などから、よく使うもの） */
@@ -201,8 +200,6 @@ export function kindOf6(start: bigint, end: bigint = start): { kinds: { label: s
   if (overlapping.length === 0) return { kinds: [{ label: '未割り当て・予約（IETF）' }], partial: false };
   return { kinds: overlapping.map(toKind), partial: true };
 }
-
-/** 一覧（重複チェック・分割・集約） */
 
 /** IPv6 の CIDR を1行ずつ読む（IPv4 の行は読み飛ばす）。行の残りは名前、# の後ろはコメント */
 export const parseCidrList6 = (text: string): ParsedCidrList<bigint> => parseCidrListIn(IPV6, text);

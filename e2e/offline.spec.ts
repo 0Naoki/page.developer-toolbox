@@ -5,9 +5,12 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
 import { CROSS_BROWSER } from './tags';
-import { toolCatalog } from '../src/toolCatalog';
+import { clickClearAll, TOOLS } from './app';
 
 test.use({ serviceWorkers: 'allow' });
+
+/** オフラインでも入口のHTMLから画面を組み立てられたこと */
+const expectHome = (page: Page) => expect(page.getByRole('heading', { level: 1, name: '開発者向けユーティリティ', exact: true })).toBeVisible();
 
 /** installが全ファイルの保存を終えてから有効化され、次の読み込みを制御できることを待つ。 */
 async function ready(page: Page) {
@@ -26,12 +29,12 @@ test('オフラインで、まだ開いていない全ツールとライセン�
   expect(offlineResponse?.headers()['x-content-type-options']).toBe('nosniff');
   /** 共有リンクに付く追跡用のクエリがあっても開ける */
   await page.goto('./?utm_source=share');
-  await expect(page.getByRole('heading', { level: 1, name: '開発者向けユーティリティ', exact: true })).toBeVisible();
+  await expectHome(page);
   await page.goto('./unknown/nested/path');
-  await expect(page.getByRole('heading', { level: 1, name: '開発者向けユーティリティ', exact: true })).toBeVisible();
-  for (const tool of toolCatalog) {
-    await page.goto(`./#/${tool.id}`);
-    await expect(page.getByRole('heading', { level: 1, name: tool.name, exact: true })).toBeVisible();
+  await expectHome(page);
+  for (const [id, name] of TOOLS) {
+    await page.goto(`./#/${id}`);
+    await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible();
   }
   await page.goto('./THIRD_PARTY_LICENSES.txt');
   await expect(page.locator('body')).toContainText('React');
@@ -46,7 +49,7 @@ test('書き換えられた入口JSを実行せず、オンラインから取得
     await cache.put(script, new Response('window.__tampered = true;', { headers: { 'Content-Type': 'text/javascript' } }));
   });
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1, name: '開発者向けユーティリティ', exact: true })).toBeVisible();
+  await expectHome(page);
   expect(await page.evaluate(() => '__tampered' in window)).toBe(false);
 });
 
@@ -66,7 +69,7 @@ test('本文が同じでも、キャッシュに足されたRefreshヘッダを�
   await context.setOffline(true);
   const response = await page.reload();
   expect(response?.headers()['refresh']).toBeUndefined();
-  await expect(page.getByRole('heading', { level: 1, name: '開発者向けユーティリティ', exact: true })).toBeVisible();
+  await expectHome(page);
 });
 
 test('全消去で自分の登録とキャッシュを消し、他サイトのキャッシュは残す', CROSS_BROWSER, async ({ page, context }) => {
@@ -78,12 +81,10 @@ test('全消去で自分の登録とキャッシュを消し、他サイトの�
   await context.addInitScript(() => {
     ServiceWorkerContainer.prototype.register = async () => undefined as unknown as ServiceWorkerRegistration;
   });
-  await page.getByRole('button', { name: '保存データをすべて消去', exact: true }).click();
-  await Promise.all([
-    page.waitForEvent('framenavigated', (frame) => frame === page.mainFrame()),
-    page.getByRole('button', { name: 'もう一度押すと消去します', exact: true }).click(),
-  ]);
-  await page.waitForLoadState('load');
+  /** 2回押しは共通の手順で行う（Playwright の操作として2回押すと、負荷で2回目が遅れたときに確認の表示が戻って押し損ねる） */
+  const reloaded = page.waitForEvent('load');
+  await clickClearAll(page);
+  await reloaded;
   await expect.poll(() => page.evaluate(async () => ({
     registered: Boolean(await navigator.serviceWorker.getRegistration(new URL('./', document.baseURI).href)),
     controlled: navigator.serviceWorker.controller !== null,

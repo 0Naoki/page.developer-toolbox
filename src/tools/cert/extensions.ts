@@ -83,8 +83,7 @@ function readGeneralName(n: Node | undefined): GeneralName {
   }
 }
 
-/** 拡張 */
-
+/** 証明書・CSR の拡張1つ。values は画面に表示する値 */
 export type Extension = {
   oid: string; name: string; critical: boolean; values: string[];
   /** OCTET STRING の全文。元の入力を参照し、未知・不正・重複の拡張も失わない。 */

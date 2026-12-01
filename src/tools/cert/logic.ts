@@ -43,8 +43,7 @@ const SIGNATURE_ALGORITHMS: Record<string, string> = {
   '1.3.101.113': 'Ed448',
 };
 
-/** 共通の部品 */
-
+/** 公開鍵のアルゴリズム名・鍵長（不明なら null）・画面に表示する説明 */
 export type PublicKeyInfo = { algorithm: string; bits: number | null; detail: string };
 
 function bitLength(v: Uint8Array): number {
@@ -93,8 +92,6 @@ function readAlgorithm(n: Node | undefined): string {
   const seq = assertTag(n, TAG.SEQUENCE, '署名アルゴリズム');
   return oidName(SIGNATURE_ALGORITHMS, readOid(assertTag(seq.children[0], TAG.OID, '署名アルゴリズム')));
 }
-
-/** 証明書と CSR */
 
 /** 署名の検証に使う部品。証明書も CSR も「本体・署名アルゴリズム・署名」の3つが並ぶ */
 export type Signed = {

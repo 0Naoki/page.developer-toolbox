@@ -1,9 +1,13 @@
 /** オフライン用の一覧・要求の振り分け・キャッシュの所属と本文の照合。ブラウザの画面や保存処理には依存しない。 */
 export type OfflineManifest = { version: string; files: { path: string; sha256: string }[] };
-export const OFFLINE_CACHE_PREFIX = 'dev-toolbox:offline:';
+const OFFLINE_CACHE_PREFIX = 'dev-toolbox:offline:';
+
+/** 全消去を始めたタブがSWへ補充の停止を求める通知と、進行中の保存を終えたSWの応答。 */
+export const CLEAR_MESSAGE = 'dev-toolbox:offline:clear';
+export const STOPPED_MESSAGE = 'stopped';
 
 /** Cache Storage はオリジンで共有するため、同じアプリの別の配置先も区別する。 */
-export const cachePrefix = (scope: string): string => `${OFFLINE_CACHE_PREFIX}${encodeURIComponent(new URL(scope).pathname)}:`;
+const cachePrefix = (scope: string): string => `${OFFLINE_CACHE_PREFIX}${encodeURIComponent(new URL(scope).pathname)}:`;
 export const cacheName = (scope: string, version: string): string => `${cachePrefix(scope)}${version}`;
 export const isOwnCache = (name: string, scope: string): boolean => name.startsWith(cachePrefix(scope));
 

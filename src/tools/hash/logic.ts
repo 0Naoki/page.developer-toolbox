@@ -67,8 +67,7 @@ export function sameHash(expected: string, actualHex: string, actualBase64: stri
   return hex === actualHex || e === actualBase64;
 }
 
-/** MD5 (RFC 1321) */
-
+/** MD5（RFC 1321）の各ステップの左回転量 */
 const S = [
   7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 4, 11,
   16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21,

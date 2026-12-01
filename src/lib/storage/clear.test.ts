@@ -11,8 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearOfflineData } from '../offline/clear';
 vi.mock('../offline/clear', () => ({ clearOfflineData: vi.fn(async () => true) }));
 beforeEach(() => { vi.mocked(clearOfflineData).mockReset().mockResolvedValue(true); });
-import { APP_PREFIX } from './io';
-import { INPUT_PREFIX } from './io';
+import { APP_PREFIX, INPUT_PREFIX } from './io';
 import { memoryStorage } from './memory.fixtures';
 
 /**

@@ -1,5 +1,5 @@
 /** 一覧の静的ファイルだけを保存するSW。消去通知を受けた後は、補充・保存を再開しない。 */
-import { cacheName, classifyRequest, isOwnCache, matchesHash, navigationFile, pathInScope, trustedHeaders, type OfflineManifest } from './logic';
+import { cacheName, classifyRequest, CLEAR_MESSAGE, isOwnCache, matchesHash, navigationFile, pathInScope, STOPPED_MESSAGE, trustedHeaders, type OfflineManifest } from './logic';
 
 declare const __OFFLINE_MANIFEST__: OfflineManifest;
 declare const self: ServiceWorkerGlobalScope;
@@ -81,10 +81,10 @@ self.addEventListener('activate', (event) => {
   })());
 });
 self.addEventListener('message', (event) => {
-  if (event.data !== 'dev-toolbox:offline:clear') return;
+  if (event.data !== CLEAR_MESSAGE) return;
   clearing = true;
   abort.abort();
-  event.waitUntil(Promise.allSettled([...pending]).then(() => { event.ports[0]?.postMessage('stopped'); }));
+  event.waitUntil(Promise.allSettled([...pending]).then(() => { event.ports[0]?.postMessage(STOPPED_MESSAGE); }));
 });
 self.addEventListener('fetch', (event) => {
   const kind = classifyRequest(event.request, scope, paths);
