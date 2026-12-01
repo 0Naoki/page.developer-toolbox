@@ -1,5 +1,5 @@
 /** 一覧の静的ファイルだけを保存するSW。消去通知を受けた後は、補充・保存を再開しない。 */
-import { cacheName, classifyRequest, CLEAR_MESSAGE, isOwnCache, matchesHash, navigationFile, pathInScope, STOPPED_MESSAGE, trustedHeaders, type OfflineManifest } from './logic';
+import { cacheName, classifyRequest, CLEAR_MESSAGE, isOwnCache, isOwnClient, matchesHash, navigationFile, pathInScope, STOPPED_MESSAGE, trustedHeaders, type OfflineManifest } from './logic';
 
 declare const __OFFLINE_MANIFEST__: OfflineManifest;
 declare const self: ServiceWorkerGlobalScope;
@@ -81,7 +81,9 @@ self.addEventListener('activate', (event) => {
   })());
 });
 self.addEventListener('message', (event) => {
-  if (event.data !== CLEAR_MESSAGE) return;
+  /** 同じオリジンのほかの配置先のページから補充を止められないよう、送り元が自分の範囲のページのときだけ受け付ける */
+  const clientUrl = event.source !== null && 'url' in event.source ? event.source.url : null;
+  if (event.data !== CLEAR_MESSAGE || !isOwnClient(event.origin, clientUrl, scope)) return;
   clearing = true;
   abort.abort();
   event.waitUntil(Promise.allSettled([...pending]).then(() => { event.ports[0]?.postMessage(STOPPED_MESSAGE); }));

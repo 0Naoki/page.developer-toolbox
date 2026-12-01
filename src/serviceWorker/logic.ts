@@ -34,6 +34,17 @@ export function classifyRequest(request: { url: string; method: string; mode: st
   return path !== null && files.has(path) ? 'precached' : 'passthrough';
 }
 
+/**
+ * 消去の通知を受け付けてよい送り元か。SWへの通知は同じオリジンのページからしか届かないが、
+ * 同じオリジンのほかの配置先（同じアカウントのほかの Pages サイト）のページからも届くため、送り元のページが範囲内かも確かめる。
+ *
+ * @param origin - 通知の origin。
+ * @param clientUrl - 送り元のページの URL。ページ以外（SW・MessagePort）や不明なら null。
+ */
+export function isOwnClient(origin: string, clientUrl: string | null, scope: string): boolean {
+  return origin === new URL(scope).origin && clientUrl !== null && pathInScope(clientUrl, scope) !== null;
+}
+
 /** 一覧にある文書の直接表示はその文書を返し、画面の入口と未知のパスには入口のHTMLを返す。 */
 export const navigationFile = (path: string, files: ReadonlySet<string>): string => files.has(path) ? path : 'index.html';
 

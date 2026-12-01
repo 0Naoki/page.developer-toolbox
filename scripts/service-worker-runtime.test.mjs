@@ -118,7 +118,11 @@ test('消去停止は遅い補充を打ち切り、確認応答の後にキャ�
   await navigation.response;
   await waiting;
   const replies = [];
-  await env.emit('message', { data: 'dev-toolbox:offline:clear', ports: [{ postMessage: (message) => replies.push(message) }] }).done;
+  const port = { postMessage: (message) => replies.push(message) };
+  /** 同じオリジンのほかの配置先のページからの通知では止めない */
+  await env.emit('message', { data: 'dev-toolbox:offline:clear', origin: 'https://example.test', source: { url: 'https://example.test/other/' }, ports: [port] }).done;
+  assert.deepEqual(replies, []);
+  await env.emit('message', { data: 'dev-toolbox:offline:clear', origin: 'https://example.test', source: { url: env.scope + '#/json' }, ports: [port] }).done;
   await navigation.done;
   assert.deepEqual(replies, ['stopped']);
   env.storage.clear();
