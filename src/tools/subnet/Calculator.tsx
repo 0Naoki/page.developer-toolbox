@@ -106,9 +106,7 @@ function SubnetTable({ parsed, info }: { parsed: ReturnType<typeof parseNetwork>
   return (
     <>
       {isHost && parsed.notation !== 'host' && (
-        <Notice tone="warn">
-          {formatIpv4(parsed.ip)} はこのサブネットのホストのアドレスです。ネットワークは {cidr(info.network, info.prefix)} です。
-        </Notice>
+        <Notice tone="warn" message={`${formatIpv4(parsed.ip)} はこのサブネットのホストのアドレスです。ネットワークは ${cidr(info.network, info.prefix)} です。`} />
       )}
       {info.notes.map((n) => (
         <Notice key={n} message={n} />
@@ -150,9 +148,7 @@ function SubnetTable6({ parsed, info }: { parsed: ReturnType<typeof parseNetwork
   return (
     <>
       {parsed.ip !== info.network && parsed.notation !== 'host' && (
-        <Notice tone="warn">
-          {formatIpv6(parsed.ip)} はこのプレフィックスの中のアドレスです。プレフィックスは {network} です。
-        </Notice>
+        <Notice tone="warn" message={`${formatIpv6(parsed.ip)} はこのプレフィックスの中のアドレスです。プレフィックスは ${network} です。`} />
       )}
       {info.notes.map((n) => (
         <Notice key={n} message={n} />

@@ -1,5 +1,6 @@
 import { WEEKDAYS_JA, dayOfWeek, daysInMonth } from '../../lib/time/date';
-import { formatInZone, formatWithOffset } from '../../lib/time/dateTimeFormat';
+import { formatInZone, formatWithOffset, jstZoneLabel } from '../../lib/time/dateTimeFormat';
+import { JST_ZONE } from '../../lib/time/timezone';
 import { DateRangeError, NonexistentTimeError, nonexistentGapEnd, utcOf, wallOf, zonedToUtc, type Wall, type Zone } from '../../lib/time/timezone';
 import { fieldOf, isDayOrWeekday, type CronExpression, type CronField, type FieldName } from './parse';
 
@@ -122,3 +123,6 @@ export function formatRun(ms: number, zone: Zone, withOffset = false): string {
   const date = new Date(ms);
   return `${withOffset ? formatWithOffset(date, zone) : formatInZone(date, zone)}（${WEEKDAYS_JA[dayOfWeek({ y, m: mo, d })]}）`;
 }
+
+/** 一括コピー用の日本時間。過去の時差も明示し、日時入力に貼り戻しても同じ時刻にする。 */
+export const formatRunJstLabeled = (ms: number): string => `${formatRun(ms, JST_ZONE)} ${jstZoneLabel(new Date(ms))}`;

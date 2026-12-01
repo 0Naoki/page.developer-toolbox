@@ -50,18 +50,10 @@ const newlineBytes = (o: CountOptions) => (o.newline === 'crlf' ? 2 : o.newline 
 export function countText(input: string, o: CountOptions): CountResult {
   const text = input.replace(/\r\n?/g, '\n');
   const nl = newlineBytes(o);
-  /**
-   * 見た目の文字数は行ごとに数える。改行を除いて連結すると、別の行の文字どうしが結合される（🇯 と 🇵 が国旗になるなど）。
-   * 改行を除いた本文や行の配列は作らない（800万文字の入力で、同じ大きさの文字列を何度も作らないため）
-   */
-  let graphemes = 0;
+  /** LF の前後は必ず書記素が区切られるため、改行を残して全文を一度だけ分割する。 */
   let newlines = 0;
-  for (let start = 0; ; newlines++) {
-    const end = text.indexOf('\n', start);
-    graphemes += countGraphemes(text.slice(start, end < 0 ? text.length : end));
-    if (end < 0) break;
-    start = end + 1;
-  }
+  for (let start = text.indexOf('\n'); start >= 0; start = text.indexOf('\n', start + 1)) newlines++;
+  const graphemes = countGraphemes(text) - newlines;
   const bodyLength = text.length - newlines;
 
   let codePoints = 0;

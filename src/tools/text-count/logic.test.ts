@@ -1,6 +1,18 @@
 /** 検査の対象：logic.ts・count.ts・encoding.ts・invisible.ts・issues.ts・characterDetails.ts（全件出力との整合はreports.test.tsでも検査する） */
 import { describe, expect, it } from 'vitest';
 import { countText } from './count';
+
+it('改行の前後の書記素を結合せず、改行の数え方だけを変える', () => {
+  const segmenter = new Intl.Segmenter('ja', { granularity: 'grapheme' });
+  for (const input of ['🇯\n🇵', '🇯\r\n🇵', 'a‍\ńb', '\ud800\n\udc00', 'é\r\n\r', 'x‍\n👩', '']) {
+    const normalized = input.replace(/\r\n?/g, '\n');
+    const lines = normalized.split('\n');
+    const body = lines.reduce((total, line) => total + Array.from(segmenter.segment(line)).length, 0);
+    for (const [newline, size] of [['lf', 1], ['crlf', 2], ['none', 0]] as const) {
+      expect(countText(input, { newline }).graphemes).toBe(body + (lines.length - 1) * size);
+    }
+  }
+});
 import { countInputPreviewLimit } from './characterDetails';
 import { eucjpBytesOf, reasonOf, sjisBytesOf, utf8Length, vendorKindOf } from './encoding';
 import { decodeInspectionFile, inspectInvisible } from './invisible';

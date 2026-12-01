@@ -250,5 +250,6 @@ export function keyTypeOf(key: PublicKey): KeyType {
   if (kind.kind === 'ec') return kind.curve;
   if (kind.kind === 'ec-unsupported') return kind.curve;
   if (kind.kind === 'ed25519') return 'Ed25519';
+  if (kind.kind === 'ed448') return 'Ed448';
   return 'その他';
 }

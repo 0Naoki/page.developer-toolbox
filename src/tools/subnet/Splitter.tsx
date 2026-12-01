@@ -95,7 +95,7 @@ export function Splitter({ cloud }: { cloud: boolean }) {
       </div>
       {base && !base.ok && <ErrorText message={base.error} />}
       {base?.ok && base.parsed.ip !== base.info.network && (
-        <Notice tone="warn">ネットワーク {cidr(base.info.network, base.info.prefix)} として分割します。</Notice>
+        <Notice tone="warn" message={`ネットワーク ${cidr(base.info.network, base.info.prefix)} として分割します。`} />
       )}
       {base?.ok && mode === 'equal' && <EqualSplit network={base.info.network} prefix={base.info.prefix} newPrefix={newPrefix} cloud={cloud} />}
       {v6 && base6 && !base6.ok && <ErrorText message={base6.error} />}

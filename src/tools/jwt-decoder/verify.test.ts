@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { UNSUPPORTED_KEYS } from './unsupportedKeys.fixtures';
 import { bytesToBase64 } from '../../lib/bytes';
 import { ED25519, LEAF, ROOT_CA } from '../cert/certificates.fixtures';
 import { LEAF_JWK, P384_JWK, P521_PUBLIC_PEM, RSA_JWK, RSA_PUBLIC_PEM, RSA_PUBLIC_PKCS1_PEM, SECRET, SECRET_BASE64, TOKENS, base64Url, decodeJwt } from './tokens.fixtures';
@@ -20,6 +21,15 @@ const verify = (token: string, key: VerifyKey, subtle?: SubtleCrypto) => {
 };
 const secret = (s: string, encoding: 'utf-8' | 'base64' = 'utf-8'): VerifyKey => ({ kind: 'secret', bytes: secretBytes(s, encoding) });
 const pub = (text: string, token?: string): VerifyKey => ({ kind: 'public', key: readPublicKey(text, token && decodeJwt(token, 0).header.kid) });
+
+it('正しく署名されたEd448と明示的なECパラメーターは未対応と表示する', async () => {
+  const { edToken, edJwk, edPem, ecToken, ecPem, ecNamedPem } = UNSUPPORTED_KEYS;
+  for (const key of [edJwk, edPem]) {
+    expect(await verify(edToken, pub(key))).toMatchObject({ status: 'unsupported', message: expect.stringContaining('Ed448') });
+  }
+  expect(await verify(ecToken, pub(ecPem))).toMatchObject({ status: 'unsupported' });
+  expect(await verify(ecToken, pub(ecNamedPem))).toMatchObject({ status: 'valid' });
+});
 
 it('長いJWKのalg・use・crvでも、表示上限内に検証できない理由を残す', async () => {
   for (const [field, reason] of [['alg', '異なります'], ['use', '署名用（sig）ではありません'], ['crv', '必要な鍵（RSA）と合いません']] as const) {

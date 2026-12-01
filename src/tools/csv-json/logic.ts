@@ -81,18 +81,22 @@ export function inferValue(s: string): string | number | boolean | null {
  * 重複・空の項目名を一意な名前にする。前後の空白も項目名の一部として残す（RFC 4180）。
  * 元の項目名を先に予約し、連番を付けた名前が元の項目名（「a_2」など）や
  * ほかに付けた連番と衝突しないようにする。
+ *
+ * @returns 一意な項目名と、重複を避ける連番を付けたかどうか。空の名前を補うだけなら numbered は false。
  */
-export function uniqueHeaders(headers: string[]): string[] {
+export function uniqueHeaders(headers: string[]): { names: string[]; numbered: boolean } {
   const bases = headers.map((h, i) => h || `column${i + 1}`);
   const used = new Set(bases);
   const assigned = new Set<string>();
   /** 次に試す連番（同じ名前が大量にあっても先頭から探し直さない） */
   const next = new Map<string, number>();
-  return bases.map((base) => {
+  let numbered = false;
+  const names = bases.map((base) => {
     if (!assigned.has(base)) {
       assigned.add(base);
       return base;
     }
+    numbered = true;
     let n = next.get(base) ?? 2;
     while (used.has(`${base}_${n}`)) n++;
     next.set(base, n + 1);
@@ -100,6 +104,7 @@ export function uniqueHeaders(headers: string[]): string[] {
     used.add(name);
     return name;
   });
+  return { names, numbered };
 }
 
 export type CsvToJsonResult = { json: string; rows: number; columns: number; warnings: string[] };
@@ -131,8 +136,8 @@ export function csvToJson(input: string, o: CsvToJsonOptions): CsvToJsonResult {
   const [head = [], ...body] = rows;
   const width = maxColumns(body, head.length);
   checkCells(width * (body.length + 1));
-  const headers = uniqueHeaders([...head, ...Array.from({ length: width - head.length }, () => '')]);
-  if (new Set(head).size !== head.length) warnings.push('項目名が重複していたため、2つ目以降に連番を付けました');
+  const { names: headers, numbered } = uniqueHeaders([...head, ...Array.from({ length: width - head.length }, () => '')]);
+  if (numbered) warnings.push('項目名が重複していたため、2つ目以降に連番を付けました');
   const ragged = body.filter((r) => r.length !== head.length).length;
   if (ragged > 0) warnings.push(`${formatNumber(ragged)}行で列数が項目名の数と一致しません`);
 

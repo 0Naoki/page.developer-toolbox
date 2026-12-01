@@ -7,14 +7,21 @@
  * - [R057] 夏時間で飛ばされる区間 × 区間の長さ（1時間・30分・丸1日）× 全候補が飛ばされる式：America/New_York の
  *   「* * 2 ? 3 SUN#2」（Quartz）を短い時間で探し終え、Australia/Lord_Howe の 02:30・02:45 と Pacific/Apia の 2011-12-30 の翌日を正しく扱う
  */
+import { buildCron, type CronSpec } from './build';
 import { describe, expect, it } from 'vitest';
 import { formatInZone } from '../../lib/time/dateTimeFormat';
 import { parseDateTime } from '../../lib/time/dateTimeInput';
 import { limitMessage } from '../../lib/text/textPreview';
 import { cronWarnings, describeCron, fieldRows } from './describe';
-import { formatRun, nextRuns } from './nextRuns';
+import { formatRun, formatRunJstLabeled, nextRuns } from './nextRuns';
 import { MAX_INPUT, parseCron, type Dialect } from './parse';
-import { buildCron, type CronSpec } from './build';
+
+it('日本時間の一括コピーは夏時間と1888年より前も同じ時刻に貼り戻せる', () => {
+  for (const base of ['1949-07-01 00:00:00', '1880-01-01 00:00:00', '2026-01-01 00:00:00']) {
+    const run = nextRuns(parseCron('0 9 * * *', 'unix'), 'Asia/Tokyo', parseDateTime(base, 'Asia/Tokyo').getTime(), 1)[0]!;
+    expect(parseDateTime(formatRunJstLabeled(run), 'Asia/Tokyo').getTime()).toBe(run);
+  }
+});
 
 const JST = 'Asia/Tokyo';
 const at = (text: string) => Date.parse(text);

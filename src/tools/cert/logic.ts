@@ -226,6 +226,14 @@ function parseCsr(der: Uint8Array): Csr {
 export function parseItem(item: DerItem): Certificate | Csr {
   const isCsr = item.type.includes('REQUEST');
   try {
+    if (item.type === 'TRUSTED CERTIFICATE') {
+      /** OpenSSL の信頼設定は証明書の後ろの別要素。解析と指紋の対象には証明書の DER だけを使う。 */
+      const certificate = rawOf(assertTag(parseDer(item.der), TAG.SEQUENCE, '証明書'));
+      if (certificate.length < item.der.length) {
+        assertTag(parseDerExact(item.der.subarray(certificate.length)), TAG.SEQUENCE, '信頼設定');
+      }
+      return parseCertificate(certificate);
+    }
     return isCsr ? parseCsr(item.der) : parseCertificate(item.der);
   } catch (e) {
     if (item.type === 'DER' || item.type === 'BASE64') {
