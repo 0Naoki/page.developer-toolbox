@@ -242,7 +242,8 @@ export function publicKeyInfo(key: PublicKey): PublicKeyInfo {
     let type = `kty: ${String(kty)}`;
     if (kty === 'RSA') type = 'RSA';
     else if ((kty === 'EC' || kty === 'OKP') && typeof crv === 'string') type = crv;
-    return { type, unsupportedEc: kty === 'EC' && !['P-256', 'P-384', 'P-521'].includes(type) };
+    /** crv がない・文字列でない EC の鍵は、曲線の未対応ではなく鍵の形の誤りとして扱う */
+    return { type, unsupportedEc: kty === 'EC' && typeof crv === 'string' && !['P-256', 'P-384', 'P-521'].includes(crv) };
   }
   let kind;
   try {

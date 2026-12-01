@@ -74,7 +74,7 @@ export async function verifyPreparedJws(
   const { type: keyType, unsupportedEc } = info;
   const need = neededKey(spec);
   if (keyType !== need) {
-    if (spec.family === 'eddsa' && alg === 'EdDSA' && keyType === 'Ed448') {
+    if (alg === 'EdDSA' && keyType === 'Ed448') {
       return { status: 'unsupported', message: 'Ed448 の署名は、ブラウザ（Web Crypto API）で検証できません' };
     }
     if (spec.family === 'ecdsa' && unsupportedEc) {

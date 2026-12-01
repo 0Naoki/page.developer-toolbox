@@ -337,6 +337,12 @@ describe('verifyJwt：公開鍵（RS・PS・ES・EdDSA）', () => {
     const k1 = JSON.stringify({ kty: 'EC', crv: 'secp256k1', x: 'AA', y: 'AA' });
     expect(await verify(TOKENS.ES256, pub(k1))).toMatchObject({ status: 'unsupported', message: expect.stringContaining('secp256k1') });
   });
+
+  it('crv がない・文字列でない EC の鍵は「検証できない」でなく、鍵の種類の不一致と返す', async () => {
+    for (const jwk of [{ kty: 'EC', x: 'AA', y: 'AA' }, { kty: 'EC', crv: 256, x: 'AA', y: 'AA' }]) {
+      expect(await verify(TOKENS.ES256, pub(JSON.stringify(jwk)))).toEqual({ status: 'invalid', message: '鍵の種類（kty: EC）が、トークンの alg（ES256）に必要な鍵（P-256）と合いません' });
+    }
+  });
 });
 
 describe('verifyJwt：対応していない alg', () => {
