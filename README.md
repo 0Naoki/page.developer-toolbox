@@ -29,12 +29,13 @@
 | | JWTデコーダー | ヘッダ・ペイロード表示、exp/iat の JST 変換と期限切れ判定、署名の検証（HMAC の共通鍵・PEM 公開鍵・証明書・JWK）、alg: none などの警告 |
 | | 証明書デコーダー | PEM・DER の証明書と CSR を解析（ASN.1 の解析は自前実装）。有効期限（残り日数・30日以内の警告）、SAN、公開鍵の種類と長さ、鍵の用途、SHA-256・SHA-1 のフィンガープリント、チェーンの順番の確認、署名の検証（RSA・RSA-PSS・ECDSA・Ed25519。Web Crypto API）。秘密鍵の貼り付けは解析せずに警告し、入力内容は保存しない |
 
-`Ctrl+K`（Mac は `⌘K`）でツールを検索できます。操作方法、入力の保存・消去、各ツールの制約は [利用ガイド](docs/USAGE.md) を参照してください。
+`Ctrl+K`（Mac は `⌘K`）でツールを検索できます。操作方法、オフライン利用・インストール、入力の保存・消去、各ツールの制約は [利用ガイド](docs/USAGE.md) を参照してください。
 
 ## 技術構成
 
 - React 19 + TypeScript 7 + Vite 8
 - React Router 7（HashRouter：GitHub Pages でのリロード時 404 を回避）
+- Service Workerによる静的ファイルの保存・SHA-256照合、Webアプリマニフェストによるインストール対応
 - Vitest（ロジックの単体テスト）、fast-check（パーサーのプロパティテスト）、Playwright（本番ビルドのブラウザテスト）、axe-core（アクセシビリティの自動検査）
 - GitHub Actions：CI・CodeQL・Dependency review・GitHub Pages への自動デプロイ、Dependabot による依存更新
 
@@ -59,7 +60,7 @@ npm run preview:pages
 | 安全対策と限界を知る、脆弱性を報告する | [セキュリティポリシー](SECURITY.md) |
 | コードを変更する、ツールを追加する | [開発の決まり](CONTRIBUTING.md) |
 | コードの配置とデータの流れを知る | [構成と設計方針](docs/ARCHITECTURE.md) |
-| 入力・表示設定の保存と全消去の仕組みを知る | [入力と表示設定の保存](docs/STORAGE.md) |
+| 入力・表示設定・オフライン用キャッシュの保存と全消去の仕組みを知る | [入力・表示設定・オフライン用データの保存](docs/STORAGE.md) |
 | コメントを書く | [コメントの書式](docs/COMMENTING.md) |
 | 自動テストを実行する、回帰テストを追加する | [テストの実行と回帰防止](docs/TESTING.md) |
 | 手元で起動・目視確認する、起動時の問題を調べる | [ローカル確認手順](docs/LOCAL_CHECK.md) |

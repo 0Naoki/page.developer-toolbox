@@ -62,16 +62,26 @@ const millisSuffix = (ms: number, withMillis: boolean): string =>
  * @remarks
  * 日時入力（parseDateTime）は「JST」を +09:00 として読むため、1888年より前の日時に「JST」と付けると、貼り戻したときに18分59秒ずれる。
  */
-export const jstZoneLabel = (date: Date): string =>
-  offsetMs(date.getTime(), JST_ZONE) === JST_OFFSET_MS ? 'JST' : offsetLabel(date.getTime(), JST_ZONE);
+export const jstZoneLabel = (date: Date): string => {
+  const offset = offsetMs(date.getTime(), JST_ZONE);
+  return offset === JST_OFFSET_MS ? 'JST' : offsetLabel(offset);
+};
+
+/** 日本時間の日時部分とゾーン表記。別々の欄に表示するときも、ラベル付き文字列を切り分けずに使う。 */
+export const formatJstParts = (date: Date, withMillis = false): { text: string; zone: string } => ({
+  text: `${formatJst(date)}${millisSuffix(date.getTime(), withMillis)}`,
+  zone: jstZoneLabel(date),
+});
 
 /**
  * 日本時間の「2026-10-02 09:00:00 JST」の形（1つの値だけで日本時間と分かるように示す画面向け）。
  * withMillis ならミリ秒も付ける（「09:00:00.123 JST」。showsMillis で決める）。
  * ずれが +09:00 でない時刻（1888年より前）は、「JST」の代わりにオフセット（「+09:18:59」）を付ける（{@link jstZoneLabel}）
  */
-export const formatJstLabeled = (date: Date, withMillis = false): string =>
-  `${formatJst(date)}${millisSuffix(date.getTime(), withMillis)} ${jstZoneLabel(date)}`;
+export const formatJstLabeled = (date: Date, withMillis = false): string => {
+  const { text, zone } = formatJstParts(date, withMillis);
+  return `${text} ${zone}`;
+};
 
 /**
  * 日時の表示にミリ秒を含めるか。画面・一括変換のどちらもこれで決める。
@@ -91,12 +101,11 @@ export const hasWrittenFraction = (input: string): boolean => /:\d{2}\.\d/.test(
 /** 「2026-10-02 09:00:00 +09:00」の形。withMillis ならミリ秒も付ける（showsMillis で決める） */
 export function formatWithOffset(date: Date, zone: Zone, withMillis = false): string {
   const ms = date.getTime();
-  return `${formatInZone(date, zone)}${millisSuffix(ms, withMillis)} ${offsetLabel(ms, zone)}`;
+  return `${formatInZone(date, zone)}${millisSuffix(ms, withMillis)} ${offsetLabel(offsetMs(ms, zone))}`;
 }
 
-/** 時刻 ms での、zone の UTC からのずれを「+09:00」の形にする。秒を含むずれ（1888年より前の東京など）は「+09:18:59」 */
-function offsetLabel(ms: number, zone: Zone): string {
-  const offset = offsetMs(ms, zone);
+/** UTCからのずれ（ミリ秒）を「+09:00」の形にする。秒を含むずれは「+09:18:59」のように残す。 */
+function offsetLabel(offset: number): string {
   const minutes = formatOffset(Math.floor(Math.abs(offset) / 60000)).slice(1);
   const seconds = Math.floor(Math.abs(offset) / 1000) % 60;
   const suffix = seconds ? `:${String(seconds).padStart(2, '0')}` : '';

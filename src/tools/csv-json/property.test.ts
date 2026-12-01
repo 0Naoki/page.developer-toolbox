@@ -56,7 +56,7 @@ describe('csvToJson → jsonToCsv', () => {
         const source = jsonToCsv(JSON.stringify([header, ...body]), { ...DEFAULT_JSON_TO_CSV, delimiter, escapeFormulas: false, header: false }).csv;
         const json = csvToJson(source, { ...DEFAULT_CSV_TO_JSON, delimiter, inferTypes: false, skipEmptyLines: false }).json;
         const back = jsonToCsv(json, { ...DEFAULT_JSON_TO_CSV, delimiter, escapeFormulas: false }).csv;
-        expect(parseCsv(back, delimiter)).toEqual(body.length === 0 ? [] : [uniqueHeaders(header), ...body]);
+        expect(parseCsv(back, delimiter)).toEqual(body.length === 0 ? [] : [uniqueHeaders(header).names, ...body]);
       }),
     );
   });

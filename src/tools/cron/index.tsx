@@ -18,7 +18,7 @@ import { availableZones, isStoredZone, JST_ZONE as JST, type Zone } from '../../
 import { parseDateTime } from '../../lib/time/dateTimeInput';
 import { relativeFrom } from '../../lib/time/dateTimeFormat';
 import { cronWarnings, describeCron, fieldRows } from './describe';
-import { SEARCH_YEARS, formatRun, nextRuns } from './nextRuns';
+import { SEARCH_YEARS, formatRun, formatRunJstLabeled, nextRuns } from './nextRuns';
 import { parseCron, type Dialect } from './parse';
 import { ErrorBox } from '../../components/ErrorMessage';
 import { attempt } from '../../lib/errors';
@@ -134,10 +134,10 @@ export default function CronTool() {
           <section className="panel">
             <h2 className="panel-title">
               次回の実行日時
-              <CopyButton text={result.runs.map((run) => `${formatRun(run, JST)} JST`).join('\n')} />
+              <CopyButton text={result.runs.map((run) => formatRunJstLabeled(run)).join('\n')} />
             </h2>
             {result.runs.length === 0 ? (
-              <Notice tone="warn">{SEARCH_YEARS}年先まで探しましたが、この式では実行されません</Notice>
+              <Notice tone="warn">式を読むタイムゾーンでの基準日時の年から{SEARCH_YEARS}年後の年末までの範囲に、この式の実行日時が見つかりません</Notice>
             ) : (
               <table className="data-table" aria-label="次回の実行日時">
                 <thead>

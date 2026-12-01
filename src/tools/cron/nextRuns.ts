@@ -1,9 +1,9 @@
 import { WEEKDAYS_JA, dayOfWeek, daysInMonth } from '../../lib/time/date';
-import { formatInZone, formatWithOffset } from '../../lib/time/dateTimeFormat';
-import { DateRangeError, NonexistentTimeError, nonexistentGapEnd, utcOf, wallOf, zonedToUtc, type Wall, type Zone } from '../../lib/time/timezone';
+import { formatInZone, formatWithOffset, jstZoneLabel } from '../../lib/time/dateTimeFormat';
+import { DateRangeError, JST_ZONE, NonexistentTimeError, nonexistentGapEnd, utcOf, wallOf, zonedToUtc, type Wall, type Zone } from '../../lib/time/timezone';
 import { fieldOf, isDayOrWeekday, type CronExpression, type CronField, type FieldName } from './parse';
 
-/** この年数の先まで探して見つからなければ「実行されない」とする（2月29日と曜日の組み合わせや、年の指定も見つかる長さ） */
+/** 式を読むタイムゾーンでの基準日時の年から、この年数だけ後の年末まで探索する。日時の有効範囲を超えた候補で探索を終える。 */
 export const SEARCH_YEARS = 200;
 
 /** day（その月にある日）が土日なら、同じ月の中で最も近い平日 */
@@ -122,3 +122,6 @@ export function formatRun(ms: number, zone: Zone, withOffset = false): string {
   const date = new Date(ms);
   return `${withOffset ? formatWithOffset(date, zone) : formatInZone(date, zone)}（${WEEKDAYS_JA[dayOfWeek({ y, m: mo, d })]}）`;
 }
+
+/** 一括コピー用の日本時間。過去の時差も明示し、日時入力に貼り戻しても同じ時刻にする。 */
+export const formatRunJstLabeled = (ms: number): string => `${formatRun(ms, JST_ZONE)} ${jstZoneLabel(new Date(ms))}`;

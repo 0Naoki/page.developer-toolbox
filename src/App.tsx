@@ -21,10 +21,10 @@ const isFavorites = arrayOf(isString, MAX_FAVORITES);
 const NO_FAVORITES: string[] = [];
 
 export function App() {
-  const [clearFailure, setClearFailure] = useState<{ retry: () => void; sharedPending: boolean } | null>(null);
+  const [clearFailure, setClearFailure] = useState<{ retry: () => void; sharedPending: boolean; offlinePending: boolean } | null>(null);
   useEffect(() => subscribeClearData((result) => {
     if (result.ok) location.reload();
-    else setClearFailure({ retry: result.retry, sharedPending: result.sharedPending });
+    else setClearFailure({ retry: result.retry, sharedPending: result.sharedPending, offlinePending: result.offlinePending });
   }), []);
   const navigation = useAppNavigation();
   const { paletteOpen, setPaletteOpen } = navigation;
@@ -52,6 +52,7 @@ export function App() {
       <main className="main">
         <h1>保存データの全消去</h1>
         <p role="alert">保存データの一部を消去できませんでした。ブラウザの保存設定を確認して再試行してください。</p>
+        {clearFailure.offlinePending && <p role="alert">オフライン用のデータ（保存したアプリのファイル）を消去できませんでした。再試行では、これも消し直します。</p>}
         <button type="button" className="btn btn-primary" onClick={clearFailure.retry}>全消去を再試行</button>
         {clearFailure.sharedPending && (
           <>

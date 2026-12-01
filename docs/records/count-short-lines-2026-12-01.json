@@ -1,0 +1,120 @@
+{
+  "input": "ASCII 1文字と LF の反復。最大800万UTF-16単位。",
+  "scope": "countText の純粋関数だけを比較する。Worker転送・行別集計・不可視文字検査・描画は含めない。",
+  "cases": [
+    {
+      "lines": 100000,
+      "inputUtf16": 200000,
+      "versions": {
+        "HEAD": {
+          "runsMs": [
+            1241.2605000000003,
+            1052.2412000000004,
+            953.6418999999996
+          ],
+          "medianMs": 1052.2412000000004
+        },
+        "workingTree": {
+          "runsMs": [
+            61.24109999999928,
+            60.21569999999974,
+            60.882800000000316
+          ],
+          "medianMs": 60.882800000000316
+        }
+      }
+    },
+    {
+      "lines": 1000000,
+      "inputUtf16": 2000000,
+      "versions": {
+        "HEAD": {
+          "runsMs": [
+            5710.3907,
+            5826.418399999999,
+            7417.036400000001
+          ],
+          "medianMs": 5826.418399999999
+        },
+        "workingTree": {
+          "runsMs": [
+            232.41799999999785,
+            281.306700000001,
+            231.35780000000523
+          ],
+          "medianMs": 232.41799999999785
+        }
+      }
+    },
+    {
+      "lines": 4000000,
+      "inputUtf16": 8000000,
+      "versions": {
+        "HEAD": {
+          "runsMs": [
+            73155.2476,
+            58771.38649999999,
+            55034.9252
+          ],
+          "medianMs": 58771.38649999999
+        },
+        "workingTree": {
+          "runsMs": [
+            4058.360099999991,
+            3371.4263999999966,
+            3534.377600000007
+          ],
+          "medianMs": 3534.377600000007
+        }
+      }
+    }
+  ],
+  "startedAt": "2026-12-01T01:48:54.035Z",
+  "measuredAt": "2026-12-01T01:53:15.977Z",
+  "commit": "0efa175f10c2bdcaecda29f7927bfcd69d369bd8",
+  "comparison": {
+    "mode": "entry",
+    "baselineCommit": "0efa175f10c2bdcaecda29f7927bfcd69d369bd8",
+    "baselineName": "HEAD"
+  },
+  "modifiedFiles": "M .github/workflows/codeql.yml\n M docs/PERFORMANCE.md\n M docs/USAGE.md\n M e2e/browser-security.spec.ts\n M src/lib/crypto/spki.ts\n M src/tools/cert/logic.test.ts\n M src/tools/cert/logic.ts\n M src/tools/cert/signatureScheme.ts\n M src/tools/cert/verify.test.ts\n M src/tools/cert/verifySigned.ts\n M src/tools/cron/index.tsx\n M src/tools/cron/logic.test.ts\n M src/tools/cron/nextRuns.ts\n M src/tools/csv-json/logic.test.ts\n M src/tools/csv-json/logic.ts\n M src/tools/csv-json/property.test.ts\n M src/tools/jwt-decoder/keys.ts\n M src/tools/jwt-decoder/logic.test.ts\n M src/tools/jwt-decoder/logic.ts\n M src/tools/jwt-decoder/verify.test.ts\n M src/tools/jwt-decoder/verify.ts\n M src/tools/subnet/Calculator.tsx\n M src/tools/subnet/Splitter.tsx\n M src/tools/text-count/count.ts\n M src/tools/text-count/logic.test.ts\n?? scripts/measure-count-short-lines.mjs\n?? src/tools/jwt-decoder/unsupportedKeys.fixtures.ts",
+  "node": "v24.22.1",
+  "os": "win32 10.0.26200",
+  "cpu": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+  "repetitions": 3,
+  "provenance": {
+    "HEAD": {
+      "entry": "src/tools/text-count/count.ts",
+      "source": "entry",
+      "files": {
+        "src/tools/text-count/characterDetails.ts": "9499822cdcca8784f9225fcbbabdb71e9f196f830acadf2812a34529b8d5a17b",
+        "src/tools/text-count/count.ts": "1ec3e82d06b743e3cd1965d99273beee4783a8251b53145747f7a026a8eecb40",
+        "src/tools/text-count/encoding.ts": "7fdd3ca7d396953fe3deec18b33be15774c4a48f5b4cbbf8d4c9a15cf493431c",
+        "src/tools/text-count/issues.ts": "faa9cafdec21890414113d143dfad06c8f4440a7969a19c6967edd7248c25d70"
+      },
+      "bundleSha256": "ac90b77dbe19fbf0fc4c12ef9890494982a265e76bea481307032a3a608c360c"
+    },
+    "workingTree": {
+      "entry": "src/tools/text-count/count.ts",
+      "source": "workingTree",
+      "files": {
+        "src/tools/text-count/characterDetails.ts": "9499822cdcca8784f9225fcbbabdb71e9f196f830acadf2812a34529b8d5a17b",
+        "src/tools/text-count/count.ts": "0b4caff5440cbd0878c1c410eb104ca5480100c2a66a7ecfe99f8f07641de901",
+        "src/tools/text-count/encoding.ts": "7fdd3ca7d396953fe3deec18b33be15774c4a48f5b4cbbf8d4c9a15cf493431c",
+        "src/tools/text-count/issues.ts": "faa9cafdec21890414113d143dfad06c8f4440a7969a19c6967edd7248c25d70"
+      },
+      "bundleSha256": "d400a8ed9cb2531782208a30612827c20e59700b7455f9e8bffdd197e381c671"
+    }
+  },
+  "snapshotFiles": {
+    "package-lock.json": "23d2b248227f941d55697961dfc9d1e0df7d15c6e7985a1ad265522d1cc9e2a7",
+    "scripts/benchmark.mjs": "13c66acb744a65b2195ba08cd874d3131995f4409fbed133cd7e450f4623fbbf",
+    "scripts/benchmark-sources.mjs": "4f6a5ca193ec40a60dd5300c19523b91fc9b68844ac95f7d3f4a617deeee1c6d",
+    "scripts/measure-count-short-lines.mjs": "c14548fd867c6001fb33963c76ac74e72a07b0b99400a321fbf82888b8027c42",
+    "src/tools/text-count/issues.ts": "faa9cafdec21890414113d143dfad06c8f4440a7969a19c6967edd7248c25d70",
+    "src/tools/text-count/encoding.ts": "7fdd3ca7d396953fe3deec18b33be15774c4a48f5b4cbbf8d4c9a15cf493431c",
+    "src/tools/text-count/characterDetails.ts": "9499822cdcca8784f9225fcbbabdb71e9f196f830acadf2812a34529b8d5a17b",
+    "src/tools/text-count/count.ts": "0b4caff5440cbd0878c1c410eb104ca5480100c2a66a7ecfe99f8f07641de901"
+  },
+  "dependencySource": "両版とも作業ツリーの同じ依存スナップショットを使用。比較元は入口だけを固定コミットから読む。"
+}

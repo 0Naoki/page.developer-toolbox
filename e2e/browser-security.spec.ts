@@ -108,12 +108,12 @@ for (const [name, path, start] of [
   });
 }
 
-probeTest('Worker 用の Trusted Types のポリシーは起動時に作られ、ほかのコードは同じ名前で作れない', CROSS_BROWSER, async ({ page }) => {
+probeTest('Trusted Types のポリシーは起動時に作られ、ほかのコードは同じ名前で作れない', CROSS_BROWSER, async ({ page }) => {
   await page.goto('./');
   const results = await page.evaluate(() => {
     const types = (window as Window & { trustedTypes?: { createPolicy: (name: string, rules: object) => unknown } }).trustedTypes;
     if (!types) return null;
-    return ['dev-toolbox-regex-worker', 'dev-toolbox-calculation-worker'].map((name) => {
+    return ['dev-toolbox-regex-worker', 'dev-toolbox-calculation-worker', 'dev-toolbox-service-worker'].map((name) => {
       try {
         types.createPolicy(name, { createScriptURL: (url: string) => url });
         return '作れてしまった';
@@ -123,7 +123,7 @@ probeTest('Worker 用の Trusted Types のポリシーは起動時に作られ�
     });
   });
   /** Trusted Types に対応していないブラウザでは、ポリシーそのものがない */
-  if (results) expect(results).toEqual(['ブロックされた', 'ブロックされた']);
+  if (results) expect(results).toEqual(['ブロックされた', 'ブロックされた', 'ブロックされた']);
 });
 
 probeTest('Trusted Types によって HTML の文字列の挿入がブロックされる', CROSS_BROWSER, async ({ page }) => {
@@ -140,17 +140,28 @@ probeTest('Trusted Types によって HTML の文字列の挿入がブロック�
   expect(result).toBe('ブロックされた');
 });
 
-probeTest('CSP によって外部への通信がブロックされる', CROSS_BROWSER, async ({ page }) => {
+probeTest('CSP の connect-src によって同じオリジンへの通信もブロックされる', CROSS_BROWSER, async ({ page }) => {
   await page.goto('./');
   const result = await page.evaluate(async () => {
-    try {
-      await fetch('https://example.com/');
-      return '送信できてしまった';
-    } catch {
-      return 'ブロックされた';
-    }
+    /** fetch の失敗だけでは、CORS やオフラインとの区別がつかないため、CSP 違反も確かめる。 */
+    let timer: ReturnType<typeof setTimeout>;
+    const violation = new Promise<string | null>((resolve) => {
+      const onViolation = (event: SecurityPolicyViolationEvent) => {
+        if (event.effectiveDirective !== 'connect-src') return;
+        clearTimeout(timer);
+        document.removeEventListener('securitypolicyviolation', onViolation);
+        resolve(event.effectiveDirective);
+      };
+      document.addEventListener('securitypolicyviolation', onViolation);
+      timer = setTimeout(() => {
+        document.removeEventListener('securitypolicyviolation', onViolation);
+        resolve(null);
+      }, 2000);
+    });
+    const blocked = await fetch('./').then(() => false, () => true);
+    return { blocked, directive: await violation };
   });
-  expect(result).toBe('ブロックされた');
+  expect(result).toEqual({ blocked: true, directive: 'connect-src' });
 });
 
 test('ほかのページに埋め込まれると、アプリを表示せず別のタブで開くよう案内する', CROSS_BROWSER, async ({ page, baseURL }) => {

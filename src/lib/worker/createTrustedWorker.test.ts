@@ -76,11 +76,11 @@ describe('createTrustedWorker', () => {
     expect(worker).toHaveBeenCalledTimes(3);
   });
 
-  it('起動時に CSP の trusted-types に書いた名前のポリシーをすべて作り、まだ何も許可しない', async () => {
+  it('起動時に計算Worker用の2つのポリシーを作り、まだ何も許可しない', async () => {
     const { created } = stubTrustedTypes();
     const { createWorkerPolicies } = await import('./createTrustedWorker');
     createWorkerPolicies();
-    expect(created.map((p) => p.name)).toEqual(Object.values(TRUSTED_TYPES_POLICIES));
+    expect(created.map((p) => p.name)).toEqual([TRUSTED_TYPES_POLICIES.regexWorker, TRUSTED_TYPES_POLICIES.calculationWorker]);
     /** Worker を起動する前は blob: の URL もないため、どんな URL も通さない */
     for (const { rules } of created) expect(() => rules.createScriptURL('blob:https://example.test/1')).toThrow();
   });
@@ -104,7 +104,7 @@ describe('正規表現・計算の Worker', () => {
     expect(() => created[1]!.rules.createScriptURL('blob:https://example.test/1')).toThrow();
   });
 
-  it('Worker は blob: の URL からだけ起動でき、同じオリジンのファイルは起動できない', () => {
-    expect(CSP_DIRECTIVES['worker-src']).toBe('blob:');
+  it('Workerの起動先はblob:と固定の2つのsw.jsだけに限る', () => {
+    expect(CSP_DIRECTIVES['worker-src']).toBe('blob: https://0naoki.github.io/page.developer-toolbox/sw.js http://localhost:4173/dev-toolbox/sw.js');
   });
 });

@@ -7,9 +7,11 @@
  * - [R010] 取りこぼした通知：起動から受け取りの登録までの間の全消去や、世代の記録の通知を取りこぼした場合も、世代のずれに気づいてタブ内データを消すこと
  * - 起動時の消去失敗：旧世代の入力を削除できない間は復元・保存を止め、通知登録後に失敗を示し、自分のタブだけを再試行すること
  */
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { APP_PREFIX } from './io';
-import { INPUT_PREFIX } from './io';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { clearOfflineData } from '../offline/clear';
+vi.mock('../offline/clear', () => ({ clearOfflineData: vi.fn(async () => true) }));
+beforeEach(() => { vi.mocked(clearOfflineData).mockReset().mockResolvedValue(true); });
+import { APP_PREFIX, INPUT_PREFIX } from './io';
 import { memoryStorage } from './memory.fixtures';
 
 /**
@@ -42,7 +44,7 @@ describe('保存データの全消去', () => {
     const listener = vi.fn();
     const unsubscribe = subscribeClearData(listener);
     const result = listener.mock.calls[0]?.[0];
-    expect(result).toMatchObject({ ok: false, sharedPending: false, retry: expect.any(Function) });
+    expect(result).toMatchObject({ ok: false, sharedPending: false, offlinePending: false, retry: expect.any(Function) });
     fail = false;
     result.retry();
     await vi.waitFor(() => expect(listener).toHaveBeenLastCalledWith({ ok: true }));
@@ -223,7 +225,7 @@ describe('保存データの全消去', () => {
     local.setItem(`${APP_PREFIX}pref:json:sortKeys`, 'true');
     local.setItem(`${INPUT_PREFIX}json`, 'new tab');
     target.dispatchEvent(Object.assign(new Event('storage'), { key: `${APP_PREFIX}event:clear`, newValue: 'after', storageArea: local }));
-    await vi.waitFor(() => expect(listener).toHaveBeenCalledWith({ ok: false, retry: expect.any(Function), sharedPending: false }));
+    await vi.waitFor(() => expect(listener).toHaveBeenCalledWith({ ok: false, retry: expect.any(Function), sharedPending: false, offlinePending: false }));
     const retry = (listener.mock.calls[0]![0] as { retry: () => void }).retry;
     failRemoval = false;
     retry();
@@ -297,7 +299,7 @@ describe('保存データの全消去', () => {
       t.fail.localKey = undefined;
       t.retry();
       await vi.waitFor(() => expect(t.listener).toHaveBeenCalledTimes(2));
-      expect(t.listener).toHaveBeenLastCalledWith({ ok: false, retry: expect.any(Function), sharedPending: true });
+      expect(t.listener).toHaveBeenLastCalledWith({ ok: false, retry: expect.any(Function), sharedPending: true, offlinePending: false });
       expect(t.local.getItem(`${INPUT_PREFIX}json`)).toBe('secret');
       expect(t.local.getItem(NEW_INPUT)).toBe('new tab');
       t.unsubscribe();
@@ -308,7 +310,7 @@ describe('保存データの全消去', () => {
       t.fail.list = false;
       t.retry();
       await vi.waitFor(() => expect(t.listener).toHaveBeenCalledTimes(2));
-      expect(t.listener).toHaveBeenLastCalledWith({ ok: false, retry: expect.any(Function), sharedPending: true });
+      expect(t.listener).toHaveBeenLastCalledWith({ ok: false, retry: expect.any(Function), sharedPending: true, offlinePending: false });
       expect(t.local.getItem(NEW_INPUT)).toBe('new tab');
       expect(t.local.getItem(`${APP_PREFIX}pref:base64:wrap`)).toBe('true');
       t.unsubscribe();
@@ -320,7 +322,7 @@ describe('保存データの全消去', () => {
       t.fail.record = false;
       t.retry();
       await vi.waitFor(() => expect(t.listener).toHaveBeenCalledTimes(2));
-      expect(t.listener).toHaveBeenLastCalledWith({ ok: false, retry: expect.any(Function), sharedPending: true });
+      expect(t.listener).toHaveBeenLastCalledWith({ ok: false, retry: expect.any(Function), sharedPending: true, offlinePending: false });
       expect(t.local.getItem(`${APP_PREFIX}event:clear`)).toBeNull();
       expect(t.local.getItem(NEW_INPUT)).toBe('new tab');
       t.unsubscribe();
@@ -394,4 +396,67 @@ describe('保存データの全消去', () => {
     expect(session.dump()).toEqual({ [`${INPUT_PREFIX}base64`]: 'keep' });
     unsubscribe();
   });
+});
+
+
+it('オフライン用の消去を先に待ち、失敗しても入力を消し、再試行では失敗分だけをやり直す', async () => {
+  vi.resetModules();
+  const local = memoryStorage({ [`${APP_PREFIX}pref:theme`]: '"dark"' });
+  const session = memoryStorage({ [`${INPUT_PREFIX}json`]: 'input' });
+  vi.stubGlobal('localStorage', local);
+  vi.stubGlobal('sessionStorage', session);
+  vi.stubGlobal('window', new EventTarget());
+  vi.stubGlobal('navigator', {});
+  vi.stubGlobal('BroadcastChannel', undefined);
+  let finishOffline: (value: boolean) => void = () => undefined;
+  vi.mocked(clearOfflineData).mockImplementationOnce(() => new Promise((resolve) => { finishOffline = resolve; }));
+  const { clearAllData, subscribeClearData } = await import('./clear');
+  const listener = vi.fn();
+  const unsubscribe = subscribeClearData(listener);
+  clearAllData();
+  expect(local.getItem(`${APP_PREFIX}event:clear`)).toBeNull();
+  expect(session.getItem(`${INPUT_PREFIX}json`)).toBe('input');
+  finishOffline(false);
+  await vi.waitFor(() => expect(listener).toHaveBeenCalled());
+  expect(listener).toHaveBeenLastCalledWith({ ok: false, retry: expect.any(Function), sharedPending: false, offlinePending: true });
+  expect(session.length).toBe(0);
+  expect(local.getItem(`${APP_PREFIX}pref:theme`)).toBeNull();
+  local.setItem(`${APP_PREFIX}pref:theme`, '"light"');
+  listener.mock.calls.at(-1)![0].retry();
+  await vi.waitFor(() => expect(listener).toHaveBeenLastCalledWith({ ok: true }));
+  expect(clearOfflineData).toHaveBeenCalledTimes(2);
+  expect(local.getItem(`${APP_PREFIX}pref:theme`)).toBe('"light"');
+  unsubscribe();
+  vi.unstubAllGlobals();
+});
+
+it('通知を受けたタブと起動時の照合では、オフライン用のデータに触れない', async () => {
+  /** Cache Storage とSWの登録はオリジンで共有するため、消すのは消去を始めたタブだけ。通知のたびに消すと、再読み込みで登録し直したSWまで消える */
+  vi.resetModules();
+  const local = memoryStorage({ [`${APP_PREFIX}event:clear`]: 'after' });
+  const session = memoryStorage({ [`${INPUT_PREFIX}json`]: 'old', [`${APP_PREFIX}event:tab-generation`]: 'before' });
+  const target = new EventTarget();
+  let receive: ((event: { data: string }) => void) | null = null;
+  vi.stubGlobal('window', target);
+  vi.stubGlobal('localStorage', local);
+  vi.stubGlobal('sessionStorage', session);
+  vi.stubGlobal('navigator', {});
+  vi.stubGlobal('BroadcastChannel', class {
+    close = () => undefined;
+    set onmessage(callback: (event: { data: string }) => void) { receive = callback; }
+  });
+  const { prepareStorage, subscribeClearData } = await import('./index');
+  /** 起動時の照合：世代のずれで、このタブの入力だけを消す */
+  prepareStorage(['json']);
+  expect(session.getItem(`${INPUT_PREFIX}json`)).toBeNull();
+  const listener = vi.fn();
+  const unsubscribe = subscribeClearData(listener);
+  /** 別タブからの通知：storage イベントと BroadcastChannel の両方 */
+  local.setItem(`${APP_PREFIX}event:clear`, 'later');
+  target.dispatchEvent(Object.assign(new Event('storage'), { key: `${APP_PREFIX}event:clear`, newValue: 'later', storageArea: local }));
+  (receive as unknown as (event: { data: string }) => void)({ data: 'clear' });
+  await vi.waitFor(() => expect(listener).toHaveBeenCalledWith({ ok: true }));
+  expect(clearOfflineData).not.toHaveBeenCalled();
+  unsubscribe();
+  vi.unstubAllGlobals();
 });

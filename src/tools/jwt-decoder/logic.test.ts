@@ -3,6 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { claimRows, decodeJwe, judgeJwt, parseJwt } from './logic';
 import { headerWarnings, timeClaimTypeWarnings } from './diagnostics';
 import { base64Url, decodeJwt } from './tokens.fixtures';
+import { parseDateTime } from '../../lib/time/dateTimeInput';
+
+it('小数のNumericDateを表示から貼り戻してもミリ秒を保つ', () => {
+  for (const epoch of [1700000000.5, 1700000000.999, -0.5]) {
+    const parsed = parseJwt(`${base64Url('{"alg":"HS256"}')}.${base64Url(JSON.stringify({ exp: epoch }))}.AA`);
+    const claim = parsed.timeClaims[0]!;
+    expect(parseDateTime(`${claim.jst} ${claim.zone}`, 'Asia/Tokyo').getTime()).toBe(epoch * 1000);
+  }
+});
 
 it('診断の抜粋では表示しないcrit要素を読まず、補助平面の文字を分断しない', () => {
   const crit = new Proxy(Array.from({ length: 20 }, (_, i) => `item${i}`), {

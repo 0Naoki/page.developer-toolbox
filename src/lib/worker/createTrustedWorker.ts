@@ -27,11 +27,11 @@ function policyFor(policyName: string): ScriptUrlPolicy | undefined {
 }
 
 /**
- * Worker 用の Trusted Types のポリシーを、ほかのコードより先にすべて作る（src/trustedTypes.ts から起動時に呼ぶ）。
+ * Worker 用の Trusted Types のポリシーを、ほかのコードより先に作る（src/trustedTypes.ts から起動時に呼ぶ）。
  * 使うときに作ると、まだ作っていない名前を別のコードに先に使われ、任意の URL を通すポリシーを作られるため
  */
 export function createWorkerPolicies(): void {
-  for (const name of Object.values(TRUSTED_TYPES_POLICIES)) policyFor(name);
+  for (const name of [TRUSTED_TYPES_POLICIES.regexWorker, TRUSTED_TYPES_POLICIES.calculationWorker]) policyFor(name);
 }
 
 /**

@@ -1,4 +1,5 @@
 /** 署名アルゴリズムのパラメーターと対応範囲を解釈する。暗号APIや発行者の選択には依存しない。 */
+import { detailPreview } from '../../lib/text/textPreview';
 import { TAG, isContext, isUniversal, readInteger, readOid, SMALL_INTEGER_BYTES, valueOf, type Node } from '../../lib/crypto/asn1';
 import type { WebCryptoHash } from '../../lib/crypto/signature';
 
@@ -141,5 +142,5 @@ export function schemeOf(algorithm: Node): Scheme {
     return { kind: 'ed25519' };
   }
   if (oid === '1.2.840.113549.1.1.4') throw new Unsupported('MD5 の署名は Web Crypto API で検証できません（MD5 は安全ではありません）');
-  throw new Unsupported(`この署名アルゴリズム（${oid}）は、ブラウザで検証できません`);
+  throw new Unsupported(`この署名アルゴリズム（${detailPreview(oid)}）は、ブラウザで検証できません`);
 }

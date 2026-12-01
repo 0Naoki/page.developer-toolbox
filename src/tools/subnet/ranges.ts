@@ -247,8 +247,6 @@ export function splitNetworkOutputIn<A extends number | bigint>(f: Family<A>, ne
     .map((address) => `${f.format(address)}/${newPrefix}`).join('\n');
 }
 
-/** 重なりの検出 */
-
 /** 範囲を持つ一覧の要素。IPv4 は number、IPv6 は bigint（同じ一覧の中では混ぜない） */
 type Ranged = { start: number | bigint; end: number | bigint };
 

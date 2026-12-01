@@ -28,12 +28,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-        run: echo "private=$(gh api "repos/$REPO" --jq .private)" >> "$GITHUB_OUTPUT"
+        run: |
+          private=$(gh api "repos/$REPO" --jq .private)
+          case "$private" in
+            true|false) ;;
+            *) echo "公開状態を取得できません" >&2; exit 1 ;;
+          esac
+          echo "private=$private" >> "$GITHUB_OUTPUT"
 
   analyze:
     needs: visibility
-    # 公開リポジトリのときだけ実行する（private ならスキップ。スキップは失敗扱いにならない）
-    if: needs.visibility.outputs.private == 'false'
+    # private のときだけスキップする。取得失敗時はジョブを失敗させ、成功扱いのスキップにしない。
+    if: always() && (needs.visibility.result != 'success' || needs.visibility.outputs.private != 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -45,6 +51,12 @@ jobs:
       matrix:
         language: [javascript-typescript, actions]
     steps:
+      - name: 公開状態を取得できたことを確認する
+        if: needs.visibility.result != 'success' || needs.visibility.outputs.private != 'false'
+        run: |
+          echo "公開状態を取得できないため、CodeQL を実行できません" >&2
+          exit 1
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

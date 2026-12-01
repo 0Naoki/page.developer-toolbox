@@ -15,12 +15,12 @@ E2Eだけ実行するときは `npm run e2e` でビルドから実行できま�
 
 `e2e:run` は、古いビルドを検査しないよう、ビルドの結果を変えるファイルが `dist` より新しければ、実行の前に止めて `npm run build` を案内します。
 `e2e/globalSetup.mjs` とブラウザ性能計測は、`scripts/build-freshness.mjs` の同じ確認を使います。
-対象は `src`・`public`・`index.html`・`vite.config.ts`・`csp.config.ts`・`scripts/third-party-licenses.mjs`・`tsconfig.json`・`package.json`・`package-lock.json` で、テストからだけ使うファイルは除きます。
+対象は `src`・`public`・`index.html`・`vite.config.ts`・`csp.config.ts`・`scripts/third-party-licenses.mjs`・`scripts/service-worker-build.mjs`・`tsconfig.json`・`tsconfig.sw.json`・`package.json`・`package-lock.json` で、テストからだけ使うファイルは除きます。
 更新時刻による検査のため、ファイル削除や、更新時刻を保存したコピーによる内容変更のすべては検出できません。
 対象の版でビルドし直す手順と、成果物のハッシュの記録も維持してください。
 CIは `check` の後にE2Eを実行し、ビルドを重複させません。
 
-`npm run test:scripts` は、計測基盤とCSS比較のNodeテストを実行します。`check` にも含めています。
+`npm run test:scripts` は、計測基盤・CSS比較・SWビルド・アイコンのNodeテストを実行します。`check` にも含めています。
 一時ディレクトリと一時Gitリポジトリで、古いビルドの拒否・比較方式・依存ファイルの移動・異なるpackage-lockの拒否を確認します。
 作業中のリポジトリのファイル・ブランチ・コミットは変更しません。
 
@@ -144,6 +144,7 @@ IDは説明文を変えても維持してください。テストを移すとき
 | 検査対象 | ファイル |
 |---|---|
 | 全ツールの表示 <!-- regression:R001 --> | `e2e/smoke.spec.ts` |
+| オフライン・マニフェスト・全消去でのオフライン用データの消去 <!-- regression:R060 --> | `e2e/offline.spec.ts` |
 | CSP・埋め込み <!-- regression:R002 --> | `e2e/browser-security.spec.ts`・`src/csp.test.ts` |
 | 設定・opener <!-- regression:R003 --> | `e2e/security.spec.ts` |
 | ナビゲーション <!-- regression:R004 --> | `e2e/navigation.spec.ts` |
@@ -161,6 +162,7 @@ IDは説明文を変えても維持してください。テストを移すとき
 | 取りこぼした通知 <!-- regression:R010 --> | `src/lib/storage/clear.test.ts` |
 | 離れていた間の全消去 <!-- regression:R011 --> | `e2e/storage.spec.ts`・`src/lib/storage/index.test.ts`・`src/lib/storage/clear.test.ts` |
 | 表示設定の保存 <!-- regression:R012 --> | `e2e/security.spec.ts` |
+| 表示設定の部分更新と別タブの変更 <!-- regression:R061 --> | `e2e/storage.spec.ts` |
 | 古いキーの整理 <!-- regression:R013 --> | `src/lib/storage/index.test.ts`・`src/lib/storage/preferences.test.ts`・`src/registry.test.ts`・`e2e/storage.spec.ts` |
 | 保存失敗・編集 <!-- regression:R014 --> | `e2e/edit-storage.spec.ts`・`src/lib/text/textEdit.test.ts` |
 
@@ -279,3 +281,19 @@ node scripts/compare-styles.mjs compare before after
 ## 過去の実測・対象整理
 
 [テストの測定記録](records/TESTING.md)に、2026-11-03の実測と2026-11-08の対象整理を残しています。現在の対象はこの文書と `playwright.config.ts`・`e2e/tags.ts` を参照してください。
+
+## オフラインとPWAの検査
+
+通常のE2Eは `serviceWorkers: 'block'` にして、routeによる失敗の注入をSWが横取りしないようにします。
+`e2e/offline.spec.ts` だけはSWを許可します。全ファイルの保存後にオフラインへ切り替え、まだ開いていない全ツールを確認します。
+本文の改ざんとヘッダの改ざんを分けて検査します。全消去では再登録を止め、消去そのものの結果を確認します。
+キャッシュの読み取り失敗時のオンライン取得と、オフラインのエラー応答は `scripts/service-worker-runtime.test.mjs` で検査します。
+マニフェストはChromiumのCDPで読み取ります。インストール操作と実機の確認は [LOCAL_CHECK.md](LOCAL_CHECK.md) に従います。
+
+SWの通信APIの例外は、静的な一覧を取得する本体の `fetch` だけです。ほかの通信APIは引き続き検出します。
+SWのimportとCache Storageの利用場所にも静的検査を適用します。
+
+FirefoxのPlaywrightでは、setOffline後もSW内の取得がオンラインのままになることを確認しました。
+深い不明パスへの要求で、SWがネットワークから取得したHTMLが返り、相対アセットだけがオフラインで失敗しました。
+そのためFirefoxの全ツールのオフライン表示と、保存応答のヘッダ検査は自動化ではskipします。
+登録・本文改ざんの拒否・全消去はFirefoxでも検査します。完全な通信断は実機で確認してください。

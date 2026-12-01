@@ -21,19 +21,18 @@ import { ZoneEditor } from './ZoneEditor';
 
 type Tab = 'convert' | 'calc' | 'bulk';
 
-/** 検証済みのタイムゾーン名を正式な表記にそろえ、重複を除く。 */
-const validZones = (zones: readonly Zone[]): Zone[] =>
-  [...new Set(zones.map(canonicalZone).filter((zone): zone is Zone => zone !== null))];
+/** 保存値を表示・更新に使う一覧へそろえる。空なら日本時間を残す。 */
+function validZones(zones: readonly Zone[]): Zone[] {
+  const list = [...new Set(zones.map(canonicalZone).filter((zone): zone is Zone => zone !== null))];
+  return list.length > 0 ? list : [JST_ZONE];
+}
 
 export default function UnixTime() {
   const now = useNow();
   const [tab, setTab] = usePreference<Tab>('time:tab', 'convert', oneOf('convert', 'calc', 'bulk'));
   const [storedZones, setZones] = usePreference<Zone[]>('time:zones', [JST_ZONE, 'UTC'], arrayOf(isStoredZone, 1000));
   const [zone, setZone] = usePreference<Zone>('time:zone', JST_ZONE, isStoredZone);
-  const zones = useMemo(() => {
-    const list = validZones(storedZones);
-    return list.length > 0 ? list : [JST_ZONE];
-  }, [storedZones]);
+  const zones = useMemo(() => validZones(storedZones), [storedZones]);
   /** 入力のタイムゾーンは、一覧から外しても選べるように残す */
   const inputZone = isValidZone(zone) ? zone : JST_ZONE;
   const inputZones = zones.includes(inputZone) ? zones : [inputZone, ...zones];
@@ -68,7 +67,7 @@ export default function UnixTime() {
       {tab === 'calc' && <Calc now={now} zones={zones} inputZone={inputZone} inputZones={inputZones} setZone={setZone} />}
       {tab === 'bulk' && <Bulk zones={zones} />}
 
-      <ZoneEditor zones={zones} setZones={setZones} />
+      <ZoneEditor zones={zones} setZones={(update) => setZones((previous) => update(validZones(previous)))} />
     </ToolShell>
   );
 }

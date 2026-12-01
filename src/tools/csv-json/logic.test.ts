@@ -1,6 +1,15 @@
+import { parseCsv } from './parseCsv';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CSV_TO_JSON, csvToJson, inferValue, uniqueHeaders } from './logic';
-import { parseCsv } from './parseCsv';
+
+it('空の項目名を補った後に連番を付けた場合だけ重複を警告する', () => {
+  const empty = csvToJson(',\n1,2', DEFAULT_CSV_TO_JSON);
+  expect(JSON.parse(empty.json)).toEqual([{ column1: 1, column2: 2 }]);
+  expect(empty.warnings).toEqual([]);
+  const collision = csvToJson('column2,\n1,2', DEFAULT_CSV_TO_JSON);
+  expect(JSON.parse(collision.json)).toEqual([{ column2: 1, column2_2: 2 }]);
+  expect(collision.warnings).toEqual(['項目名が重複していたため、2つ目以降に連番を付けました']);
+});
 
 describe('inferValue', () => {
   it('型を推定する', () => {
@@ -61,7 +70,7 @@ describe('csvToJson', () => {
   });
 
   it('重複名の付け方', () => {
-    expect(uniqueHeaders(['x', 'x', '', 'x'])).toEqual(['x', 'x_2', 'column3', 'x_3']);
+    expect(uniqueHeaders(['x', 'x', '', 'x']).names).toEqual(['x', 'x_2', 'column3', 'x_3']);
   });
 });
 
@@ -88,14 +97,14 @@ describe('区切り後の空白', () => {
 
 describe('項目名の衝突', () => {
   it('連番が元の項目名と衝突しない', () => {
-    expect(uniqueHeaders(['a', 'a', 'a_2'])).toEqual(['a', 'a_3', 'a_2']);
-    expect(uniqueHeaders(['a_2', 'a', 'a'])).toEqual(['a_2', 'a', 'a_3']);
-    expect(uniqueHeaders(['column2', ''])).toEqual(['column2', 'column2_2']);
+    expect(uniqueHeaders(['a', 'a', 'a_2']).names).toEqual(['a', 'a_3', 'a_2']);
+    expect(uniqueHeaders(['a_2', 'a', 'a']).names).toEqual(['a_2', 'a', 'a_3']);
+    expect(uniqueHeaders(['column2', '']).names).toEqual(['column2', 'column2_2']);
     expect(JSON.parse(csvToJson('a,a,a_2\n1,2,3', DEFAULT_CSV_TO_JSON).json)).toEqual([{ a: 1, a_3: 2, a_2: 3 }]);
   });
 
   it('同じ名前が大量にあっても連番を付けられる', () => {
-    const r = uniqueHeaders(Array(100_000).fill('x'));
+    const r = uniqueHeaders(Array(100_000).fill('x')).names;
     expect(new Set(r).size).toBe(100_000);
     expect(r[99_999]).toBe('x_100000');
   });

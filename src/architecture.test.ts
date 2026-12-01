@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { codeOf, localImports, networkReferences } from './sourceScan.testing';
-import { IMPORT_RULES, SOURCE_RULES, type SourceRule } from './sourceRules.testing';
+import { IMPORT_RULES, SOURCE_RULES, NETWORK_ALLOWANCES, type SourceRule } from './sourceRules.testing';
 
 /**
  * アプリのソース（テストと、テストからだけ読む *.testing.ts（補助の処理）・*.fixtures.ts（テスト用のデータ）を除く）。キーは「/src/tools/json-formatter/logic.ts」の形。
@@ -36,9 +36,21 @@ describe('ソースの静的検査', () => {
     expect([...SOURCE_RULES, ...IMPORT_RULES].filter((rule) => rule.fix.trim() === '').map((rule) => rule.name)).toEqual([]);
   });
 
-  it('外部と通信する API を、どの形でも参照していない', () => {
+  it('通信APIは、SW本体のfetch以外をどの形でも許可しない', () => {
     const found = Object.entries(sources).flatMap(([file, source]) => networkReferences(source, file));
-    expect(found, `直し方：${NETWORK_FIX}`).toEqual([]);
+    const permitted = (report: string): boolean => Object.entries(NETWORK_ALLOWANCES).some(([file, rule]) =>
+      rule.names.some((name) => report.startsWith(`${file}：${name}（`)));
+    expect(found.filter((report) => !permitted(report)), `直し方：${NETWORK_FIX}`).toEqual([]);
+    /** ファイル名とAPI名を完全一致で限定し、同じSW内の別APIへ許可を広げない。 */
+    const example = (code: string, file: string): string[] => networkReferences(code).map((report) => file + report.slice(report.indexOf('：')));
+    expect(example('fetch(url)', '/src/serviceWorker/sw.ts').every(permitted)).toBe(true);
+    expect(example('fetch(url)', '/src/main.tsx').some(permitted)).toBe(false);
+    expect(example('new XMLHttpRequest()', '/src/serviceWorker/sw.ts').some(permitted)).toBe(false);
+    expect(example('self[name](url)', '/src/serviceWorker/sw.ts').some(permitted)).toBe(false);
+    for (const [file, rule] of Object.entries(NETWORK_ALLOWANCES)) {
+      expect(rule.reason.trim()).not.toBe('');
+      for (const name of rule.names) expect(found.some((report) => report.startsWith(`${file}：${name}（`)), `${file}の${name}の例外が使われていません`).toBe(true);
+    }
   });
 
   describe.each(SOURCE_RULES)('$name', (rule) => {

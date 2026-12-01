@@ -1,3 +1,4 @@
+import { PUBLIC_APP_URL } from '../csp.config';
 /**
  * index.html の、公開先を示す指定（canonical・OGP）の検査。
  *
@@ -26,4 +27,13 @@ it('共有のカードに、題名・説明・言語を示す（外部の画像�
   expect(/<meta property="og:description" content="[^"]*（(\d+)ツール）/.exec(html)?.[1]).toBe(String(toolCatalog.length));
   /** og:image は外部から読める絶対 URL が要るため、用意するまで置かない */
   expect(html).not.toContain('og:image');
+});
+
+
+it('マニフェストとホーム画面用アイコンを相対URLで読み、公開先の定数も一致する', () => {
+  expect(html).toContain('<link rel="manifest" href="./manifest.webmanifest" />');
+  expect(html).toContain('<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />');
+  expect(html).toContain('media="(prefers-color-scheme: light)" content="#f7f8fa"');
+  expect(html).toContain('media="(prefers-color-scheme: dark)" content="#0f1115"');
+  expect(/<link rel="canonical" href="([^"]+)"/.exec(html)?.[1]).toBe(PUBLIC_APP_URL);
 });

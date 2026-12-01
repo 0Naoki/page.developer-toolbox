@@ -110,8 +110,7 @@ export function bytesOf(unsigned: bigint, width: Exclude<Width, 0>): string[] {
 /** i 番目のビット（0 が最下位）を反転する */
 export const toggleBit = (unsigned: bigint, i: number): bigint => unsigned ^ pow2(i);
 
-/** ビット演算 */
-
+/** ビット演算の種類 */
 export type BitOp = 'and' | 'or' | 'xor' | 'not' | 'shl' | 'shr' | 'ushr';
 
 export const OP_LABELS: Record<BitOp, string> = {

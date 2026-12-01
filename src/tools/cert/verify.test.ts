@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseDer, valueOf, type Node } from '../../lib/crypto/asn1';
+import { parseDer, readOid, valueOf, type Node } from '../../lib/crypto/asn1';
+import { detailPreview } from '../../lib/text/textPreview';
 import { tlvNumbers as tlv } from '../../lib/crypto/der.testing';
 import { ED25519, ENCODING_CA_PRINTABLE, ENCODING_LEAF, LEAF, LEAF_CSR, LEAF_PSS, PSS_CSR, ROLLOVER_NEW_CA, ROLLOVER_OLD_CA, ROOT_CA, ROOT_CA_ROLLOVER, SAME_NAME_CA1, SAME_NAME_CA2, SAME_NAME_LEAF } from './certificates.fixtures';
 import { parseItem, type Certificate, type Csr } from './logic';
@@ -15,6 +16,18 @@ const root = parse(ROOT_CA) as Certificate;
 const ed = parse(ED25519) as Certificate;
 const pss = parse(LEAF_PSS) as Certificate;
 const csr = parse(LEAF_CSR) as Csr;
+
+it('長い未知のOIDは署名と曲線の検証メッセージでも抜粋する', async () => {
+  const encoded = [42, ...Array.from({ length: 4 }, () => [...Array<number>(30).fill(255), 127]).flat()];
+  const oid = readOid(parseDer(Uint8Array.from(tlv(6, encoded))));
+  expect(oid.length).toBeGreaterThan(256);
+  const algorithm = parseDer(Uint8Array.from(tlv(48, tlv(6, encoded))));
+  const unsupportedSignature = await verifySigned({ ...leaf.signed, algorithm }, root.signed.spki);
+  expect(unsupportedSignature).toEqual({ status: 'unsupported', message: `この署名アルゴリズム（${detailPreview(oid)}）は、ブラウザで検証できません` });
+  const spki = Uint8Array.from(tlv(48, [...tlv(48, [...tlv(6, [42, 134, 72, 206, 61, 2, 1]), ...tlv(6, encoded)]), ...tlv(3, [0, 4])]));
+  const unsupportedCurve = await verifySigned(csr.signed, spki);
+  expect(unsupportedCurve).toEqual({ status: 'unsupported', message: `この曲線（${detailPreview(oid)}）の署名は、ブラウザ（Web Crypto API）で検証できません` });
+});
 
 /** 本体の1バイトを書き換えた（改ざんした）署名の部品 */
 const tampered = (c: Certificate) => {

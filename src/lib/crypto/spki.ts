@@ -8,6 +8,7 @@ export type KeyKind =
   /** Web Crypto API が対応していない曲線（secp256k1、曲線のパラメーターを直接書いた鍵など） */
   | { kind: 'ec-unsupported'; curve: string }
   | { kind: 'ed25519' }
+  | { kind: 'ed448' }
   | { kind: 'other' };
 
 /**
@@ -20,6 +21,7 @@ export function keyKindOf(spki: Uint8Array): KeyKind {
   const oid = readOid(assertTag(alg.children[0], TAG.OID, '公開鍵のアルゴリズムの OID'));
   if (oid === '1.2.840.113549.1.1.1' || oid === '1.2.840.113549.1.1.10') return { kind: 'rsa' };
   if (oid === '1.3.101.112') return { kind: 'ed25519' };
+  if (oid === '1.3.101.113') return { kind: 'ed448' };
   if (oid === '1.2.840.10045.2.1') {
     const param = alg.children[1];
     const curveOid = isUniversal(param, TAG.OID) ? readOid(param) : '';

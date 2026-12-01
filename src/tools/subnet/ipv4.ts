@@ -91,8 +91,7 @@ function readNetwork(input: string): ParsedNetwork | Failure {
   return () => { throw new Error(`「${detailPreview(second)}」はサブネットマスクとしてもワイルドカードマスクとしても使えません（1 と 0 が途中で入れ替わっています）`); };
 }
 
-/** アドレスの種別 */
-
+/** 特別な用途のアドレス範囲と、その名前・根拠の RFC */
 type Special = { network: string; prefix: number; label: string; rfc?: string };
 
 /** 特別な用途のアドレス（IANA IPv4 Special-Purpose Address Registry などから、よく使うもの） */
@@ -136,8 +135,7 @@ export function kindOf(start: number, end: number = start): { kinds: AddressKind
   return { kinds: overlapping.map(toKind), partial: true };
 }
 
-/** サブネットの計算 */
-
+/** IPv4 のサブネットの計算結果 */
 export type SubnetInfo = {
   network: number;
   broadcast: number;
@@ -203,15 +201,11 @@ export function subnetInfo(ip: number, prefix: number, cloud = false): SubnetInf
 /** ip がネットワーク（network/prefix）に含まれるか */
 export const contains = (network: number, prefix: number, ip: number): boolean => ((ip & maskOf(prefix)) >>> 0) === network;
 
-/** 一覧の読み取り */
-
 /**
  * 1行に1つずつ書いた CIDR を読む。行の残りは名前（「10.0.0.0/16 本番VPC」）、# の後ろはコメント。
  * ネットワークアドレスでない値（192.168.1.5/24）は、ネットワーク（192.168.1.0/24）に直して読み、warnings に入れる
  */
 export const parseCidrList = (text: string): ParsedCidrList<number> => parseCidrListIn(IPV4, text);
-
-/** 分割 */
 
 /** ネットワークを newPrefix の大きさに均等に分ける（先頭から MAX_ROWS 件まで） */
 export const splitNetwork = (network: number, prefix: number, newPrefix: number): { count: number; subnets: number[] } =>
@@ -220,8 +214,6 @@ export const splitNetwork = (network: number, prefix: number, newPrefix: number)
 /** 均等分割した全件を出力する（表示の MAX_ROWS とは別の出力上限を適用する）。 */
 export const splitNetworkOutput = (network: number, prefix: number, newPrefix: number): string =>
   splitNetworkOutputIn(IPV4, network, prefix, newPrefix);
-
-/** 集約・範囲変換 */
 
 /** 開始〜終了のアドレス範囲を、それをちょうど覆う最小個数の CIDR にする */
 export const rangeToCidrs = (start: number, end: number): { network: number; prefix: number }[] => rangeToCidrsIn(IPV4, start, end);

@@ -19,6 +19,21 @@ import { tlvNumbers as tlv } from '../../lib/crypto/der.testing';
 
 const cert = (pem: string) => parseItem(readPem(pem)[0]!) as Certificate;
 
+it('信頼設定付きPEMは証明書のDERだけを解析し、指紋にも同じDERを使う', async () => {
+  const original = cert(LEAF);
+  const aux = tlv(48, tlv(48, tlv(6, [43, 6, 1, 5, 5, 7, 3, 1])));
+  const bytes = new Uint8Array([...original.der, ...aux]);
+  const pem = `-----BEGIN TRUSTED CERTIFICATE-----\n${bytesToBase64(bytes)}\n-----END TRUSTED CERTIFICATE-----`;
+  const trusted = cert(pem);
+  expect(trusted.der).toEqual(original.der);
+  expect(trusted.subject).toEqual(original.subject);
+  expect(await fingerprints(trusted.der)).toEqual(await fingerprints(original.der));
+  expect(() => parseCertificate(bytes)).toThrow('余分なデータ');
+  expect(() => parseItem({ type: 'CERTIFICATE', der: bytes })).toThrow('余分なデータ');
+  expect(() => parseItem({ type: 'TRUSTED CERTIFICATE', der: new Uint8Array([...bytes, 0]) })).toThrow();
+  expect(() => parseItem({ type: 'TRUSTED CERTIFICATE', der: new Uint8Array([...original.der, 48, 1]) })).toThrow();
+});
+
 it('主体の不正な文字列を証明書の正常な名前として受け入れない', () => {
   for (const [tag, bytes] of [[12, [255]], [30, [65]], [28, [0, 0, 65]]] as const) {
     expect(() => cert(certificateWithSubject(tag, [...bytes]))).toThrow();

@@ -1,7 +1,10 @@
+import { clearOfflineData } from '../offline/clear';
 import { CLEAR_KEY, CLEAR_CHANNEL, TAB_GENERATION_KEY, safe, clearAppData, type StorageLike } from './io';
 import { withStorageLock } from './lock';
 import { createClearLifecycle, type ClearListener } from './clearState';
 import { createClearOperations, type ClearState } from './clearOperations';
+
+type FullClearState = ClearState & { offline: boolean };
 
 const lifecycle = createClearLifecycle();
 const readClearGeneration = () => safe(() => localStorage.getItem(CLEAR_KEY), null);
@@ -117,9 +120,12 @@ export function subscribeClearData(listener: ClearListener): () => void {
  */
 export function clearAllData(): void {
   lifecycle.begin();
-  void withStorageLock(clearAndNotify, clearAndNotify).catch(() => finishClear({
-    local: 'unknown', session: false, recorded: false,
-  }));
+  void (async () => {
+    const offline = await clearOfflineData();
+    await withStorageLock(() => clearAndNotify(offline), () => clearAndNotify(offline)).catch(() => finishClear({
+      local: 'unknown', session: false, recorded: false, offline,
+    }));
+  })();
 }
 
 const recordGeneration = () => safe(() => {
@@ -136,8 +142,8 @@ const broadcastClear = () => safe(() => {
 const operations = createClearOperations({ local: () => localStorage, session: () => sessionStorage, recordGeneration });
 
 /** 消去世代を先に記録してから削除し、別タブへ入力を含まない通知を送る。 */
-function clearAndNotify(): void {
-  const state = operations.start();
+function clearAndNotify(offline: boolean): void {
+  const state: FullClearState = { ...operations.start(), offline };
   broadcastClear();
   finishClear(state);
 }
@@ -146,20 +152,23 @@ function clearAndNotify(): void {
  * 結果を通知する。失敗したときの再試行は、失敗した処理だけをやり直す。
  * 全消去をやり直すと、消去の後に別タブが保存した表示設定まで消してしまうため（入力は各タブの sessionStorage にだけ保存するので、共有の領域で守るのは表示設定）
  */
-function finishClear(state: ClearState): void {
+function finishClear(state: FullClearState): void {
   const sharedPending = state.local === 'unknown' || state.local.size > 0 || !state.recorded;
-  const done = !sharedPending && state.session;
+  const done = !sharedPending && state.session && state.offline;
   notifyResult(done, () => {
-    void withStorageLock(() => retryOwnClear(state), () => retryOwnClear(state)).catch(() => finishClear(state));
-  }, sharedPending);
+    void (async () => {
+      if (!state.offline) state.offline = await clearOfflineData();
+      await withStorageLock(() => retryOwnClear(state), () => retryOwnClear(state)).catch(() => finishClear(state));
+    })();
+  }, sharedPending, !state.offline);
 }
 
-function retryOwnClear(state: ClearState): void {
+function retryOwnClear(state: FullClearState): void {
   operations.retry(state);
   finishClear(state);
 }
 
 /** 成功のときは結果だけを、失敗のときは再試行の処理も渡す */
-function notifyResult(success: boolean, retry: () => void, sharedPending = false): void {
-  lifecycle.finish(success ? { ok: true } : { ok: false, retry, sharedPending });
+function notifyResult(success: boolean, retry: () => void, sharedPending = false, offlinePending = false): void {
+  lifecycle.finish(success ? { ok: true } : { ok: false, retry, sharedPending, offlinePending });
 }

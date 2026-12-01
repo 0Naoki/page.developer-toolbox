@@ -59,7 +59,7 @@ export async function hmac(algorithm: Exclude<Algorithm, 'MD5'>, key: Bytes, dat
   return new Uint8Array(await crypto.subtle.sign('HMAC', cryptoKey, data));
 }
 
-/** 照合用：空白・大文字小文字・区切り文字（:）を無視して比較する */
+/** ハッシュ値の照合。16進数は空白・大文字小文字・区切り文字（`:`）を無視し、Base64は前後の空白だけを除いて完全一致で比較する。 */
 export function sameHash(expected: string, actualHex: string, actualBase64: string): boolean {
   const e = expected.trim();
   if (!e) return false;
@@ -67,8 +67,7 @@ export function sameHash(expected: string, actualHex: string, actualBase64: stri
   return hex === actualHex || e === actualBase64;
 }
 
-/** MD5 (RFC 1321) */
-
+/** MD5（RFC 1321）の各ステップの左回転量 */
 const S = [
   7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 4, 11,
   16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21,

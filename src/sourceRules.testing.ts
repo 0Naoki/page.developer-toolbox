@@ -32,7 +32,44 @@ export type SourceRule = {
   ignores: string[];
 };
 
+/** SWのfetchだけを許可する。画面の入力や任意URLを送る通信には例外を設けない。 */
+export const NETWORK_ALLOWANCES: Record<string, { names: string[]; reason: string }> = {
+  '/src/serviceWorker/sw.ts': { names: ['fetch'], reason: '同じ配置先の画面の読み込みと、ビルド時の一覧にある静的ファイルの保存・取得だけを行うため' },
+};
+
 export const SOURCE_RULES: SourceRule[] = [
+  {
+    name: 'SWの登録と取得はオフラインの入口だけが行う',
+    fix: 'src/lib/offline/ の登録・消去処理を使う',
+    pattern: /\bserviceWorker\b|\bgetRegistrations?\b/,
+    appliesTo: (file) => !file.startsWith('/src/lib/offline/'),
+    detects: ['navigator.serviceWorker.register(url)', 'const read = container.getRegistration;'],
+    ignores: ['registerOffline(canRegister)', 'const worker = createCalculationWorker();'],
+  },
+  {
+    name: 'Cache Storageはオフラインの入口とSWだけが扱う',
+    fix: 'src/lib/offline/ の消去処理を使い、入力の保存にはuseInputを使う',
+    pattern: /\bcaches\b/,
+    appliesTo: (file) => !file.startsWith('/src/lib/offline/') && !file.startsWith('/src/serviceWorker/'),
+    detects: ['caches.open(name)', 'window.caches.keys()'],
+    ignores: ['const cachedResult = value;', 'useInput(key)'],
+  },
+  {
+    name: 'SWの純粋関数は何も読み込まない',
+    fix: '依存を持たない純粋関数としてsrc/serviceWorker/logic.tsに置く',
+    pattern: /\bimport\b|\bexport\s*(?:\*|\{)[^;]*\bfrom\b/,
+    appliesTo: (file) => file === '/src/serviceWorker/logic.ts',
+    detects: ["import { x } from 'package'", "const x = import('./other')", "export * from './other'"],
+    ignores: ['export const value = 1;', 'export type Value = string;'],
+  },
+  {
+    name: 'SW本体は同じフォルダの純粋関数だけを読み込む',
+    fix: 'SW本体からのimportは./logicだけにする',
+    pattern: /\bimport\s*\(|\b(?:import|export)\s+(?:[^;]*?\sfrom\s*)?['"](?!\.\/logic(?:\.ts)?['"])/,
+    appliesTo: (file) => file === '/src/serviceWorker/sw.ts',
+    detects: ["import { x } from './other'", "import 'package'", "const x = import('./logic')"],
+    ignores: ["import { cacheName, type OfflineManifest } from './logic';", 'const value = 1;'],
+  },
   /** 使ってはいけない API。本番では CSP（Trusted Types を含む）で拒否されるが、開発サーバーでは動いてしまうため、ソースの段階で止める */
   {
     name: '入力内容を HTML として挿入しない',
@@ -63,7 +100,7 @@ export const SOURCE_RULES: SourceRule[] = [
     fix: '?worker-source で読み込んだコードを createTrustedWorker で起動する',
     /**
      * URL から読み込んだ Worker にはページの CSP が適用されないため、?worker・?worker&url は使わない。
-     * new Worker(new URL(…)) で直接起動する書き方も、Trusted Types のポリシーを通らないため止める（本番では CSP の worker-src blob: でも止まる）
+     * new Worker(new URL(…)) で直接起動する書き方も、Trusted Types のポリシーを通らないため止める（本番ではCSPが許可したsw.js以外のURLを止める）
      */
     pattern: /\?worker(?:&url)?['"]|\bnew\s+Worker\s*\(/,
     allowed: { '/src/lib/worker/createTrustedWorker.ts': 'Worker を起動する共通の処理そのもの' },
@@ -168,7 +205,7 @@ export const SOURCE_RULES: SourceRule[] = [
     fix: 'src/lib/file.ts の readFileWithin・fileTooLargeMessage を使う',
     /** ツールごとに書くと、上限の単位（MB・MiB）や、読めなかったときの文言がそろわなくなるため */
     pattern: /\.arrayBuffer\s*\(|ファイルが大きすぎます/,
-    allowed: { '/src/lib/file.ts': '共通の処理そのもの' },
+    allowed: { '/src/lib/file.ts': '共通の処理そのもの', '/src/serviceWorker/sw.ts': '利用者のファイルではなく、キャッシュとネットワークの応答をSHA-256で照合するため' },
     detects: ['const bytes = new Uint8Array(await file.arrayBuffer());', "setError('ファイルが大きすぎます（上限24MB）');"],
     ignores: ['const bytes = await readFileWithin(file, MAX_FILE);', 'setError(fileTooLargeMessage(MAX_FILE));'],
   },
@@ -304,6 +341,13 @@ const STORAGE_DIR = '/src/lib/storage/';
 const STORAGE_ENTRY = new Set(['/src/lib/storage', '/src/lib/storage/index']);
 
 export const IMPORT_RULES: ImportRule[] = [
+  {
+    name: 'SWの外から読み込めるのは純粋関数だけ',
+    fix: 'src/serviceWorker/logic.tsだけを読み込み、SW本体はビルドで独立させる',
+    forbids: ({ file, target }) => !file.startsWith('/src/serviceWorker/') && target.startsWith('/src/serviceWorker/') && withoutExtension(target) !== '/src/serviceWorker/logic',
+    detects: [{ file: '/src/main.tsx', target: '/src/serviceWorker/sw' }],
+    ignores: [{ file: '/src/lib/offline/clear.ts', target: '/src/serviceWorker/logic' }, { file: '/src/serviceWorker/sw.ts', target: '/src/serviceWorker/logic' }],
+  },
   {
     name: 'ツール同士の import は、許可したものだけ',
     fix: '共通の処理を src/lib/ に移す。どうしても必要なら、allowed と ARCHITECTURE.md の「ツール間の依存」に理由と一緒に足す',

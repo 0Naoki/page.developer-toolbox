@@ -100,7 +100,9 @@ http://localhost:4173/dev-toolbox/ を開きます（公開時の `https://<組�
 - [ ] CSV のファイル読込中に手入力・クリア・サンプル・入れ替え・設定変更・画面移動を行っても、後から古い読込結果で上書きされないこと。読込失敗では現在の入力を保持してエラーを表示し、キャンセル済みの失敗は表示しないこと
 - [ ] JSON で入力を空欄にしてから「クリア」を押すと、Undo・Redo で以前の入力が復活しないこと。同じサンプルを再適用した場合も履歴が破棄されること
 
-公開先のリポジトリ名（`page.developer-toolbox`）は確認用のパス（`/dev-toolbox/`）と異なりますが、`base: './'` のため本番ビルドの設定変更は不要です。確認環境も公開先の名前に揃える場合は、`pages-preview.config.ts` のパスを変更してください。
+公開先と確認環境では配置パスが異なります。静的ファイルの参照は `base: './'` で対応し、SWとマニフェストは `csp.config.ts` に両方の固定URLを許可しています。
+確認環境のパスを変える場合は、`pages-preview.config.ts` の `base` と、`csp.config.ts` の `PREVIEW_APP_URL` を合わせて変更してください。
+変更後は再ビルドし、CSP違反がないこと、マニフェストの読み込みとSWの登録が成功することを確認してください。
 
 ## 6. コミット前の最終確認
 
@@ -120,3 +122,13 @@ git ls-files            # 意図しないファイル（.env、鍵、個人の�
 | Windows で Firefox だけが `spawn UNKNOWN` で起動しない | PC の環境によって、Playwright の Firefox が Windows に起動を止められることがある。手元では `npx playwright test --project=desktop --project=mobile --project=webkit --project=iphone` で残りを確認し、Firefox は CI（Linux）の結果で確認する |
 | `Port 4173 is already in use` | 前回のプレビューを、そのサーバーを起動したターミナルで `Ctrl + C` により停止する。E2Eは4173番を使うため、別ポートのプレビューでは代用できない |
 | 改行コードの差分だけが大量に出る | `.gitattributes` で LF に統一済み。`git add --renormalize .` を一度実行する |
+
+## オフラインとインストールの手動確認
+
+`npm run preview:pages` で開き、開発者ツールのApplicationでSWの有効化とCache Storageを確認します。
+有効化後にオンラインのまま一度再読み込みし、その画面がSWに制御されていることを確認します。
+ネットワークをオフラインに切り替え、再読み込みして、まだ開いていないツールと計算を試します。
+ブラウザのインストール操作から起動し、アプリ名・アイコン・独立した画面を確認します。
+全消去で登録とキャッシュが消え、オンラインの再読み込みで再登録されることも確認します。
+ConsoleにCSP拒否がないことを確認します。FirefoxとSafariの実機でも登録・オフライン動作を試してください。
+手動のプレビューはE2Eの前に終了します。同じポートを使うためです。

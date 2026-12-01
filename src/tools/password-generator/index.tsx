@@ -41,7 +41,7 @@ export default function PasswordGenerator() {
   const [pinLength, setPinLength] = usePreference('password:pin', 6, integerBetween(MIN_PIN_LENGTH, MAX_PIN_LENGTH));
   const [results, setResults] = useState<string[]>([]);
 
-  const update = (patch: Partial<PasswordOptions>) => setOptions({ ...options, ...patch });
+  const update = (patch: Partial<PasswordOptions>) => setOptions((previous) => ({ ...previous, ...patch }));
 
   const plan = useMemo(() => createPasswordPlan(options), [options]);
   const error = mode === 'password' ? plan.error : null;

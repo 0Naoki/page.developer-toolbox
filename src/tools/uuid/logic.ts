@@ -134,8 +134,6 @@ export function createUlidGenerator(rng: Rng = cryptoRng) {
   };
 }
 
-/** 解析 */
-
 /** 時刻を取り出せた状態・時刻を持たない形式・解析未対応の形式を区別する。 */
 type InspectedTime = { timeStatus: 'decoded'; time: number } | { timeStatus: 'absent' | 'unsupported'; time?: never };
 

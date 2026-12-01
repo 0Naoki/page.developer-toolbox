@@ -140,9 +140,9 @@ test('別タブで変えた表示設定を、無関係な操作や再描画で�
   await a.getByRole('button', { name: 'n営業日後', exact: true }).click();
   await expect.poll(() => a.evaluate(() => localStorage.getItem('dev-toolbox:pref:bizdays:tab'))).toBe('"add"');
   expect(await weekend(a)).toBe('[0,3,6]');
-  /** A で曜日を変えたときは、A の画面の値で保存する */
+  /** A で金曜を変えても、B が追加した水曜は残す。 */
   await a.locator('label.day-toggle', { hasText: '金' }).click();
-  await expect.poll(() => weekend(a)).toBe('[0,5,6]');
+  await expect.poll(() => weekend(a)).toBe('[0,3,5,6]');
 });
 
 test('回帰：最近使ったツールを、別タブで開いたツールを消さずに更新する', CROSS_BROWSER, async ({ context }) => {
