@@ -8,7 +8,7 @@ it('消去開始から再読み込みまで保存を止め、起動時の失敗�
   state.begin();
   expect(state.phase).toBe('clearing');
   const retry = vi.fn();
-  const failure = { ok: false as const, retry, sharedPending: false };
+  const failure = { ok: false as const, retry, sharedPending: false, offlinePending: false };
   state.finish(failure);
   const listener = vi.fn();
   const stop = state.subscribe(listener);

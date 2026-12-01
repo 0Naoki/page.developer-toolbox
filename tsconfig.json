@@ -29,5 +29,8 @@
     "vite.config.ts",
     "csp.config.ts",
     "playwright.config.ts"
+  ],
+  "exclude": [
+    "src/serviceWorker/sw.ts"
   ]
 }

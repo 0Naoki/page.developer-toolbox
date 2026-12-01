@@ -1,5 +1,5 @@
 /** 消去結果。共有領域が未確認なら、再試行で他タブの新しい値を削除してはいけない。 */
-export type ClearResult = { ok: true } | { ok: false; retry: () => void; sharedPending: boolean };
+export type ClearResult = { ok: true } | { ok: false; retry: () => void; sharedPending: boolean; offlinePending: boolean };
 export type ClearListener = (result: ClearResult) => void;
 export type ClearPhase = 'ready' | 'clearing' | 'failed' | 'complete';
 

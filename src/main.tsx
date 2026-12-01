@@ -5,7 +5,8 @@ import { createRoot } from 'react-dom/client';
 import { HashRouter } from 'react-router-dom';
 import { App } from './App';
 import { LaunchNotice } from './app/LaunchNotice';
-import { prepareStorage } from './lib/storage';
+import { registerOffline } from './lib/offline/register';
+import { isClearingData, prepareStorage } from './lib/storage';
 import { toolCatalog } from './toolCatalog';
 import './styles.css';
 
@@ -26,6 +27,7 @@ const framed = window.self !== window.top;
 const opened = window.opener !== null;
 if (opened) window.opener = null;
 const restrictedLaunch = framed ? 'frame' : opened ? 'opener' : null;
+if (restrictedLaunch === null) registerOffline(() => !isClearingData());
 
 /** GitHub Pages ではサーバー側のルーティングが使えないため HashRouter（#/json 形式）を使用 */
 createRoot(document.getElementById('root')!).render(

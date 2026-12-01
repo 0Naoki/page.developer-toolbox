@@ -19,6 +19,8 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: pagesPreviewUrl,
+    /** 既存のrouteを使う検査はSWなしで行い、オフラインの専用検査だけ許可する。 */
+    serviceWorkers: 'block',
     locale: 'ja-JP',
     timezoneId: 'Asia/Tokyo',
     trace: 'on-first-retry',

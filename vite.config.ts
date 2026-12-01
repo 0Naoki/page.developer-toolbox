@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 /** Viteの設定読み込みに対応するため、ローカルのTypeScriptには拡張子を付ける。 */
 import { CSP } from './csp.config.ts';
 import packageJson from './package.json' with { type: 'json' };
+import { serviceWorker } from './scripts/service-worker-build.mjs';
 import { thirdPartyLicenseText } from './scripts/third-party-licenses.mjs';
 
 /**
@@ -103,7 +104,7 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(packageJson.version),
     __APP_COMMIT__: JSON.stringify(BUILD_COMMIT),
   },
-  plugins: [workerSource(), react(), cspMeta(), thirdPartyLicenses()],
+  plugins: [workerSource(), react(), cspMeta(), thirdPartyLicenses(), serviceWorker()],
   build: {
     /** ソースマップは公開しない（ソースは GitHub で公開済みだが、ビルド成果物を小さく保つ） */
     sourcemap: false,

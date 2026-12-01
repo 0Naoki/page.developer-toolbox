@@ -54,7 +54,10 @@ CSVの具体的な入力例は [利用ガイド](USAGE.md#csv変換) を参照�
 | `src/hooks/` | 保存・計算・非同期の結果・ファイルの読み込み・時刻更新などの共通の React フック |
 | `src/lib/` | ツールに依存しない共通処理（ツール間でそろえる処理は「[共通の処理と決まり](#共通の処理と決まり)」）。関心ごとに `time/`（日時）・`text/`（テキスト）・`worker/`（Worker の起動と待機）・`storage/`（保存。[STORAGE.md](STORAGE.md)）・`crypto/`（証明書・JWT で共通の暗号の部品）に分ける |
 | `src/calculation/` | 大容量計算の Worker（通信型・振り分け・入口・起動）。ツールを `import` で読み込んでよい、`src/tools/` の外の唯一の場所（静的検査あり）。例外として `src/registry.ts` は、`import.meta.glob` でツールの画面を遅延読み込みする |
-| `csp.config.ts`・`src/trustedTypes.ts` | CSP と Worker 用 Trusted Types ポリシー |
+| `csp.config.ts`・`src/trustedTypes.ts` | CSP と Worker・SW用 Trusted Types ポリシー |
+| `src/serviceWorker/` | `logic.ts` は依存を持たない要求判定・キャッシュの所属・照合。`sw.ts` はlogicだけを読み込み、install・activate・fetch・消去停止のイベントを処理する |
+| `src/lib/offline/` | 固定URLの登録ポリシー・登録・オフライン用データの消去 |
+| `scripts/service-worker-build.mjs` | 最終成果物の一覧とハッシュを埋め込み、依存を持たないSWを出力 |
 | `src/styles.css`・`src/styles/` | CSSの層（cascade layers）と、テーマ・レイアウト・共通部品・ツール別スタイル |
 | `e2e/` | 本番ビルドのブラウザテスト |
 
@@ -123,7 +126,8 @@ CSS は `src/styles/` に置き、入口の `src/styles.css` から読み込み�
 
 | 関心事 | 使う処理 | 守らせる検査 |
 |---|---|---|
-| 外部との通信 | 使わない（本番は CSP の `connect-src 'none'`） | 静的検査（構文木から通信の API の参照を探す） |
+| オフラインの登録・照合・消去 | `src/lib/offline/`・`src/serviceWorker/logic.ts` | 同フォルダの単体テスト・`src/architecture.test.ts` の通信例外とSW依存・Cache Storageの規則 |
+| 外部との通信 | ページ・計算Workerでは使わない（本番は CSP の `connect-src 'none'`）。SWの限定した取得は「[オフライン用の構成](#オフライン用の構成)」を参照 | 静的検査（構文木から通信の API の参照を探す） |
 | 入力の保存 | `src/hooks/useInput.ts`・`src/lib/storage/index.ts`（入口。詳しくは [STORAGE.md](STORAGE.md)） | 静的検査（内部モジュールを直接使わない）・`src/lib/storage/index.test.ts`・`src/lib/storage/clear.test.ts` |
 | 表示設定の保存 | `src/hooks/usePreference.ts`（検証関数は `src/lib/settings.ts`、タイムゾーンは `src/lib/time/timezone.ts` の `isStoredZone`） | `src/lib/settings.test.ts`・`src/lib/storage/preferences.test.ts` |
 | 大きな入力欄 | `src/components/LargeTextInput.tsx` | 静的検査（ツールの画面で普通の `textarea` を使わない） |
@@ -258,3 +262,9 @@ IME変換の取消もDOM値へ反映し、確定時と同じ経路で取り込�
 ## 説明の置き場所
 
 どの説明をどの文書に書くかは、[CONTRIBUTING.md の「ドキュメントの更新先」](../CONTRIBUTING.md#ドキュメントの更新先) にあります。
+
+
+## オフライン用の構成
+
+オフラインの安全上の境界は [SECURITY.md](../SECURITY.md#オフラインとインストール) にあります。
+SWの読み出しはキャッシュを新しく作りません。保存はinstallと、一度だけのオンライン補充に限ります。

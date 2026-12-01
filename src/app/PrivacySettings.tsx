@@ -25,6 +25,7 @@ export function PrivacySettings() {
       <p className="privacy-note">
         入力内容はこのタブの中だけに保持し、外部には送信されません。タブを閉じると通常は消えますが、ブラウザのセッション復元で戻る場合があります。明示的に破棄するときは全消去を使ってください。
       </p>
+      <p className="privacy-note">オフラインで使うために保存したアプリのファイルも消去します。消去した後は、次に開くときにネットワークへの接続が必要です。</p>
       <button type="button" className={confirming ? 'link-btn danger' : 'link-btn'} onClick={clear}>
         {confirming ? 'もう一度押すと消去します' : '保存データをすべて消去'}
       </button>

@@ -108,12 +108,12 @@ for (const [name, path, start] of [
   });
 }
 
-probeTest('Worker 用の Trusted Types のポリシーは起動時に作られ、ほかのコードは同じ名前で作れない', CROSS_BROWSER, async ({ page }) => {
+probeTest('Trusted Types のポリシーは起動時に作られ、ほかのコードは同じ名前で作れない', CROSS_BROWSER, async ({ page }) => {
   await page.goto('./');
   const results = await page.evaluate(() => {
     const types = (window as Window & { trustedTypes?: { createPolicy: (name: string, rules: object) => unknown } }).trustedTypes;
     if (!types) return null;
-    return ['dev-toolbox-regex-worker', 'dev-toolbox-calculation-worker'].map((name) => {
+    return ['dev-toolbox-regex-worker', 'dev-toolbox-calculation-worker', 'dev-toolbox-service-worker'].map((name) => {
       try {
         types.createPolicy(name, { createScriptURL: (url: string) => url });
         return '作れてしまった';
@@ -123,7 +123,7 @@ probeTest('Worker 用の Trusted Types のポリシーは起動時に作られ�
     });
   });
   /** Trusted Types に対応していないブラウザでは、ポリシーそのものがない */
-  if (results) expect(results).toEqual(['ブロックされた', 'ブロックされた']);
+  if (results) expect(results).toEqual(['ブロックされた', 'ブロックされた', 'ブロックされた']);
 });
 
 probeTest('Trusted Types によって HTML の文字列の挿入がブロックされる', CROSS_BROWSER, async ({ page }) => {
