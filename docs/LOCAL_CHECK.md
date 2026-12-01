@@ -123,7 +123,6 @@ git ls-files            # 意図しないファイル（.env、鍵、個人の�
 | `Port 4173 is already in use` | 前回のプレビューを、そのサーバーを起動したターミナルで `Ctrl + C` により停止する。E2Eは4173番を使うため、別ポートのプレビューでは代用できない |
 | 改行コードの差分だけが大量に出る | `.gitattributes` で LF に統一済み。`git add --renormalize .` を一度実行する |
 
-
 ## オフラインとインストールの手動確認
 
 `npm run preview:pages` で開き、開発者ツールのApplicationでSWの有効化とCache Storageを確認します。

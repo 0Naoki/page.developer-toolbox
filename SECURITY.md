@@ -68,7 +68,6 @@
 - **開いた元のページからのタブの移動（tabnabbing）**：`window.opener` を検出した場合は関係を解除し、入力画面を表示せず、`noopener noreferrer` のリンクで新しいタブへ案内します。openerが既にnullなら案内は出ません。参照が残ることと移動が許可されることは異なりますが、JavaScriptによる解除はCOOPヘッダと同じ保証ではありません。偽のページへ移動した場合、そのページにこのアプリのCSPは適用されません。確認済みのURLをブックマークするか、アドレスバーへ直接入力して開いてください。
   完全な分離には、HTTP応答に [`Cross-Origin-Opener-Policy: same-origin`](https://html.spec.whatwg.org/multipage/browsers.html#cross-origin-opener-policies) を設定できる配信先が必要です。GitHub Pagesでは任意の応答ヘッダを設定できず、COOPはmetaタグでは代用できません。配信先を変更する際にはこのヘッダを設定し、異なるオリジンから開かれた場合の参照の分離も検証してください。
 
-
 ## オフラインとインストール
 
 正式な公開先とE2E用プレビューでは、アプリ直下の固定名 `sw.js` をService Workerとして登録します。

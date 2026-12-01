@@ -282,7 +282,6 @@ node scripts/compare-styles.mjs compare before after
 
 [テストの測定記録](records/TESTING.md)に、2026-11-03の実測と2026-11-08の対象整理を残しています。現在の対象はこの文書と `playwright.config.ts`・`e2e/tags.ts` を参照してください。
 
-
 ## オフラインとPWAの検査
 
 通常のE2Eは `serviceWorkers: 'block'` にして、routeによる失敗の注入をSWが横取りしないようにします。

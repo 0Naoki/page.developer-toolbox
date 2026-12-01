@@ -179,7 +179,6 @@ git -c push.followTags=false push -u origin develop
 GitHub Pages に公開されるのは `npm run build` が出力した `dist/` の中身だけです（HTML・JavaScript・CSS・favicon・SW・マニフェスト・アイコン）。
 ソースコードやテストはリポジトリ（Public）として公開されます。秘密情報は最初からリポジトリに入れないでください。
 
-
 ## オフライン対応の公開と停止
 
 `sw.js` の固定名は変更せず、`dist` 全体を公開します。古いSWの更新確認が同じURLに届くようにするためです。
