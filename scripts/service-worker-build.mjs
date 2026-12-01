@@ -6,6 +6,13 @@ import { build } from 'vite';
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
+/**
+ * 配信フォルダからの相対パスを、ブラウザが要求の URL の pathname に書く表記にそろえる（SW は pathname と一覧を照合する）。
+ * encodeURIComponent だと `[`・`]`・`+`・`@`・`,` なども符号化され、それらを含むファイルの要求が一覧に一致しない。
+ * URL の解析に任せたうえで、ファイル名のままでは区切りと読まれる `%`・`?`・`#`・`\` だけを先に符号化する。
+ */
+export const urlPathOf = (name) => new URL(name.split('/').map((segment) => segment.replace(/[%?#\\]/g, encodeURIComponent)).join('/'), 'https://example.invalid/').pathname.slice(1);
+
 /** 配信フォルダ内の通常ファイルを再帰的に全件収集する。隠しファイルやテスト資材も対象で、SW自身だけは循環するため除く。 */
 export async function offlineManifest(directory) {
   const files = [];
@@ -17,7 +24,7 @@ export async function offlineManifest(directory) {
       else if (entry.isFile()) {
         const name = relative(directory, path).replaceAll('\\', '/');
         if (name === 'sw.js') continue;
-        files.push({ path: name.split('/').map(encodeURIComponent).join('/'), sha256: sha256(await readFile(path)) });
+        files.push({ path: urlPathOf(name), sha256: sha256(await readFile(path)) });
       }
     }
   };

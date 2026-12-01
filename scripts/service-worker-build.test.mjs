@@ -4,7 +4,20 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { offlineManifest, writeServiceWorker } from './service-worker-build.mjs';
+import { offlineManifest, urlPathOf, writeServiceWorker } from './service-worker-build.mjs';
+
+test('一覧のパスは、ブラウザがそのファイルを要求するときの pathname と同じ表記にする', () => {
+  const base = 'https://example.test/toolbox/';
+  /** HTML などからファイル名のまま参照したときに、ブラウザが要求する URL の pathname（範囲からの相対） */
+  const requested = (reference) => new URL(reference, base).pathname.slice(new URL(base).pathname.length);
+  for (const name of ['index.html', 'icons/[logo].png', 'a+b,c@d:e.txt', "it's (1)!~*.txt", 'space name.txt', '日本語.txt']) {
+    assert.equal(urlPathOf(name), requested(name), name);
+  }
+  /** ファイル名のままでは区切りと読まれる文字は、符号化した参照と一致させる */
+  for (const [name, reference] of [['100%.txt', '100%25.txt'], ['q?.txt', 'q%3F.txt'], ['h#.txt', 'h%23.txt'], ['back\\slash.txt', 'back%5Cslash.txt']]) {
+    assert.equal(urlPathOf(name), requested(reference), name);
+  }
+});
 
 test('静的ファイルを並べ替え、SW自身を除外し、同じ入力から同じSWを作る', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'dev-toolbox-offline-'));
