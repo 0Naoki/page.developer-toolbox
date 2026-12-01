@@ -137,7 +137,7 @@ export default function CronTool() {
               <CopyButton text={result.runs.map((run) => formatRunJstLabeled(run)).join('\n')} />
             </h2>
             {result.runs.length === 0 ? (
-              <Notice tone="warn">基準日時の年から{SEARCH_YEARS}年後の年末までの範囲に、この式の実行日時が見つかりません</Notice>
+              <Notice tone="warn">式を読むタイムゾーンでの基準日時の年から{SEARCH_YEARS}年後の年末までの範囲に、この式の実行日時が見つかりません</Notice>
             ) : (
               <table className="data-table" aria-label="次回の実行日時">
                 <thead>

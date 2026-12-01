@@ -3,7 +3,7 @@ import { formatInZone, formatWithOffset, jstZoneLabel } from '../../lib/time/dat
 import { DateRangeError, JST_ZONE, NonexistentTimeError, nonexistentGapEnd, utcOf, wallOf, zonedToUtc, type Wall, type Zone } from '../../lib/time/timezone';
 import { fieldOf, isDayOrWeekday, type CronExpression, type CronField, type FieldName } from './parse';
 
-/** 基準日時の年から、この年数だけ後の年末まで探索する。日時の有効範囲を超えた候補で探索を終える。 */
+/** 式を読むタイムゾーンでの基準日時の年から、この年数だけ後の年末まで探索する。日時の有効範囲を超えた候補で探索を終える。 */
 export const SEARCH_YEARS = 200;
 
 /** day（その月にある日）が土日なら、同じ月の中で最も近い平日 */
