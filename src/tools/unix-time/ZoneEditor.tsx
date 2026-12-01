@@ -5,7 +5,7 @@ import { detailPreview } from '../../lib/text/textPreview';
 import { isImeComposing } from '../../lib/keyboard';
 
 /** 表示するタイムゾーンの追加・削除 */
-export function ZoneEditor({ zones, setZones }: { zones: Zone[]; setZones: (z: Zone[]) => void }) {
+export function ZoneEditor({ zones, setZones }: { zones: Zone[]; setZones: (update: (previous: Zone[]) => Zone[]) => void }) {
   const [draft, setDraft] = useState('');
   const all = useMemo(availableZones, []);
   /** 「asia/tokyo」も受け付けるため、正式な表記（Asia/Tokyo）にそろえてから重複を確かめる */
@@ -15,7 +15,7 @@ export function ZoneEditor({ zones, setZones }: { zones: Zone[]; setZones: (z: Z
   const error = name && canonical === null ? `タイムゾーン「${detailPreview(name)}」が見つかりません（例：America/New_York）` : '';
   const add = () => {
     if (!name || error) return;
-    if (!zones.includes(name)) setZones([...zones, name]);
+    setZones((previous) => previous.includes(name) ? previous : [...previous, name]);
     setDraft('');
   };
 
@@ -26,7 +26,7 @@ export function ZoneEditor({ zones, setZones }: { zones: Zone[]; setZones: (z: Z
         {zones.map((z) => (
           <span key={z} className="tag">
             <span className="mono">{z}</span>
-            <button type="button" className="link-btn" aria-label={`${z} を外す`} disabled={zones.length === 1} onClick={() => setZones(zones.filter((x) => x !== z))}>
+            <button type="button" className="link-btn" aria-label={`${z} を外す`} disabled={zones.length === 1} onClick={() => setZones((previous) => previous.length > 1 ? previous.filter((x) => x !== z) : previous)}>
               ×
             </button>
           </span>

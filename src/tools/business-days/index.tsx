@@ -46,8 +46,8 @@ export default function BusinessDays() {
     [weekend, useHolidays, yearEnd, extraDates],
   );
 
-  const toggleWeekday = (d: number) =>
-    setWeekend(weekend.includes(d) ? weekend.filter((x) => x !== d) : [...weekend, d].sort());
+  const changeWeekday = (d: number, checked: boolean) =>
+    setWeekend((previous) => checked ? [...new Set([...previous, d])].sort() : previous.filter((x) => x !== d));
 
   return (
     <ToolShell
@@ -60,7 +60,7 @@ export default function BusinessDays() {
             <div className="weekday-row">
               {WEEKDAYS_JA.map((w, i) => (
                 <label key={w} className={weekend.includes(i) ? 'day-toggle on' : 'day-toggle'}>
-                  <input type="checkbox" checked={weekend.includes(i)} onChange={() => toggleWeekday(i)} />
+                  <input type="checkbox" checked={weekend.includes(i)} onChange={(event) => changeWeekday(i, event.target.checked)} />
                   {w}
                 </label>
               ))}

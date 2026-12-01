@@ -162,6 +162,7 @@ IDは説明文を変えても維持してください。テストを移すとき
 | 取りこぼした通知 <!-- regression:R010 --> | `src/lib/storage/clear.test.ts` |
 | 離れていた間の全消去 <!-- regression:R011 --> | `e2e/storage.spec.ts`・`src/lib/storage/index.test.ts`・`src/lib/storage/clear.test.ts` |
 | 表示設定の保存 <!-- regression:R012 --> | `e2e/security.spec.ts` |
+| 表示設定の部分更新と別タブの変更 <!-- regression:R061 --> | `e2e/storage.spec.ts` |
 | 古いキーの整理 <!-- regression:R013 --> | `src/lib/storage/index.test.ts`・`src/lib/storage/preferences.test.ts`・`src/registry.test.ts`・`e2e/storage.spec.ts` |
 | 保存失敗・編集 <!-- regression:R014 --> | `e2e/edit-storage.spec.ts`・`src/lib/text/textEdit.test.ts` |
 

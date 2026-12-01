@@ -4,6 +4,7 @@
  *
  * - [R006] 入力の保存と消去：入力を localStorage に保存せず、タブ内（sessionStorage）だけに残すこと。機密値・編集履歴を含む全消去、西暦入力の保存先と復元
  * - [R007] 保存と全消去の競合：全消去通知を遅らせても、通知前の編集が入力を書き戻さないこと
+ * - [R061] 表示設定の部分更新：曜日・タイムゾーン・パスワードの変更で別タブの無関係な変更を保ち、古い画面から最後のタイムゾーンを削除しないこと
  * - [R011] 離れていた間の全消去：別のページへ移動していたタブに戻っても、その間の全消去より前の入力を復元しないこと。起動時に削除できないときは入力画面を出さず、再試行後に空欄で再開すること（あわせて `src/lib/storage/index.test.ts`・`src/lib/storage/clear.test.ts`）
  * - [R013] 古いキーの整理：以前の版が残したキー（localStorage の入力・保存設定・名前空間のない表示設定）と、削除したツールの入力・設定を起動時に消し、入力や設定として読まないこと。
  *   新しく開いたタブが古いキーを消しても、開いているほかのタブを全消去させないこと。テーマを初期値へ戻すと別タブにも反映すること。ツールIDが予約した先頭と重ならないこと（あわせて `src/lib/storage/index.test.ts`・`src/lib/storage/preferences.test.ts`・`src/registry.test.ts`）
@@ -24,6 +25,46 @@ const inputLocation = (page: Page, key: string) => page.evaluate((k) => ({
   local: localStorage.getItem(`dev-toolbox:input:${k}`),
   session: sessionStorage.getItem(`dev-toolbox:input:${k}`),
 }), key);
+
+test('別タブの曜日設定を保って、操作した曜日だけを変更する', CROSS_BROWSER, async ({ page, context }) => {
+  await page.goto('./#/bizdays');
+  await expect(page.getByRole('checkbox', { name: '土', exact: true })).toBeChecked();
+  const other = await context.newPage();
+  await other.goto('./#/bizdays');
+  await other.locator('.day-toggle').filter({ hasText: /^土$/ }).click();
+  await page.locator('.day-toggle').filter({ hasText: /^月$/ }).click();
+  await expect(page.getByRole('checkbox', { name: '土', exact: true })).not.toBeChecked();
+  await expect(page.getByRole('checkbox', { name: '月', exact: true })).toBeChecked();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('dev-toolbox:pref:bizdays:weekend') ?? 'null'))).toEqual([0, 1]);
+  /** 古い画面で月曜を選んでも、最新の保存値の月曜を反転して外さない。 */
+  await other.locator('.day-toggle').filter({ hasText: /^月$/ }).click();
+  expect(await other.evaluate(() => JSON.parse(localStorage.getItem('dev-toolbox:pref:bizdays:weekend') ?? 'null'))).toEqual([0, 1]);
+});
+
+test('別タブのタイムゾーン追加を保ち、最後の1件を古い画面から削除しない', CROSS_BROWSER, async ({ page, context }) => {
+  await page.goto('./#/time');
+  await expect(page.getByRole('button', { name: 'UTC を外す', exact: true })).toBeVisible();
+  const other = await context.newPage();
+  await other.goto('./#/time');
+  await other.getByLabel('追加するタイムゾーン', { exact: true }).fill('America/New_York');
+  await other.getByRole('button', { name: '追加', exact: true }).click();
+  await page.getByRole('button', { name: 'UTC を外す', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'America/New_York を外す', exact: true })).toBeVisible();
+  await other.getByRole('button', { name: 'Asia/Tokyo を外す', exact: true }).click();
+  await page.getByRole('button', { name: 'America/New_York を外す', exact: true }).click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('dev-toolbox:pref:time:zones') ?? 'null'))).toEqual(['America/New_York']);
+});
+
+test('別タブのパスワード設定を保って、操作した項目だけを変更する', CROSS_BROWSER, async ({ page, context }) => {
+  await page.goto('./#/password');
+  await expect(page.getByRole('spinbutton', { name: '長さ（数値）', exact: true })).toHaveValue('16');
+  const other = await context.newPage();
+  await other.goto('./#/password');
+  await other.getByRole('spinbutton', { name: '長さ（数値）', exact: true }).fill('32');
+  await page.getByRole('checkbox', { name: '記号', exact: false }).uncheck();
+  await expect(page.getByRole('spinbutton', { name: '長さ（数値）', exact: true })).toHaveValue('32');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('dev-toolbox:pref:password:options') ?? 'null'))).toMatchObject({ length: 32, symbols: false });
+});
 
 test('起動時の全消去に失敗しても旧入力を表示せず、タブ内の削除を再試行できる', CROSS_BROWSER, async ({ page }) => {
   await page.addInitScript(() => {
