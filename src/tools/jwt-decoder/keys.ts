@@ -144,7 +144,7 @@ function fitsAlg(jwk: unknown, alg: unknown): boolean {
   if (!isRecord(jwk) || spec.family === 'hmac') return true;
   if ((typeof jwk.use === 'string' && jwk.use !== 'sig') || (typeof jwk.alg === 'string' && jwk.alg !== alg)) return false;
   try {
-    return keyTypeOf({ format: 'jwk', jwk, source: '' }) === neededKey(spec);
+    return publicKeyInfo({ format: 'jwk', jwk, source: '' }).type === neededKey(spec);
   } catch {
     return false;
   }
@@ -232,13 +232,17 @@ export function readPublicKey(input: string, kid?: unknown, alg?: unknown): Publ
   throw new Error(FORMATS);
 }
 
-/** 鍵の種類（RSA・曲線の名前など）。読めなければ例外 */
-export function keyTypeOf(key: PublicKey): KeyType {
+/** 鍵の表示名と、ブラウザが扱えないEC曲線かどうか。DERの再解析なしに検証可否を区別する。 */
+export type PublicKeyInfo = { type: KeyType; unsupportedEc: boolean };
+
+/** 公開鍵を1回だけ判定し、表示名と検証に必要な情報を返す。読めなければ例外。 */
+export function publicKeyInfo(key: PublicKey): PublicKeyInfo {
   if (key.format === 'jwk') {
     const { kty, crv } = key.jwk;
-    if (kty === 'RSA') return 'RSA';
-    if ((kty === 'EC' || kty === 'OKP') && typeof crv === 'string') return crv;
-    return `kty: ${String(kty)}`;
+    let type = `kty: ${String(kty)}`;
+    if (kty === 'RSA') type = 'RSA';
+    else if ((kty === 'EC' || kty === 'OKP') && typeof crv === 'string') type = crv;
+    return { type, unsupportedEc: kty === 'EC' && !['P-256', 'P-384', 'P-521'].includes(type) };
   }
   let kind;
   try {
@@ -246,10 +250,12 @@ export function keyTypeOf(key: PublicKey): KeyType {
   } catch {
     throw new Error('公開鍵の中身（SubjectPublicKeyInfo）を読めません');
   }
-  if (kind.kind === 'rsa') return 'RSA';
-  if (kind.kind === 'ec') return kind.curve;
-  if (kind.kind === 'ec-unsupported') return kind.curve;
-  if (kind.kind === 'ed25519') return 'Ed25519';
-  if (kind.kind === 'ed448') return 'Ed448';
-  return 'その他';
+  switch (kind.kind) {
+    case 'rsa': return { type: 'RSA', unsupportedEc: false };
+    case 'ec': return { type: kind.curve, unsupportedEc: false };
+    case 'ec-unsupported': return { type: kind.curve, unsupportedEc: true };
+    case 'ed25519': return { type: 'Ed25519', unsupportedEc: false };
+    case 'ed448': return { type: 'Ed448', unsupportedEc: false };
+    case 'other': return { type: 'その他', unsupportedEc: false };
+  }
 }

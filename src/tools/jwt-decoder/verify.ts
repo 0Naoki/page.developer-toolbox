@@ -5,10 +5,9 @@
  * PEM・JWK の形の入力は受け付けない。鍵の形式を UTF-8 にしたときは、PEM の本文だけを貼るなど、鍵の形に見えない入力は見分けられない
  * （Base64 を選んだときは、復号したバイト列が公開鍵の形なら keys.ts が断る）。
  */
-import { keyKindOf } from '../../lib/crypto/spki';
 import type { PreparedJws } from './jws';
-import { algSpec, neededKey, type AlgSpec, type KeyType } from './alg';
-import { keyTypeOf, type PublicKey } from './keys';
+import { algSpec, neededKey, type AlgSpec } from './alg';
+import { publicKeyInfo, type PublicKey, type PublicKeyInfo } from './keys';
 import { errorMessage } from '../../lib/errors';
 import { detailPreview } from '../../lib/text/textPreview';
 import { cryptoErrorName, SIGNATURE_MISMATCH, verifyWithPublicKey, type PublicKeyData, type SignatureVerification } from '../../lib/crypto/signature';
@@ -66,20 +65,18 @@ export async function verifyPreparedJws(
   if (key.kind !== 'public') return { status: 'invalid', message: `${alg as string} は公開鍵で検証します` };
   const pub = key.key;
 
-  let keyType: KeyType;
+  let info: PublicKeyInfo;
   try {
-    keyType = keyTypeOf(pub);
+    info = publicKeyInfo(pub);
   } catch (e) {
     return { status: 'invalid', message: errorMessage(e) };
   }
+  const { type: keyType, unsupportedEc } = info;
   const need = neededKey(spec);
   if (keyType !== need) {
     if (spec.family === 'eddsa' && alg === 'EdDSA' && keyType === 'Ed448') {
       return { status: 'unsupported', message: 'Ed448 の署名は、ブラウザ（Web Crypto API）で検証できません' };
     }
-    const unsupportedEc = pub.format === 'jwk'
-      ? pub.jwk.kty === 'EC' && !['P-256', 'P-384', 'P-521'].includes(keyType)
-      : keyKindOf(pub.der).kind === 'ec-unsupported';
     if (spec.family === 'ecdsa' && unsupportedEc) {
       return { status: 'unsupported', message: `この曲線（${detailPreview(keyType)}）の署名は、ブラウザ（Web Crypto API）で検証できません` };
     }
