@@ -10,6 +10,7 @@ import { CopyButton } from '../../components/CopyButton';
 import { LargeTextInput } from '../../components/LargeTextInput';
 import { ToolShell } from '../../components/ToolShell';
 import { useInput } from '../../hooks/useInput';
+import { useTextReplacement } from '../../hooks/useTextReplacement';
 import { usePreference } from '../../hooks/usePreference';
 import { useWorkerJob, type WorkerJobOptions } from '../../hooks/useWorkerJob';
 import { TEXT_PREVIEW_LIMIT } from '../../lib/text/textPreview';
@@ -36,7 +37,9 @@ const WORKER_OPTIONS: WorkerJobOptions<RegexInput> = {
 export default function RegexTool() {
   const [pattern, setPattern] = useInput('regex:pattern');
   const [text, setText] = useInput('regex:text');
+  const [replaceText, inputRevision] = useTextReplacement(setText);
   const [replacement, setReplacement] = useInput('regex:replacement');
+  const [replaceReplacement, replacementRevision] = useTextReplacement(setReplacement);
   const [storedFlags, setFlags] = usePreference('regex:flags', 'g', isStoredFlags);
   const flags = FLAGS.filter(([flag]) => storedFlags.includes(flag)).map(([flag]) => flag).join('');
   const [hasEdited, setHasEdited] = useState(false);
@@ -59,16 +62,16 @@ export default function RegexTool() {
         ))}
         <button type="button" className="btn btn-ghost" onClick={() => {
           setHasEdited(true);
-          setPattern('(?<name>\\w+)=(\\d+)'); setText('apple=12\nbanana=34'); setReplacement('$<name>: $2'); setFlags('g');
+          setPattern('(?<name>\\w+)=(\\d+)'); replaceText('apple=12\nbanana=34'); replaceReplacement('$<name>: $2'); setFlags('g');
         }}>サンプル</button>
-        <button type="button" className="btn btn-ghost" onClick={() => { setHasEdited(false); setPattern(''); setText(''); setReplacement(''); }}>クリア</button>
+        <button type="button" className="btn btn-ghost" onClick={() => { setHasEdited(false); setPattern(''); replaceText(''); replaceReplacement(''); }}>クリア</button>
       </div>
       <p className="hint">空の正規表現は文字の間に一致します。位置は0から数えるUTF-16単位で、終了位置は含みません。計算は{TIMEOUT_MS / 1000}秒で打ち切り、マッチは先頭{MAX_MATCHES}件まで表示します。置換はすべてのマッチに適用します。</p>
       <div className="split">
         {/** 入力欄の上に「元に戻す」などのボタンが並ぶため、label ではなく div で囲む（label の中のボタンが、見出しのクリックで押されないように） */}
         <Pane title="テスト文字列">
-          {/** 長いテキストを普通の textarea で描画すると画面が止まるため、表示を先頭までにする。位置は改行の違いで変わるため、元の改行を保つ */}
-          <LargeTextInput limit={MAX_TEXT} label="テスト文字列" className="code code-mid" value={text} onChange={(value) => { setHasEdited(true); setText(value); }} preserveLineEndings />
+          {/** マッチの位置は改行の違いで変わるため、元の改行を保つ。 */}
+          <LargeTextInput limit={MAX_TEXT} label="テスト文字列" className="code code-mid" value={text} onChange={(value) => { setHasEdited(true); setText(value); }} resetKey={inputRevision} preserveLineEndings />
         </Pane>
         <Pane title="マッチの強調表示">
           <pre className="code code-pre regex-preview" aria-label="マッチの強調表示" role="region" tabIndex={0}>
@@ -88,7 +91,7 @@ export default function RegexTool() {
       )}
       <div className="split">
         <Pane title="置換文字列">
-          <LargeTextInput limit={MAX_TEXT} className="code code-short" label="置換文字列" value={replacement} onChange={(value) => { setHasEdited(true); setReplacement(value); }} />
+          <LargeTextInput limit={MAX_TEXT} className="code code-short" label="置換文字列" value={replacement} onChange={(value) => { setHasEdited(true); setReplacement(value); }} resetKey={replacementRevision} />
           <span className="hint">{'$&：マッチ全体、$1〜$99：キャプチャ、$<名前>：名前付きキャプチャ、$$：$、$`：前の文字列、$\'：後ろの文字列'}</span>
         </Pane>
         <Pane title="置換結果" actions={<CopyButton text={output} />}>

@@ -20,13 +20,18 @@ const OPTIONS: WorkerJobOptions<CalculationRequest> = {
  * ここでは入力の上限の確認と、要求と違うツールの結果を受け取らないこと（acceptResponse）を加える。
  *
  * @typeParam T - 対象ツールと入力の組。
- * @param request - 計算要求。描画のたびに作り直しても、中身が同じなら計算し直さない。
+ * @param request - 計算要求。中身が同じなら計算し直さない。`null` は未実行（`idle`）とし、進行中の Worker を終了して結果を返さない。
  * @returns 計算状態、結果、エラー、中断・再計算の操作。
  */
-export function useCalculation<T extends CalculationRequest>(request: T) {
+export function useCalculation<T extends CalculationRequest>(request: T | null) {
   const job = useWorkerJob<CalculationRequest, CalculationResponse>(request, OPTIONS);
-  const response = job.state === 'done' ? acceptResponse(request, job.response) : job.state === 'failed' ? { ok: false as const, error: job.error } : null;
-  const state: CalculationState = job.state === 'pending' ? 'pending' : job.state === 'cancelled' ? 'cancelled' : response?.ok ? 'done' : 'error';
+  const response = request === null ? null
+    : job.state === 'done' ? acceptResponse(request, job.response)
+    : job.state === 'failed' ? { ok: false as const, error: job.error }
+    : null;
+  const state: CalculationState = request === null ? 'idle'
+    : job.state === 'pending' || job.state === 'cancelled' ? job.state
+    : response?.ok ? 'done' : 'error';
   return {
     state,
     /** 計算中（結果を待っている）。結果を使う操作（入れ替え・コピーなど）は、この間は無効にする */

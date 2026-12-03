@@ -42,7 +42,7 @@ const SAMPLE_CSV = `社員番号,氏名,部署,入社日,在籍
 
 export default function CsvJson() {
   const {
-    direction, setDirection, input, replaceInput, resetInput, inputRevision, fileLoader,
+    direction, setDirection, input, editInput, replaceInput, inputRevision, fileLoader,
     csvOptions, setCsvOptions, jsonOptions, setJsonOptions, encoding, setEncoding, bom, setBom,
     calculation, result, swapTooLarge, swap,
   } = useCsvJson();
@@ -97,7 +97,7 @@ export default function CsvJson() {
           className="btn btn-ghost"
           onClick={() => {
             setDirection('csv2json');
-            resetInput(SAMPLE_CSV);
+            replaceInput(SAMPLE_CSV);
           }}
         >
           サンプル
@@ -167,12 +167,12 @@ export default function CsvJson() {
       <div className="split">
         <Pane
           title={direction === 'csv2json' ? 'CSV' : 'JSON'}
-          actions={<button type="button" className="link-btn" onClick={() => resetInput('')}>クリア</button>}
+          actions={<button type="button" className="link-btn" onClick={() => replaceInput('')}>クリア</button>}
         >
           <LargeTextInput limit={MAX_CALCULATION_INPUT}
             label={`入力（${direction === 'csv2json' ? 'CSV' : 'JSON'}）`}
             value={input}
-            onChange={replaceInput}
+            onChange={editInput}
             preserveLineEndings
             resetKey={inputRevision}
           />

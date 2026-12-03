@@ -13,15 +13,15 @@ import { formatNumber } from '../../lib/number';
 
 export function OverlapCheck() {
   const [text, setText] = useInput('subnet:list');
-  const request = useMemo(() => ({ tool: 'subnetOverlap' as const, input: text }), [text]);
+  /** 空の一覧は結果を表示しないため、計算しない（Worker を起動しない） */
+  const request = useMemo(() => (text === '' ? null : { tool: 'subnetOverlap' as const, input: text }), [text]);
   const calculation = useCalculation(request);
-  const result = text ? calculation.result : null;
+  const result = calculation.result;
   const warnings = result ? previewList(result.warnings.items, MAX_MESSAGES, result.warnings.total) : null;
   const name = (b: { text: string; label: string; line: number }) => `${b.text}${b.label ? `（${b.label}）` : ''}［${b.line}行目］`;
 
   return (
     <>
-      {/** 数万行の一覧を普通の textarea で描画すると画面が止まるため、表示を先頭までにする */}
       <LargeTextInput limit={MAX_CALCULATION_INPUT}
         label="CIDR の一覧（1行に1つ。後ろに名前を書けます）"
         className="code code-mid"
@@ -29,7 +29,7 @@ export function OverlapCheck() {
         onChange={setText}
         placeholder={'10.0.0.0/16 本番VPC\n10.1.0.0/16 検証VPC\n10.0.128.0/20 拠点A  # 行の # 以降はコメント\n2001:db8::/56 本番VPC（IPv6）'}
       />
-      {text && <CalculationStatus {...calculation} />}
+      <CalculationStatus {...calculation} />
       {result && <Errors errors={result.errors.items} total={result.errors.total} />}
       {/** 数万行の一覧でも画面が重くならないよう、エラーと同じく先頭20件だけ表示する */}
       {warnings?.shown.map((w) => (

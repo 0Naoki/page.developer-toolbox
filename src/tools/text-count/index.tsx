@@ -35,7 +35,7 @@ import { Check } from '../../components/Check';
 
 export default function TextCount() {
   const {
-    text, replaceInput, resetInput, inputRevision, fileLoader,
+    text, editInput, replaceInput, inputRevision, fileLoader,
     newline, setNewline, measure, setMeasure, limitText, setLimitText, limit, invalidLimit,
     onlyOver, setOnlyOver, view, setView, page, setPage, calculation, analysis,
   } = useTextCount();
@@ -61,10 +61,10 @@ export default function TextCount() {
             { value: 'lines', label: '桁あふれ' },
           ]}
         />
-        <button type="button" className="btn btn-ghost" onClick={() => resetInput('')}>
+        <button type="button" className="btn btn-ghost" onClick={() => replaceInput('')}>
           クリア
         </button>
-        <button type="button" className="btn btn-ghost" onClick={() => { resetInput('通常の空白 と全角　\tタブ\r\nNBSP:\u00a0 ゼロ幅:\u200b\nBOM:\ufeff 方向制御:\u202e\r絵文字:👨\u200d👩\u200d👧'); setView('invisible'); }}>
+        <button type="button" className="btn btn-ghost" onClick={() => { replaceInput('通常の空白 と全角　\tタブ\r\nNBSP:\u00a0 ゼロ幅:\u200b\nBOM:\ufeff 方向制御:\u202e\r絵文字:👨\u200d👩\u200d👧'); setView('invisible'); }}>
           不可視文字のサンプル
         </button>
       </div>
@@ -73,7 +73,7 @@ export default function TextCount() {
         label="テキスト"
         className="code code-mid"
         value={text}
-        onChange={replaceInput}
+        onChange={editInput}
         preserveLineEndings
         resetKey={inputRevision}
         placeholder="ここにテキストを貼り付け"

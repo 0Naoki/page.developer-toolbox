@@ -4,12 +4,44 @@
  * 回帰テストとして残す検証（docs/TESTING.md の「既知不具合を守るテスト」で、このファイルが担当）。
  * テストを移動・統合するときは、ここに挙げた入力とアサーションを削らずに引き継ぐ。
  *
- * - [R023] ハッシュ：再計算中や HMAC の鍵・入力元の切り替えで古い値・一致表示を出さないこと、上限を超えるファイルで「計算中」の表示を残さないこと、ファイルの HMAC で鍵を続けて打っても打つたびにファイルを読み直さないこと
+ * - [R023] ハッシュ：再計算中や HMAC の鍵・入力元の切り替えで古い値・一致表示を出さないこと、上限を超えるファイルで「計算中」の表示を残さないこと、ファイルの HMAC で鍵を続けて打っても打つたびにファイルを読み直さないこと。入力を解除した後は、完了済みの計算からも以前のファイルを解放すること
  */
 import { expect, test } from './fixtures';
 import { CROSS_BROWSER } from './tags';
 import { settleRendering } from './app';
 import { pickFile } from './files';
+
+test('ハッシュ：入力を解除すると、完了済みの非同期計算も以前のファイルを保持しない', async ({ page }) => {
+  await page.goto('./#/hash');
+  await page.getByRole('group', { name: '入力', exact: true }).getByRole('button', { name: 'ファイル', exact: true }).click();
+  await page.locator('input[type=file]').evaluate((input: HTMLInputElement) => {
+    input.addEventListener('change', () => {
+      const file = input.files?.[0];
+      if (file) (window as Window & { previousHashFile?: WeakRef<File> }).previousHashFile = new WeakRef(file);
+    }, { capture: true, once: true });
+  });
+  await pickFile(page, 'released.txt', 'async-retention-regression');
+  await expect(page.locator('.hash-value')).toHaveCount(5);
+  expect(await page.evaluate(() => Boolean((window as Window & { previousHashFile?: WeakRef<File> }).previousHashFile?.deref()))).toBe(true);
+  await page.locator('input[type=file]').evaluate((input: HTMLInputElement) => {
+    const file = new File([], 'too-large.bin');
+    Object.defineProperty(file, 'size', { value: 256 * 1024 * 1024 + 1 });
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    input.files = transfer.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await expect(page.locator('.hash-value')).toHaveCount(0);
+  /** Reactの前後の描画も入れ替え、入力欄・計算器のキャッシュ以外に残る強参照を確認する。 */
+  const format = page.getByRole('group', { name: '出力形式', exact: true });
+  await format.getByRole('button', { name: 'Base64', exact: true }).click();
+  await format.getByRole('button', { name: 'HEX', exact: true }).click();
+  /** GCは一度の要求ですべてを回収する保証がないため、強参照が残らなくなるまで上限付きで確認する。 */
+  await expect.poll(async () => {
+    await page.requestGC();
+    return page.evaluate(() => (window as Window & { previousHashFile?: WeakRef<File> }).previousHashFile?.deref() === undefined);
+  }).toBe(true);
+});
 
 test('回帰：ハッシュの再計算中は古い値・一致表示・コピーを表示しない', CROSS_BROWSER, async ({ page }) => {
   await page.goto('./#/hash');

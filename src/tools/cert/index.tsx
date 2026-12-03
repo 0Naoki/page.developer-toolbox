@@ -17,6 +17,7 @@
  * DER の解析などの共通の部品は src/lib/crypto/ にある。
  */
 import { useMemo, useState } from 'react';
+import { useTextReplacement } from '../../hooks/useTextReplacement';
 import { Notice } from '../../components/Notice';
 import { FileDrop } from '../../components/FileDrop';
 import { LargeTextInput } from '../../components/LargeTextInput';
@@ -33,19 +34,20 @@ import { attempt } from '../../lib/errors';
 export default function CertTool() {
   /** 証明書は公開情報だが、誤って秘密鍵を貼り付けることがあるため、入力内容は保存しない（useInput を使わない） */
   const [text, setText] = useState('');
+  const [replaceText, inputRevision] = useTextReplacement(setText);
   const [file, setFile] = useState<{ name: string; items: DerItem[] } | null>(null);
   const fileLoader = useFileLoader({
     limit: MAX_INPUT,
     /** ファイルを選んだら、読み込めたかどうかに関係なく入力を差し替える（拒否したときに、貼り付けた PEM や前のファイルの結果を残さない） */
     onStart: () => {
-      setText('');
+      replaceText('');
       setFile(null);
     },
     /** 読めなかったときは共通の文言（FileInputError）、読めた後の解析の失敗は解析の文言をそのまま表示する */
     decode: (bytes, f) => ({ name: f.name, items: readFileBytes(bytes) }),
     onLoaded: setFile,
   });
-  const replaceText = (value: string) => {
+  const editText = (value: string) => {
     fileLoader.clear();
     setFile(null);
     setText(value);
@@ -64,14 +66,18 @@ export default function CertTool() {
       description="PEM・DER の SSL/TLS 証明書と CSR の中身（有効期限・SAN・鍵など）を表示します。署名は、一緒に貼り付けた発行者の証明書（自己署名なら自分）の公開鍵で検証します。失効（OCSP・CRL）と、信頼するルート証明書までたどれるかは確認しません。入力内容は保存しません。"
     >
       <div className="toolbar">
-        <button type="button" className="btn btn-ghost" onClick={() => replaceText(SAMPLE_CERTIFICATE)}>サンプル</button>
+        <button type="button" className="btn btn-ghost" onClick={() => {
+          fileLoader.clear();
+          setFile(null);
+          replaceText(SAMPLE_CERTIFICATE);
+        }}>サンプル</button>
       </div>
-      {/** 長い入力を普通の textarea で描画すると画面が止まるため、表示を先頭までにする（入力内容は保存しない） */}
       <LargeTextInput limit={MAX_INPUT}
         label="証明書または CSR（PEM）"
         className="code code-mid"
         value={text}
-        onChange={replaceText}
+        onChange={editText}
+        resetKey={inputRevision}
         placeholder={'-----BEGIN CERTIFICATE-----\nMIID...\n-----END CERTIFICATE-----\n（チェーンは複数続けて貼り付けられます）'}
       />
       <FileDrop onFile={(f) => void fileLoader.pick(f)} accept=".pem,.crt,.cer,.der,.csr,.req" small>

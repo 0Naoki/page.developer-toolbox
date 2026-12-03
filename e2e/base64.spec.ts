@@ -7,6 +7,7 @@
  * - [R021] Base64：ファイルの読み込み順序と読み込み中の旧結果の非表示、16進ダンプの出力で入れ替えを無効にすること、文字コードの切り替え、data: URI の長い MIME タイプをバッジで抜粋にすること。
  *   入力元と形式に応じた設定の適用、文字コード・BOM・ダンプの上限・入れ替え可否（あわせて `src/tools/base64/conversion.test.ts`・`src/tools/base64/presentation.test.ts`）
  *   不正なパディングを補正せず拒否し、正常なパディングと完全省略は復号すること。通常入力・data: URI・Workerの経路を確認する。
+ *   同期変換ではWorkerを作らず、大容量入力から短い入力へ戻しても不要なWorkerを作らないこと。
  */
 import { expect, test } from './fixtures';
 import { CROSS_BROWSER } from './tags';
@@ -14,7 +15,42 @@ import { pickFile } from './files';
 import { captureClipboard, copiedLines } from './clipboard';
 import { pasteLargeInput } from './paste';
 
+test('Base64の未実行状態：短い入力とファイルはWorkerを作らず、大容量入力からも同期変換へ戻る', async ({ page }) => {
+  await page.clock.install();
+  await page.addInitScript(() => {
+    const NativeWorker = window.Worker;
+    Object.defineProperty(window, 'Worker', { value: class extends NativeWorker {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options);
+        document.documentElement.dataset.workerStarts = String(Number(document.documentElement.dataset.workerStarts ?? 0) + 1);
+      }
+    } });
+  });
+  await page.goto('./#/base64');
+  const input = page.getByRole('textbox', { name: '入力', exact: true });
+  await input.fill('abc');
+  await page.clock.runFor(200);
+  await expect(page.getByRole('textbox', { name: '出力', exact: true })).toHaveValue('YWJj');
+  await expect(page.locator('html')).not.toHaveAttribute('data-worker-starts');
+  await input.fill('a'.repeat(100_001));
+  await page.clock.runFor(200);
+  await expect(page.locator('html')).toHaveAttribute('data-worker-starts', '1');
+  await expect(page.getByRole('textbox', { name: '出力', exact: true })).toHaveValue('YWFh'.repeat(12_500));
+  await page.getByRole('button', { name: '全文を編集', exact: true }).click();
+  await input.fill('abc');
+  await page.clock.runFor(200);
+  await expect(page.getByRole('textbox', { name: '出力', exact: true })).toHaveValue('YWJj');
+  await expect(page.locator('html')).toHaveAttribute('data-worker-starts', '1');
+  await page.getByRole('button', { name: 'ファイル', exact: true }).click();
+  await pickFile(page, 'review.txt', 'abc', 'text/plain');
+  await expect(page.getByRole('textbox', { name: '出力', exact: true })).toHaveValue('YWJj');
+  await page.clock.runFor(200);
+  await expect(page.locator('html')).toHaveAttribute('data-worker-starts', '1');
+});
+
 test('Base64：不正なパディングは通常入力・data: URI・Workerでも復号せず、修正後に復旧する', CROSS_BROWSER, async ({ page }) => {
+  /** 大容量の貼り付けと Worker の計算を含むため、Firefox の並列実行では既定の30秒を超えることがある（全件の実行で28〜40秒） */
+  test.setTimeout(60_000);
   await page.goto('./#/base64');
   await page.getByRole('group', { name: '方向', exact: true }).getByRole('button', { name: 'デコード', exact: true }).click();
   const input = page.getByRole('textbox', { name: '入力', exact: true });

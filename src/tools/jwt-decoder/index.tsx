@@ -12,6 +12,7 @@
  * トークン・鍵は保存しない（useInput を使わない）。
  */
 import { useMemo, useState } from 'react';
+import { useTextReplacement } from '../../hooks/useTextReplacement';
 import { MAX_KEY } from './keys';
 import { Pane } from '../../components/Pane';
 import { Badge } from '../../components/Badge';
@@ -41,9 +42,9 @@ import { ClippedText } from '../../components/ClippedText';
 export default function JwtDecoder() {
   /** トークンは機密情報になり得るため、どこにも保存しない（useInput を使わず、メモリ内だけで持つ） */
   const [token, setToken] = useState('');
-  /** サンプルで入力を差し替えたとき、編集履歴を作り直す（LargeTextInput の resetKey） */
-  const [tokenRevision, setTokenRevision] = useState(0);
-  const calculation = useCalculation({ tool: 'jwt', input: token });
+  const [replaceToken, tokenRevision] = useTextReplacement(setToken);
+  /** 空白だけの入力は結果がないため、計算しない（Worker を起動しない） */
+  const calculation = useCalculation(token.trim() === '' ? null : { tool: 'jwt', input: token });
   const result = calculation.result;
   /** 解析待ちでも鍵の入力はメモリ内に保ち、検証だけを止める。入力が変わった描画から旧トークンの判定を出さない。 */
   const verification = useVerification(result?.kind === 'jwt' ? result.data : null);
@@ -53,14 +54,10 @@ export default function JwtDecoder() {
       description="中身を表示し、秘密鍵（HS256 など）か公開鍵（RS256・ES256 など）を入力すると署名を検証します。トークンと鍵はブラウザ内でのみ処理され、保存もされません。"
     >
       <Pane title="トークン" actions={
-        <button type="button" className="btn btn-ghost" onClick={() => {
-          setToken(SAMPLE_TOKEN);
-          setTokenRevision((revision) => revision + 1);
-        }}>
+        <button type="button" className="btn btn-ghost" onClick={() => replaceToken(SAMPLE_TOKEN)}>
           サンプル
         </button>
       }>
-        {/** 長いトークン（改行のない1行）を普通の textarea で描画すると、画面が数十秒止まることがあるため、表示を先頭までにする */}
         <LargeTextInput limit={MAX_CALCULATION_INPUT} label="トークン" className="code code-short" value={token} onChange={setToken} resetKey={tokenRevision} placeholder="eyJhbGciOi...（Bearer 付きでも可）" />
       </Pane>
 
@@ -216,8 +213,8 @@ function VerifyPanel({ data, verification: v }: { data: DecodedJwt; verification
         </>
       ) : (
         /**
-         * 鍵の上限（MAX_KEY）は読み込むときの検査で、貼り付けの量は制限しない。証明書のチェーンなど長い入力を普通の textarea で
-         * 描画すると画面が止まるため、LargeTextInput にする。欄の上に「元に戻す」などのボタンが並ぶため、label ではなく div で囲む
+         * 鍵の上限（`MAX_KEY`）は読み込むときの検査で、貼り付けの量は制限しない。
+         * 欄の上に「元に戻す」などのボタンが並ぶため、`label`ではなく`div`で囲む。
          */
         <div className="field">
           <span className="field-label">公開鍵（{algLabel || 'alg なし'}。PEM・証明書・JWK・JWK Set。保存されません）</span>

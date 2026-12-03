@@ -21,6 +21,7 @@ import { Segmented } from '../../components/Segmented';
 import { detailPreview } from '../../lib/text/textPreview';
 import { ToolShell } from '../../components/ToolShell';
 import { useInput } from '../../hooks/useInput';
+import { useTextReplacement } from '../../hooks/useTextReplacement';
 import { usePreference } from '../../hooks/usePreference';
 import { isBoolean, oneOf } from '../../lib/settings';
 import { downloadBytes, formatByteLimit, formatBytes } from '../../lib/file';
@@ -57,6 +58,7 @@ const SAMPLE = 'こんにちは、Dev Toolbox! https://example.com/search?q=日�
 
 export default function Base64Tool() {
   const [input, setInput] = useInput('base64');
+  const [replaceInput, inputRevision] = useTextReplacement(setInput);
   const [mode, setMode] = usePreference<EncodeMode>('base64:mode', 'base64', oneOf(...MODES.map(({ value }) => value)));
   const [direction, setDirection] = usePreference<Direction>('base64:dir', 'encode', oneOf('encode', 'decode'));
   const [source, setSource] = usePreference<Source>('base64:source', 'text', oneOf('text', 'file'));
@@ -75,7 +77,7 @@ export default function Base64Tool() {
   /** 長い入力の計算中は出力がまだないため、入れ替えると方向だけが変わり、元の入力を逆向きに変換してしまう（ボタンを無効にする） */
   const swap = () => {
     if (!canSwap) return;
-    setInput(outputText);
+    replaceInput(outputText);
     /** 移したテキストをエンコードするので、保存されているファイル入力の設定に関係なく入力元をテキストにする */
     if (direction === 'decode') setSource('text');
     setDirection(direction === 'encode' ? 'decode' : 'encode');
@@ -109,7 +111,7 @@ export default function Base64Tool() {
           /** どの形式でも読めるよう、テキストのエンコードにして入れる（「⇄ 入れ替え」でデコードも試せる） */
           setSource('text');
           setDirection('encode');
-          setInput(SAMPLE);
+          replaceInput(SAMPLE);
         }}>
           サンプル
         </button>
@@ -191,6 +193,7 @@ export default function Base64Tool() {
              * エンコードでは CRLF と LF で結果が変わるため、元の改行を保つ
              */
             <LargeTextInput limit={MAX_CALCULATION_INPUT}
+              resetKey={inputRevision}
               label="入力"
               value={input}
               onChange={setInput}

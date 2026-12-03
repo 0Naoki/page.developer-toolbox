@@ -104,7 +104,13 @@ for (const [name, path, start] of [
     await page.goto(path);
     await page.getByRole('textbox', { name: start.label, exact: true }).fill(start.text);
     await page.waitForFunction(() => ((window as Window & { cspProbes?: string[] }).cspProbes?.length ?? 0) > 0);
-    expect(await page.evaluate(() => (window as Window & { cspProbes?: string[] }).cspProbes)).toEqual(['ブロックされた']);
+    /**
+     * 起動する Worker の数は計算の仕組み（入力の確定待ちなど）で変わり得るため、数ではなく、
+     * どの Worker からも通信できないことを確かめる
+     */
+    const probes = await page.evaluate(() => (window as Window & { cspProbes?: string[] }).cspProbes ?? []);
+    expect(probes.length).toBeGreaterThan(0);
+    expect(probes.filter((result) => result !== 'ブロックされた')).toEqual([]);
   });
 }
 

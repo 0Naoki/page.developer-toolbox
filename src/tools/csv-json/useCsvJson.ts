@@ -1,4 +1,5 @@
-import { useLayoutEffect, useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo } from 'react';
+import { useTextReplacement } from '../../hooks/useTextReplacement';
 import { useInput } from '../../hooks/useInput';
 import { useFileLoader } from '../../hooks/useFileLoader';
 import { usePreference } from '../../hooks/usePreference';
@@ -27,8 +28,8 @@ export function useCsvJson() {
   const [jsonOptions, setJsonOptions] = usePreference<JsonToCsvOptions>('csv:j2c', DEFAULT_JSON_TO_CSV, isJsonToCsvOptions);
   const [encoding, setEncoding] = usePreference<TextEncodingName>('csv:encoding', 'utf-8', oneOf('utf-8', 'shift_jis'));
   const [bom, setBom] = usePreference('csv:bom', true, isBoolean);
-  /** 入力欄の編集履歴を作り直す番号 */
-  const [inputRevision, setInputRevision] = useState(0);
+  /** 編集履歴を作り直して入力を置き換える。読み終えたファイルの内容にも使うため、ファイルの読み込みは止めない */
+  const [replaceValue, inputRevision] = useTextReplacement(setInput);
 
   const fileLoader = useFileLoader({
     limit: MAX_CALCULATION_FILE_BYTES,
@@ -41,8 +42,7 @@ export function useCsvJson() {
     /** 読めなかったときは共通の文言、読めた後に文字コードとして不正だったときは文字コードの確認を案内する */
     decodeErrorMessage: () => 'ファイルを読み込めません。選んだ文字コードと、ファイルの文字コードが合っているか確認してください。',
     onLoaded: (text, file) => {
-      setInput(text);
-      setInputRevision((revision) => revision + 1);
+      replaceValue(text);
       const next = optionsForFile(file.name, { direction, delimiter: csvOptions.delimiter });
       if (next.direction !== direction) setDirection(next.direction);
       if (next.delimiter !== csvOptions.delimiter) setCsvOptions({ ...csvOptions, delimiter: next.delimiter });
@@ -50,29 +50,33 @@ export function useCsvJson() {
   });
 
   /** 入力欄での編集。読み込み中のファイルの結果は破棄する */
-  const replaceInput = (value: string) => {
+  const editInput = (value: string) => {
     fileLoader.clear();
     setInput(value);
   };
   /** クリア・サンプル・入れ替えで入力を置き換える。編集履歴も作り直す */
-  const resetInput = (value: string) => {
-    replaceInput(value);
-    setInputRevision((revision) => revision + 1);
+  const replaceInput = (value: string) => {
+    fileLoader.clear();
+    replaceValue(value);
   };
   /** 設定変更後に、古い設定で始めた読込結果やファイル名由来の設定を反映しない。 */
   const cancelRead = fileLoader.cancel;
   useLayoutEffect(() => { cancelRead(); }, [cancelRead, direction, csvOptions, jsonOptions, encoding]);
 
-  const request = useMemo(() => ({ tool: 'csv' as const, input, direction, csvOptions, jsonOptions }), [input, direction, csvOptions, jsonOptions]);
+  /** 空の入力は変換しない（結果を使わない Worker を、画面を開くたび・クリアのたびに起動しないように） */
+  const request = useMemo(
+    () => (isEmptyConversionInput(input, direction) ? null : { tool: 'csv' as const, input, direction, csvOptions, jsonOptions }),
+    [input, direction, csvOptions, jsonOptions],
+  );
   const calculation = useCalculation(request);
-  const result = isEmptyConversionInput(input, direction) ? null : calculation.result;
+  const result = calculation.result;
   /** 変換結果が逆方向の入力上限を超えるときは、入れ替えられない */
   const swapTooLarge = result !== null && result.output.length > MAX_CALCULATION_INPUT;
 
   /** 出力を入力に移し、変換の向きを反転する。元の向きの区切り文字を、移る先の向きの設定に引き継ぐ */
   const swap = () => {
     if (!result || swapTooLarge) return;
-    resetInput(result.output);
+    replaceInput(result.output);
     const next = optionsForSwap(direction, { csv2json: csvOptions.delimiter, json2csv: jsonOptions.delimiter });
     setDirection(next.direction);
     if (next.direction === 'csv2json' && next.delimiter !== csvOptions.delimiter) setCsvOptions({ ...csvOptions, delimiter: next.delimiter });
@@ -81,7 +85,7 @@ export function useCsvJson() {
 
   return {
     direction, setDirection,
-    input, replaceInput, resetInput, inputRevision, fileLoader,
+    input, editInput, replaceInput, inputRevision, fileLoader,
     csvOptions, setCsvOptions, jsonOptions, setJsonOptions,
     encoding, setEncoding, bom, setBom,
     calculation, result, swapTooLarge, swap,

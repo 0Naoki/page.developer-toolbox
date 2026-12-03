@@ -3,6 +3,7 @@ import { useInput } from '../../hooks/useInput';
 import { useFileLoader } from '../../hooks/useFileLoader';
 import { usePreference } from '../../hooks/usePreference';
 import { useCalculation } from '../../hooks/useCalculation';
+import { useTextReplacement } from '../../hooks/useTextReplacement';
 import { isBoolean, oneOf } from '../../lib/settings';
 import { MAX_CALCULATION_FILE_BYTES, MAX_CALCULATION_INPUT, MAX_CALCULATION_INPUT_LABEL } from '../../lib/worker/calculationLimits';
 import type { Newline } from './count';
@@ -34,8 +35,8 @@ export function useTextCount() {
   const [onlyOver, saveOnlyOver] = usePreference('count:onlyOver', false, isBoolean);
   const [view, setView] = usePreference<View>('count:view', 'counts', oneOf('counts', 'invisible', 'lines'));
   const [page, setPage] = useState(0);
-  /** 入力欄の編集履歴を作り直す番号。クリア・サンプル・ファイルの読み込みで、前の入力に戻れないようにする */
-  const [inputRevision, setInputRevision] = useState(0);
+  /** 編集履歴を作り直して入力を置き換える。読み終えたファイルの内容にも使うため、ファイルの読み込みは止めない */
+  const [replaceValue, inputRevision] = useTextReplacement(setText);
 
   const fileLoader = useFileLoader({
     limit: MAX_CALCULATION_FILE_BYTES,
@@ -48,22 +49,22 @@ export function useTextCount() {
     /** 読めなかったときは共通の文言、読めた後に UTF-8 として不正か文字数の上限を超えたときは、その確認を案内する */
     decodeErrorMessage: () => `ファイルを読み込めません。UTF-8のファイルか、${MAX_CALCULATION_INPUT_LABEL}の上限以内かを確認してください。`,
     onLoaded: (value) => {
-      setText(value);
-      setInputRevision((revision) => revision + 1);
+      replaceValue(value);
       setPage(0);
     },
   });
 
   /** 入力欄での編集。読み込み中・読み込んだファイルの結果は破棄する */
-  const replaceInput = (value: string) => {
+  const editInput = (value: string) => {
     fileLoader.clear();
     setText(value);
     setPage(0);
   };
   /** クリア・サンプルで入力を置き換える。編集履歴も作り直す */
-  const resetInput = (value: string) => {
-    replaceInput(value);
-    setInputRevision((revision) => revision + 1);
+  const replaceInput = (value: string) => {
+    fileLoader.clear();
+    replaceValue(value);
+    setPage(0);
   };
 
   const invalidLimit = !isLineLimit(limitText);
@@ -77,7 +78,7 @@ export function useTextCount() {
   );
 
   return {
-    text, replaceInput, resetInput, inputRevision, fileLoader,
+    text, editInput, replaceInput, inputRevision, fileLoader,
     newline, setNewline,
     measure, setMeasure: (value: Measure) => { saveMeasure(value); setPage(0); },
     limitText, setLimitText: (value: string) => { saveLimitText(value); setPage(0); },

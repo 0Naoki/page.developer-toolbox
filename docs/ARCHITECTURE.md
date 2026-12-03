@@ -131,6 +131,7 @@ CSS は `src/styles/` に置き、入口の `src/styles.css` から読み込み�
 | 入力の保存 | `src/hooks/useInput.ts`・`src/lib/storage/index.ts`（入口。詳しくは [STORAGE.md](STORAGE.md)） | 静的検査（内部モジュールを直接使わない）・`src/lib/storage/index.test.ts`・`src/lib/storage/clear.test.ts` |
 | 表示設定の保存 | `src/hooks/usePreference.ts`（検証関数は `src/lib/settings.ts`、タイムゾーンは `src/lib/time/timezone.ts` の `isStoredZone`） | `src/lib/settings.test.ts`・`src/lib/storage/preferences.test.ts` |
 | 大きな入力欄 | `src/components/LargeTextInput.tsx` | 静的検査（ツールの画面で普通の `textarea` を使わない） |
+| 入力の置き換えと履歴の破棄 | `src/hooks/useTextReplacement.ts`。保存方法は呼び出し側の更新関数に従う | `e2e/edit-storage.spec.ts` の同値置換・ファイル選択 |
 | 大容量の計算 | `src/hooks/useCalculation.ts`・`src/calculation/protocol.ts`・`src/lib/worker/calculationLimits.ts`（Worker の扱いは正規表現と共通の `src/hooks/useWorkerJob.ts`。流れは「[計算と表示の流れ](#計算と表示の流れ)」） | 静的検査（`runWorker` を `useWorkerJob` の外で呼ばない。振り分けを Worker の入口の外で読み込まない）・`src/calculation/handlers.test.ts`・`src/lib/worker/runWorker.test.ts` |
 | 画面の非同期の結果（署名の検証・指紋・ハッシュなど） | `src/hooks/useAsyncFor.ts`（計算処理に渡す型は `src/lib/asyncContext.ts` の `AsyncContext`） | 静的検査（取り消しの印 `cancelled` を画面で直接持たない） |
 | ファイルの読み込み | `src/hooks/useFileLoader.ts`（ツールの画面の入口）・`src/lib/file.ts`（`readFileWithin`・上限超過と読み込み失敗の文言） | 静的検査（`arrayBuffer` と上限超過の文言を直接書かない）・`src/lib/file.test.ts` |
@@ -189,6 +190,8 @@ JWTの厳密な検証と、画面・Workerで同じ拒否になることも検�
 3. `src/calculation/worker.ts` が要求を受け取り、`src/calculation/handlers.ts` の `calculate` がツールのロジックを呼ぶ。ツールごとの処理は `HANDLERS` の表にあり（結果の形を整える処理はツールの側に置き、表は呼ぶだけにする）、要求と結果の型の組をコンパイル時に確かめる。応答にはツールの種類（`tool`）を含める。
 4. フックが現在の要求に対応する結果だけを画面へ返す（要求と違うツールの結果はエラーにする）。入力変更・中断・画面移動時はWorkerを終了する。
 
+`useCalculation` への要求が `null` なら未実行（`idle`）とし、進行中の Worker を終了して結果を返しません。`CalculationStatus` も表示しません。結果を表示しない入力（空の入力など）では `null` を渡し、使わない Worker を起動しないでください（文字数計算のように、空の入力でも結果（0件など）を表示する画面は除きます）。Base64 の短いテキストとファイル入力も、同期で変換するため `null` を渡します。
+
 Worker で計算するツールを加えるときは、次の2つに足します。要求と結果の型の組は、コンパイル時に確かめられます。
 
 - 要求と結果の型：`src/calculation/protocol.ts` の `CalculationRequest`・`CalculationResults`
@@ -206,8 +209,9 @@ JWTの解析結果は、全文をJSONの文字列で返し、ヘッダとペイ�
 
 大きな文字列は全文を計算・コピー・保存に使い、画面への表示量を制限します。`LargeTextInput` と `src/lib/text/textEdit.ts` は編集・Undo／Redoを扱い、編集履歴はメモリ内だけに保持します。
 
-`src/hooks/useTextInputMode.ts` が、全文表示の選択とIME変換の段階をまとめて管理します。
-変換中に表示上限が縮んだ場合も、確定した全文を取り込んでから表示量を制限します。
+サンプル・クリア・ファイルの読み込み・入れ替えでは、`useTextReplacement` が返す置き換え関数を使います。同じ値への置き換えでも編集履歴を破棄します。入力欄での通常の編集は、元の更新関数へ渡します。置き換え関数は `replace<対象>`（`replaceInput` など）と名付け、通常の編集に後始末（読み込み中のファイルの破棄など）を加えた関数は `edit<対象>`（`editInput` など）と名付けます。
+
+`src/hooks/useTextInputMode.ts` が、全文表示の選択とIME変換の段階をまとめて管理します。変換中に表示上限が縮んだ場合も、確定した全文を取り込んでから表示量を制限します。
 
 | 状態・操作 | 入力欄と履歴 |
 |---|---|
