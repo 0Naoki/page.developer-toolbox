@@ -20,7 +20,8 @@ E2Eだけ実行するときは `npm run e2e` でビルドから実行できま�
 対象の版でビルドし直す手順と、成果物のハッシュの記録も維持してください。
 CIは `check` の後にE2Eを実行し、ビルドを重複させません。
 
-`npm run test:scripts` は、計測基盤・CSS比較・SWビルド・アイコンのNodeテストを実行します。`check` にも含めています。
+`npm run test:scripts` は、`scripts/*.test.mjs` のNodeテスト（計測基盤・ビルドの鮮度確認・CSS比較・SWのビルドと実行時・アイコン・第三者のライセンス）を実行します。`check` にも含めています。
+アイコンのPNG（`public/icons/*.png`）はビルドでは作らないため、`public/icons/*.svg` を変えたら `node scripts/generate-icons.mjs` で作り直してください（Playwright の Chromium を使います）。`icons.test.mjs` はマニフェストとPNGの寸法・形式だけを確かめ、絵柄がSVGと同じかは確かめません。
 一時ディレクトリと一時Gitリポジトリで、古いビルドの拒否・比較方式・依存ファイルの移動・異なるpackage-lockの拒否を確認します。
 作業中のリポジトリのファイル・ブランチ・コミットは変更しません。
 

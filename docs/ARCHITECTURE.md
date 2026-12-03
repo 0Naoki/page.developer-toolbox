@@ -20,7 +20,7 @@ flowchart TD
 JSON整形では、入力から出力までを次の順で追えます。
 
 1. 画面が `useInput` で入力を保持し、`usePreference` で表示設定を読みます。
-2. `useCalculation` が入力と設定を一つの要求にまとめ、Workerへ渡します。
+2. 画面が入力と設定を一つの要求にまとめ、`useCalculation` を通してWorkerへ渡します。
 3. Workerがツールの純粋関数を呼び、解析・計算した結果を返します。
 4. フックが要求と結果の対応を確認し、画面が上限付きのプレビューを表示します。
 5. コピー・保存では、表示用の抜粋と区別した全文を使います。
@@ -59,11 +59,10 @@ JSON整形の画面用計算は先頭5件と総数だけを集め、ツリー表
 | `src/tools/<フォルダ名>/` | ツールごとの画面（`index.tsx`）・計算処理・専用のフック。フォルダ名はツールIDと別（`text-diff` と `diff` など。対応はツールの一覧の `folder`） |
 | `src/components/` | 入力・出力・画面操作の共通部品 |
 | `src/hooks/` | 保存・計算・非同期の結果・ファイルの読み込み・時刻更新などの共通の React フック |
-| `src/lib/` | ツールに依存しない共通処理（ツール間でそろえる処理は「[共通の処理と決まり](#共通の処理と決まり)」）。関心ごとに `time/`（日時）・`text/`（テキスト）・`worker/`（Worker の起動と待機）・`storage/`（保存。[STORAGE.md](STORAGE.md)）・`crypto/`（証明書・JWT で共通の暗号の部品）に分ける |
+| `src/lib/` | ツールに依存しない共通処理（ツール間でそろえる処理は「[共通の処理と決まり](#共通の処理と決まり)」）。関心ごとに `time/`（日時）・`text/`（テキスト）・`worker/`（Worker の起動と待機）・`storage/`（保存。[STORAGE.md](STORAGE.md)）・`crypto/`（証明書・JWT で共通の暗号の部品）・`offline/`（固定URLの登録ポリシー・登録・オフライン用データの消去）に分ける |
 | `src/calculation/` | 大容量計算の Worker（通信型・振り分け・入口・起動）。ツールを `import` で読み込んでよい、`src/tools/` の外の唯一の場所（静的検査あり）。例外として `src/registry.ts` は、`import.meta.glob` でツールの画面を遅延読み込みする |
 | `csp.config.ts`・`src/trustedTypes.ts` | CSP と Worker・SW用 Trusted Types ポリシー |
 | `src/serviceWorker/` | `logic.ts` は依存を持たない要求判定・キャッシュの所属・照合。`sw.ts` はlogicだけを読み込み、install・activate・fetch・消去停止のイベントを処理する |
-| `src/lib/offline/` | 固定URLの登録ポリシー・登録・オフライン用データの消去 |
 | `scripts/service-worker-build.mjs` | 最終成果物の一覧とハッシュを埋め込み、依存を持たないSWを出力 |
 | `src/styles.css`・`src/styles/` | CSSの層（cascade layers）と、テーマ・レイアウト・共通部品・ツール別スタイル |
 | `e2e/` | 本番ビルドのブラウザテスト |
@@ -134,7 +133,7 @@ CSS は `src/styles/` に置き、入口の `src/styles.css` から読み込み�
 | 関心事 | 使う処理 | 守らせる検査 |
 |---|---|---|
 | オフラインの登録・照合・消去 | `src/lib/offline/`・`src/serviceWorker/logic.ts` | 同フォルダの単体テスト・`src/architecture.test.ts` の通信例外とSW依存・Cache Storageの規則 |
-| 外部との通信 | ページ・計算Workerでは使わない（本番は CSP の `connect-src 'none'`）。SWの限定した取得は「[オフライン用の構成](#オフライン用の構成)」を参照 | 静的検査（構文木から通信の API の参照を探す） |
+| 外部との通信 | ページ・計算Workerでは使わない（本番は CSP の `connect-src 'none'`）。SWの限定した取得は [SECURITY.md](../SECURITY.md#オフラインとインストール) と [STORAGE.md の「オフライン用の保存と消去」](STORAGE.md#オフライン用の保存と消去) を参照 | 静的検査（構文木から通信の API の参照を探す） |
 | 入力の保存 | `src/hooks/useInput.ts`・`src/lib/storage/index.ts`（入口。詳しくは [STORAGE.md](STORAGE.md)） | 静的検査（内部モジュールを直接使わない）・`src/lib/storage/index.test.ts`・`src/lib/storage/clear.test.ts` |
 | 表示設定の保存 | `src/hooks/usePreference.ts`（検証関数は `src/lib/settings.ts`、タイムゾーンは `src/lib/time/timezone.ts` の `isStoredZone`） | `src/lib/settings.test.ts`・`src/lib/storage/preferences.test.ts` |
 | 大きな入力欄 | `src/components/LargeTextInput.tsx` | 静的検査（ツールの画面で普通の `textarea` を使わない） |
@@ -207,9 +206,7 @@ Worker で計算するツールを加えるときは、次の2つに足します
 
 古い入力の結果は表示しません。例外はテキスト差分だけで、計算中に限り前回の結果を表示します。入力のたびに表示が消えて、画面が跳ねないようにするためです。ほかのツールにこの例外を広げるときは、下の「[非同期の結果を表示できる条件](#非同期の結果を表示できる条件)」の表と同じ条件（計算中の表示・コピーの無効化・中断と失敗での非表示）をそろえ、表に追記してください。
 
-JWTの解析結果は、全文をJSONの文字列で返し、ヘッダとペイロードのオブジェクトは画面・署名検証・期限判定で使う値だけに絞ります。
-深い入れ子のJSONをオブジェクトのまま転送すると、構造化複製に失敗するためです。警告は先頭5件と総数を返します。
-解析待ち・中断中は旧結果を表示せず、鍵の入力だけは画面のメモリ内に保持します。
+JWTの解析結果は、全文をJSONの文字列で返し、ヘッダとペイロードのオブジェクトは画面・署名検証・期限判定で使う値だけに絞ります。深い入れ子のJSONをオブジェクトのまま転送すると、構造化複製に失敗するためです。警告は先頭5件と総数を返します。解析待ち・中断中は旧結果を表示せず、鍵の入力だけは画面のメモリ内に保持します。
 
 通信型は `src/calculation/protocol.ts`（型だけ）、上限は `src/lib/worker/calculationLimits.ts` にあり、画面から計算実装を実行時に読み込まずに参照できます。振り分け（`handlers.ts`）は全ツールの計算処理を読み込むため、Worker の入口だけが読み込みます（静的検査あり）。正規表現は専用のWorkerを使い、待機・タイムアウト・終了後の応答破棄・今の入力の結果だけを返すことは、大容量計算と共通の `useWorkerJob`（中で `runWorker`）で管理します。失敗の文言は `runWorker.ts` の `workerFailureMessage` でそろえ、制限時間・打ち切ったときの案内・開始前の確認・未操作状態は各呼び出し側が決めます。
 
@@ -251,17 +248,8 @@ IME変換の取消もDOM値へ反映し、確定時と同じ経路で取り込�
 
 サブネット計算と証明書デコーダー（別名・名前の制約の IP アドレス）は、IPv6 アドレスの推奨表記（RFC 5952）を `src/lib/ipv6.ts` の `formatIpv6Groups` で共有し、同じアドレスを同じ表記で表示します。
 
-証明書デコーダーと JWT デコーダーが使う暗号の部品は `src/lib/crypto/` にあります。
-
-| ファイル | 役割 |
-|---|---|
-| `asn1.ts` | DER（ASN.1）の解析 |
-| `pem.ts` | PEM のブロック（BEGIN〜END）と本文の標準の Base64 の読み取り。受け付ける種類・ブロックの数は呼び出し側が決める |
-| `privateKey.ts` | 秘密鍵の検出（解析も保存もしないため、見た目と外側の型だけで判定する） |
-| `curves.ts` | 曲線の OID・名称・ビット数・Web Crypto 対応を共有する。表示と署名検証の可否の判断は呼び出し側に残す |
-| `signature.ts` | 署名の検証結果（`SignatureVerification`）の型と、公開鍵の読み込みと検証（`verifyWithPublicKey`。鍵を読めないときは「検証できない」）。受け付けるアルゴリズムと、鍵とアルゴリズムの組み合わせの確認は各ツールが決める |
-| `spki.ts` | 公開鍵（SubjectPublicKeyInfo）の種類と ECDSA の曲線の判定 |
-| `x509.ts` | 証明書から、公開鍵と主体の CN だけを取り出す（JWT の検証の鍵） |
+証明書デコーダーとJWTデコーダーは、DER・PEMの読み取り、鍵の種類の判定、署名検証の部品を`src/lib/crypto/`で共有します。
+個別ファイルの役割と受け付ける値は、各ファイルの先頭コメントとTSDocにあります。
 
 証明書の表示・チェーンの確認・署名の検証の規則は `src/tools/cert/`、JWS の検証の規則は `src/tools/jwt-decoder/` に残します。
 
@@ -270,10 +258,6 @@ IME変換の取消もDOM値へ反映し、確定時と同じ経路で取り込�
 ## 保存の流れ
 
 入力は `useInput`（sessionStorage だけ）、表示設定は `usePreference`（検証した値だけを localStorage）、トークン・鍵などの機密値は `useState`（メモリ内だけ）で持ちます。保存の処理の置き場所・保存先・保存キー・全消去とタブ間の調整・起動時の古いキーの整理は [STORAGE.md](STORAGE.md) にあります。
-
-## オフライン用の構成
-
-オフラインの安全上の境界は [SECURITY.md](../SECURITY.md#オフラインとインストール)、キャッシュの保存と全消去は [STORAGE.md の「オフライン用の保存と消去」](STORAGE.md#オフライン用の保存と消去) にあります。
 
 ## 説明の置き場所
 
