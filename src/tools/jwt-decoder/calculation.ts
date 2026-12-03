@@ -30,6 +30,7 @@ export function decodeTokenForScreen(input: string): TokenCalculation {
     kind: 'jwt',
     data: {
       ...display,
+      /** alg・kid がオブジェクトなど文字列でないときは、検証にも再計算の判断にも使わない */
       header: { alg: typeof header.alg === 'string' ? header.alg : undefined, kid: typeof header.kid === 'string' ? header.kid : undefined },
       payload: { exp: timeValue(payload.exp), nbf: timeValue(payload.nbf) },
       warnings: warnings.slice(0, WARNINGS_SHOWN), warningTotal: warnings.length,

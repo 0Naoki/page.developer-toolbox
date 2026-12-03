@@ -1,6 +1,7 @@
 import { cryptoRng, type Rng as RandomFill } from '../../lib/random';
 import { isBoolean, isRecord, isString, integerBetween } from '../../lib/settings';
 import { findLoneSurrogate } from '../../lib/text/surrogate';
+import { formatNumber } from '../../lib/number';
 
 /** 乱数源。テストで差し替えられるように引数で受け取る */
 export type Rng = RandomFill<Uint32Array<ArrayBuffer>>;
@@ -46,8 +47,16 @@ export const MIN_LENGTH = 4;
 export const MAX_LENGTH = 128;
 /** 多種類の文字を含む設定欄のプレビュー上限。全文はメモリと表示設定の保存値に保持する。 */
 export const CONFIG_PREVIEW_LIMIT = 2_000;
+/**
+ * 記号・除外文字の長さの上限（UTF-16 の単位）。
+ *
+ * @remarks
+ * 絵文字など UTF-16 で2単位の文字を10万種類まで指定できる長さ。設定は localStorage に残り、起動時の検証（{@link isPasswordOptions}）でも全文から文字集合を作る。
+ * 別のタブや古い版が巨大な値を保存しても、検証で拒んで初期値に戻す。
+ */
+export const MAX_CONFIG_LENGTH = 200_000;
 
-/** 保存設定は型だけでなく、実際に生成できる組み合わせかも確かめる。 */
+/** 保存設定は型だけでなく、記号・除外文字の長さと、実際に生成できる組み合わせかも確かめる。 */
 export function isPasswordOptions(value: unknown): value is PasswordOptions {
   if (!isRecord(value) || !integerBetween(MIN_LENGTH, MAX_LENGTH)(value.length) ||
       !isString(value.symbolSet) || !isString(value.exclude) ||
@@ -70,8 +79,10 @@ export function randomInt(max: number, rng: Rng = cryptoRng): number {
   }
 }
 
-/** 文字集合を加工する前に、UTF-16 の片割れが混じっていないか確かめる。 */
+/** 文字集合を加工する前に、長さの上限と、UTF-16 の片割れが混じっていないかを確かめる。 */
 function alphabetError(o: PasswordOptions): string | null {
+  if (o.symbolSet.length > MAX_CONFIG_LENGTH) return `使用する記号は${formatNumber(MAX_CONFIG_LENGTH)}単位までで入力してください`;
+  if (o.exclude.length > MAX_CONFIG_LENGTH) return `除外する文字は${formatNumber(MAX_CONFIG_LENGTH)}単位までで入力してください`;
   if (findLoneSurrogate(o.symbolSet) >= 0) return '使用する記号に不正なUnicodeが含まれています';
   if (findLoneSurrogate(o.exclude) >= 0) return '除外する文字に不正なUnicodeが含まれています';
   return null;
@@ -103,7 +114,7 @@ function validatePools(o: PasswordOptions, selected: string[][]): string | null 
   return null;
 }
 
-export type PasswordPlan =
+type PasswordPlan =
   | { ok: false; error: string; bits: 0 }
   | {
     ok: true; error: null; bits: number;
@@ -153,12 +164,21 @@ export function createPasswordPlan(o: PasswordOptions): PasswordPlan {
   return { ok: true, error: null, bits, pools, generate };
 }
 
+/**
+ * 同じ条件でパスワードを count 件生成する。画面は計画（createPasswordPlan）を直接使う。
+ * テストと、計測スクリプト（scripts/measure-password-generation.mjs）が版をまたいで呼び比べる入口として残す。
+ *
+ * @throws 生成条件が不正な場合（文言は createPasswordPlan の error）。
+ */
 export function generateMany(o: PasswordOptions, count: number, rng: Rng = cryptoRng): string[] {
   if (count <= 0) return [];
   const plan = createPasswordPlan(o);
   if (!plan.ok) throw new Error(plan.error);
   return Array.from({ length: count }, () => plan.generate(rng));
 }
+
+/** 1回に生成する件数の選択肢（画面の切り替え・保存値の検証で使う） */
+export const COUNTS = [1, 5, 10, 20];
 
 /** PIN の桁数の範囲（画面の入力欄・保存値の検証と生成で同じ値を使う） */
 export const MIN_PIN_LENGTH = 4;
@@ -175,7 +195,7 @@ export function generatePin(length: number, rng: Rng = cryptoRng): string {
 /** PIN のエントロピー（ビット）の目安 = 桁数 × log2(10)。パスワードと同じ式で、文字の種類数は数字の10 */
 export const pinEntropyBits = (length: number): number => length * Math.log2(10);
 
-export type Strength = { level: 0 | 1 | 2 | 3; label: string };
+type Strength = { level: 0 | 1 | 2 | 3; label: string };
 
 export function strengthOf(bits: number): Strength {
   if (bits < 40) return { level: 0, label: '弱い' };

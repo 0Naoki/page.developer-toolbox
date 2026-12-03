@@ -1,6 +1,11 @@
 import { equalRowAt, type EqualRange, type PackedRows } from './packed';
 import type { FoldedRow, UnifiedDisplayRow } from './rows';
 
+/** 一度に描画する行数（数万行を一度に描画すると画面が固まるため） */
+export const RENDER_STEP = 1000;
+/** 1行の表示の上限（UTF-16 の単位）。改行がない長い入力でも、1セルに全文を描画しない */
+export const LINE_PREVIEW_LIMIT = 2_000;
+
 type SelectedBlock = EqualRange | { kind: 'fold'; count: number; from: number } | { kind: 'changes'; start: number; end: number };
 type PreviewOptions = { onlyChanges: boolean; context: number; expanded: readonly number[]; limit: number };
 

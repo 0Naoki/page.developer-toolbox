@@ -9,8 +9,8 @@ import { formatNumber } from '../../lib/number';
 import { formatIpv4 } from './ipv4';
 import { messageList, type ListError } from './ranges';
 
-export type HostRequest = { line: number; name: string; hosts: number };
-export type Allocation = HostRequest & { network: number; prefix: number };
+type HostRequest = { line: number; name: string; hosts: number };
+type Allocation = HostRequest & { network: number; prefix: number };
 /** 大量の短い行でも、解析時に作る行と割り当ての数を制限する。 */
 export const MAX_VLSM_LINES = 250_000;
 

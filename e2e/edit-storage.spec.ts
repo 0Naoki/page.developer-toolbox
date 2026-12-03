@@ -2,13 +2,56 @@
  * 回帰テストとして残す検証（docs/TESTING.md の「既知不具合を守るテスト」で、このファイルが担当）。
  * テストを移動・統合するときは、ここに挙げた入力とアサーションを削らずに引き継ぐ。
  *
- * - [R014] 保存失敗・編集：容量超過時の退避・再保存、CRLFと選択範囲、Undo/Redo、画像貼り付け時の入力保持。CR の改行と LF の改行の間の文字の削除や、CR の改行の直後への改行で始まる貼り付けで、2つの改行が1つの CRLF に結合しないこと（あわせて `src/lib/text/textEdit.test.ts`）
+ * - [R014] 保存失敗・編集：容量超過時の退避・再保存、CRLFと選択範囲、Undo/Redo、画像貼り付け時の入力保持。同じサンプルの再適用や空欄でのファイル選択でも履歴を破棄すること。CR の改行と LF の改行の間の文字の削除や、CR の改行の直後への改行で始まる貼り付けで、2つの改行が1つの CRLF に結合しないこと（あわせて `src/lib/text/textEdit.test.ts`）
  */
 import { expect, test } from './fixtures';
 import { paste } from './paste';
 import { CROSS_BROWSER } from './tags';
-import { downloadedText } from './files';
+import { downloadedText, pickFile } from './files';
 import { openNavigation } from './app';
+
+for (const [tool, label] of [['cert', '証明書または CSR（PEM）'], ['base64', '入力'], ['regex', 'テスト文字列'], ['diff', '変更前'], ['hash', 'テキスト（UTF-8）']] as const) {
+  test(`履歴リセット：${tool}の同じサンプルを再適用した後は以前の編集を復元しない`, CROSS_BROWSER, async ({ page }) => {
+    await page.goto(`./#/${tool}`);
+    const input = page.getByRole('textbox', { name: label, exact: true });
+    const sample = page.getByRole('button', { name: 'サンプル', exact: true });
+    await sample.click();
+    const original = await input.inputValue();
+    await input.fill('review-history-marker');
+    await input.press('Control+z');
+    await expect(input).toHaveValue(original);
+    await sample.click();
+    await input.press('Control+Shift+z');
+    await expect(input).toHaveValue(original);
+  });
+}
+
+test('履歴リセット：正規表現の置換文字列も同じサンプルの再適用で履歴を破棄する', CROSS_BROWSER, async ({ page }) => {
+  await page.goto('./#/regex');
+  const input = page.getByRole('textbox', { name: '置換文字列', exact: true });
+  const sample = page.getByRole('button', { name: 'サンプル', exact: true });
+  await sample.click();
+  const original = await input.inputValue();
+  await input.fill('review-replacement-marker');
+  await input.press('Control+z');
+  await expect(input).toHaveValue(original);
+  await sample.click();
+  await input.press('Control+Shift+z');
+  await expect(input).toHaveValue(original);
+});
+
+test('履歴リセット：証明書の空欄からファイルを選んでも以前の入力を復元しない', CROSS_BROWSER, async ({ page }) => {
+  await page.goto('./#/cert');
+  const input = page.getByRole('textbox', { name: '証明書または CSR（PEM）', exact: true });
+  await page.getByRole('button', { name: 'サンプル', exact: true }).click();
+  const sample = await input.inputValue();
+  await input.fill('review-history-marker');
+  await input.fill('');
+  await pickFile(page, 'review.pem', sample);
+  await expect(page.getByRole('heading', { name: '証明書', exact: true })).toBeVisible();
+  await input.press('Control+z');
+  await expect(input).toHaveValue('');
+});
 
 for (const tool of ['json']) {
   test(`履歴リセット：${tool}は空欄のクリアと同じサンプルの再適用でも履歴を破棄する`, CROSS_BROWSER, async ({ page }) => {

@@ -24,7 +24,7 @@ const NAME_ATTRS: Record<string, string> = {
   '1.3.6.1.4.1.311.60.2.1.3': 'jurisdictionC',
 };
 
-export type NameAttr = { oid: string; short: string; value: string };
+type NameAttr = { oid: string; short: string; value: string };
 /** rdns は RDN（属性の集合）ごとの、属性の比較用のキー（attributeKey）。名前の比較に使う */
 export type ParsedName = { attrs: NameAttr[]; text: string; raw: Uint8Array; rdns: string[][] };
 

@@ -10,8 +10,10 @@ import { ErrorBox } from '../../components/ErrorMessage';
 import {
   CHARSETS,
   CONFIG_PREVIEW_LIMIT,
+  MAX_CONFIG_LENGTH,
   DEFAULT_OPTIONS,
   MAX_LENGTH,
+  COUNTS,
   MAX_PIN_LENGTH,
   MIN_LENGTH,
   MIN_PIN_LENGTH,
@@ -24,7 +26,6 @@ import {
 } from './logic';
 
 type Mode = 'password' | 'pin';
-const COUNTS = [1, 5, 10, 20];
 
 const CLASS_TOGGLES: { key: 'upper' | 'lower' | 'digits' | 'symbols'; label: string; sample: string }[] = [
   { key: 'upper', label: '英大文字', sample: 'A-Z' },
@@ -126,7 +127,7 @@ export default function PasswordGenerator() {
                       初期値に戻す
                     </button>
                   </span>
-                  <LargeTextInput label="使用する記号" previewLimit={CONFIG_PREVIEW_LIMIT}
+                  <LargeTextInput label="使用する記号" limit={MAX_CONFIG_LENGTH} previewLimit={CONFIG_PREVIEW_LIMIT}
                     className="input mono"
                     value={options.symbolSet}
                     onChange={(symbolSet) => update({ symbolSet })}
@@ -137,7 +138,7 @@ export default function PasswordGenerator() {
 
               <div className="field">
                 <span className="field-label">除外する文字</span>
-                <LargeTextInput label="除外する文字" previewLimit={CONFIG_PREVIEW_LIMIT}
+                <LargeTextInput label="除外する文字" limit={MAX_CONFIG_LENGTH} previewLimit={CONFIG_PREVIEW_LIMIT}
                   className="input mono"
                   value={options.exclude}
                   onChange={(exclude) => update({ exclude })}

@@ -4,7 +4,7 @@ import { formatJst, relativeFrom } from '../../lib/time/dateTimeFormat';
 import { civilFromDays, daysFromCivil } from '../../lib/time/civilTime';
 import { formatNumber } from '../../lib/number';
 
-export type TimeView = {
+type TimeView = {
   epochSeconds: number;
   epochMillis: number;
   iso: string;
@@ -23,7 +23,7 @@ export function toView(date: Date, now: number = Date.now()): TimeView {
   };
 }
 
-export type Difference = {
+type Difference = {
   /** b − a（ミリ秒） */
   ms: number;
   /** 「2日 3時間 4分 5秒」の形（負なら先頭に「−」） */
@@ -60,7 +60,7 @@ export function difference(a: Date, b: Date): Difference {
 }
 
 /** 期間。年・月・日は暦（壁時計）で、ms は経過時間で足す */
-export type Duration = { years: number; months: number; days: number; ms: number };
+type Duration = { years: number; months: number; days: number; ms: number };
 
 /** 期間の入力上限（UTF-16単位）。画面側で巨大な整数の解析を続けないために制限する。 */
 export const MAX_DURATION_INPUT = 1_000;

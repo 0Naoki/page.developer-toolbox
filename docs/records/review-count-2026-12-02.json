@@ -1,0 +1,278 @@
+{
+  "scope": "計測済みのASCIIとLFの行から第2ページ100行を復元する。行選択の準備とページ送りを分け、本文計測・Worker転送・描画は含めない。比較元はページごとに選択も行う。",
+  "cases": [
+    {
+      "lines": 100000,
+      "inputUtf16": 200000,
+      "onlyOver": false,
+      "versions": {
+        "baseline": {
+          "selection": null,
+          "paging": {
+            "runsMs": [
+              3.5149000000000115,
+              0.419399999999996,
+              0.422800000000052
+            ],
+            "medianMs": 0.422800000000052
+          }
+        },
+        "workingTree": {
+          "selection": {
+            "runsMs": [
+              0.0028999999999541615,
+              0.002199999999902502,
+              0.002200000000016189
+            ],
+            "medianMs": 0.002200000000016189
+          },
+          "paging": {
+            "runsMs": [
+              0.03700000000003456,
+              0.028800000000046566,
+              0.028599999999983083
+            ],
+            "medianMs": 0.028800000000046566
+          }
+        }
+      }
+    },
+    {
+      "lines": 100000,
+      "inputUtf16": 200000,
+      "onlyOver": true,
+      "versions": {
+        "baseline": {
+          "selection": null,
+          "paging": {
+            "runsMs": [
+              2.7168000000000347,
+              1.5394999999999754,
+              1.1182000000000016
+            ],
+            "medianMs": 1.5394999999999754
+          }
+        },
+        "workingTree": {
+          "selection": {
+            "runsMs": [
+              0.38800000000003365,
+              0.2635999999999967,
+              0.2623999999999569
+            ],
+            "medianMs": 0.2635999999999967
+          },
+          "paging": {
+            "runsMs": [
+              0.04079999999999018,
+              0.02719999999999345,
+              0.027100000000018554
+            ],
+            "medianMs": 0.02719999999999345
+          }
+        }
+      }
+    },
+    {
+      "lines": 1000000,
+      "inputUtf16": 2000000,
+      "onlyOver": false,
+      "versions": {
+        "baseline": {
+          "selection": null,
+          "paging": {
+            "runsMs": [
+              2.8336000000000467,
+              3.038099999999986,
+              3.074100000000044
+            ],
+            "medianMs": 3.038099999999986
+          }
+        },
+        "workingTree": {
+          "selection": {
+            "runsMs": [
+              0.0018999999999778083,
+              0.0004999999999881766,
+              0.0003000000000383807
+            ],
+            "medianMs": 0.0004999999999881766
+          },
+          "paging": {
+            "runsMs": [
+              0.023600000000101318,
+              0.07039999999994961,
+              0.022199999999998
+            ],
+            "medianMs": 0.023600000000101318
+          }
+        }
+      }
+    },
+    {
+      "lines": 1000000,
+      "inputUtf16": 2000000,
+      "onlyOver": true,
+      "versions": {
+        "baseline": {
+          "selection": null,
+          "paging": {
+            "runsMs": [
+              4.1550000000002,
+              4.551999999999907,
+              3.8396000000000186
+            ],
+            "medianMs": 4.1550000000002
+          }
+        },
+        "workingTree": {
+          "selection": {
+            "runsMs": [
+              1.6116000000001804,
+              1.7524000000000797,
+              2.3424999999999727
+            ],
+            "medianMs": 1.7524000000000797
+          },
+          "paging": {
+            "runsMs": [
+              0.0048000000001593435,
+              0.00479999999993197,
+              0.00430000000005748
+            ],
+            "medianMs": 0.00479999999993197
+          }
+        }
+      }
+    },
+    {
+      "lines": 4000000,
+      "inputUtf16": 8000000,
+      "onlyOver": false,
+      "versions": {
+        "baseline": {
+          "selection": null,
+          "paging": {
+            "runsMs": [
+              11.489900000000034,
+              11.815600000000131,
+              12.413699999999835
+            ],
+            "medianMs": 11.815600000000131
+          }
+        },
+        "workingTree": {
+          "selection": {
+            "runsMs": [
+              0.0007000000000516593,
+              0.0006000000000767614,
+              0.0005000000001018634
+            ],
+            "medianMs": 0.0006000000000767614
+          },
+          "paging": {
+            "runsMs": [
+              0.02479999999991378,
+              0.026899999999841384,
+              0.0052999999998064595
+            ],
+            "medianMs": 0.02479999999991378
+          }
+        }
+      }
+    },
+    {
+      "lines": 4000000,
+      "inputUtf16": 8000000,
+      "onlyOver": true,
+      "versions": {
+        "baseline": {
+          "selection": null,
+          "paging": {
+            "runsMs": [
+              17.342499999999745,
+              18.20609999999988,
+              17.659900000000107
+            ],
+            "medianMs": 17.659900000000107
+          }
+        },
+        "workingTree": {
+          "selection": {
+            "runsMs": [
+              6.3137000000001535,
+              7.870199999999841,
+              7.184299999999894
+            ],
+            "medianMs": 7.184299999999894
+          },
+          "paging": {
+            "runsMs": [
+              0.004699999999957072,
+              0.004500000000007276,
+              0.004699999999957072
+            ],
+            "medianMs": 0.004699999999957072
+          }
+        }
+      }
+    }
+  ],
+  "startedAt": "2026-12-02T05:47:40.378Z",
+  "measuredAt": "2026-12-02T05:47:42.629Z",
+  "commit": "ddc4b4e23c7f5758f0dea27b0dd788450c8923ae",
+  "comparison": {
+    "mode": "tree",
+    "baselineCommit": "ddc4b4e23c7f5758f0dea27b0dd788450c8923ae",
+    "baselineName": "baseline"
+  },
+  "modifiedFiles": "M .github/ISSUE_TEMPLATE/bug_report.yml\n M README.md\n M SECURITY.md\n M docs/ARCHITECTURE.md\n M docs/TESTING.md\n M docs/USAGE.md\n M e2e/base64.spec.ts\n M e2e/edit-storage.spec.ts\n M e2e/storage.spec.ts\n M index.html\n M src/components/CalculationStatus.tsx\n M src/documentLimitsCatalog.testing.ts\n M src/hooks/useCalculation.ts\n M src/hooks/useInput.ts\n M src/lib/storage/index.ts\n M src/lib/worker/calculationLimits.ts\n M src/toolCatalog.ts\n M src/tools/base64/index.tsx\n M src/tools/base64/useBase64Conversion.ts\n M src/tools/cert/index.tsx\n M src/tools/csv-json/index.tsx\n M src/tools/csv-json/useCsvJson.ts\n M src/tools/hash/index.tsx\n M src/tools/json-formatter/index.tsx\n M src/tools/jwt-decoder/index.tsx\n M src/tools/regex/index.tsx\n M src/tools/subnet/Aggregator.tsx\n M src/tools/text-count/logic.test.ts\n M src/tools/text-count/logic.ts\n M src/tools/text-count/useTextCount.ts\n M src/tools/text-diff/calculation.ts\n M src/tools/text-diff/index.tsx\n M src/tools/text-diff/packed.test.ts\n M src/tools/text-diff/unified.ts\n?? docs/records/review-count-2026-12-02.json\n?? docs/records/review-diff-2026-12-02.json\n?? e2e/check-digit.spec.ts\n?? scripts/measure-review-refactors.mjs\n?? src/hooks/useTextReplacement.ts\n?? src/tools/check-digit/\n?? src/tools/text-diff/unifiedReference.testing.ts",
+  "node": "v24.22.1",
+  "os": "win32 10.0.26300",
+  "cpu": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+  "repetitions": 3,
+  "provenance": {
+    "baseline": {
+      "entry": "src/tools/text-count/logic.ts",
+      "source": "ddc4b4e23c7f5758f0dea27b0dd788450c8923ae",
+      "files": {
+        "src/lib/text/lines.ts": "5198425dc5ae2d1a8d97699a77adb98abc623a9cb36dbccf9e1e4ebefa2e2404",
+        "src/tools/text-count/characterDetails.ts": "9499822cdcca8784f9225fcbbabdb71e9f196f830acadf2812a34529b8d5a17b",
+        "src/tools/text-count/count.ts": "9cbd10c09fe021640bea4817f3aafc4c3f7cf6bbd5f5f396d446c20d7efff517",
+        "src/tools/text-count/encoding.ts": "7fdd3ca7d396953fe3deec18b33be15774c4a48f5b4cbbf8d4c9a15cf493431c",
+        "src/tools/text-count/invisible.ts": "619c4791bc339e19a0c68e9644df95cb307241457203c23df3b6b7e23b599545",
+        "src/tools/text-count/issues.ts": "faa9cafdec21890414113d143dfad06c8f4440a7969a19c6967edd7248c25d70",
+        "src/tools/text-count/logic.ts": "3ce9f4a1130097e9f82e0fa44b3e7781043c790056723f1c5250431eeb71331d"
+      },
+      "bundleSha256": "e5eb0e019bae1018a9ddb037ef3f020bce74d41e278e7a53b158c531bbc01412"
+    },
+    "workingTree": {
+      "entry": "src/tools/text-count/logic.ts",
+      "source": "workingTree",
+      "files": {
+        "src/lib/text/lines.ts": "5198425dc5ae2d1a8d97699a77adb98abc623a9cb36dbccf9e1e4ebefa2e2404",
+        "src/tools/text-count/characterDetails.ts": "9499822cdcca8784f9225fcbbabdb71e9f196f830acadf2812a34529b8d5a17b",
+        "src/tools/text-count/count.ts": "9cbd10c09fe021640bea4817f3aafc4c3f7cf6bbd5f5f396d446c20d7efff517",
+        "src/tools/text-count/encoding.ts": "7fdd3ca7d396953fe3deec18b33be15774c4a48f5b4cbbf8d4c9a15cf493431c",
+        "src/tools/text-count/invisible.ts": "619c4791bc339e19a0c68e9644df95cb307241457203c23df3b6b7e23b599545",
+        "src/tools/text-count/issues.ts": "faa9cafdec21890414113d143dfad06c8f4440a7969a19c6967edd7248c25d70",
+        "src/tools/text-count/logic.ts": "afb085cd97b76397391a20110a57c2d9b75c1127e29028d2fc45264a47c8d679"
+      },
+      "bundleSha256": "d20508b427cb81eed3682d56513735eef0b8d91aeaf8ef21f2d038506260d850"
+    }
+  },
+  "snapshotFiles": {
+    "package-lock.json": "cc42a2625498e774c195e37b64489693bb0ad5db6f5c141d6f534dafbf169cbc",
+    "scripts/benchmark.mjs": "13c66acb744a65b2195ba08cd874d3131995f4409fbed133cd7e450f4623fbbf",
+    "scripts/benchmark-sources.mjs": "4f6a5ca193ec40a60dd5300c19523b91fc9b68844ac95f7d3f4a617deeee1c6d",
+    "scripts/measure-review-refactors.mjs": "aa0186759e060c13aa4a9fb82070b423f6a7ebf5a87d4f722824717744c28247",
+    "src/tools/text-count/logic.ts": "afb085cd97b76397391a20110a57c2d9b75c1127e29028d2fc45264a47c8d679",
+    "src/lib/text/lines.ts": "5198425dc5ae2d1a8d97699a77adb98abc623a9cb36dbccf9e1e4ebefa2e2404",
+    "src/tools/text-count/encoding.ts": "7fdd3ca7d396953fe3deec18b33be15774c4a48f5b4cbbf8d4c9a15cf493431c",
+    "src/tools/text-count/invisible.ts": "619c4791bc339e19a0c68e9644df95cb307241457203c23df3b6b7e23b599545",
+    "src/tools/text-count/count.ts": "9cbd10c09fe021640bea4817f3aafc4c3f7cf6bbd5f5f396d446c20d7efff517",
+    "src/tools/text-count/characterDetails.ts": "9499822cdcca8784f9225fcbbabdb71e9f196f830acadf2812a34529b8d5a17b",
+    "src/tools/text-count/issues.ts": "faa9cafdec21890414113d143dfad06c8f4440a7969a19c6967edd7248c25d70"
+  },
+  "dependencySource": "比較元のリポジトリ内の依存は固定コミットから読む。外部パッケージは同一package-lockの現行インストールを共有する。"
+}

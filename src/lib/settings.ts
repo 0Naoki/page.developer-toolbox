@@ -2,7 +2,7 @@ import type { ToolId } from '../toolCatalog';
 
 /** アプリ全体（ツールに属さない）の表示設定のキー */
 export const APP_SETTING_KEYS = ['theme', 'recent', 'favorites'] as const;
-export type AppSettingKey = (typeof APP_SETTING_KEYS)[number];
+type AppSettingKey = (typeof APP_SETTING_KEYS)[number];
 
 /**
  * 表示設定のキー（アプリの接頭辞を除いたもの）。ツールの設定は先頭をツール ID（src/toolCatalog.ts）にする。

@@ -3,7 +3,7 @@ import type { AsyncContext } from '../lib/asyncContext';
 import { useSameData } from './useSameData';
 
 /** useAsyncFor の結果。ready が false の間は計算中（または key が null）で、run が報告した途中経過を progress に持つ */
-export type AsyncResult<T, P = never> = { ready: true; value: T } | { ready: false; progress: P | null };
+type AsyncResult<T, P = never> = { ready: true; value: T } | { ready: false; progress: P | null };
 
 type State<K, T, P> = { key: K; done: true; value: T } | { key: K; done: false; progress: P };
 
@@ -17,7 +17,7 @@ const NOT_READY: AsyncResult<never, never> = { ready: false, progress: null };
  * そのため、入力を変えた直後の描画でも、前の入力の結果（「署名は正しい」など）や進捗を表示しない。
  * key が変わったとき・画面を離れたときは、進行中の計算の結果を捨てる。
  *
- * - key は作り直されても、中身が同じ（useSameData。配列と普通のオブジェクトは中身、それ以外は参照で比べる）なら計算し直さない。null なら計算しない
+ * - key は作り直されても、中身が同じ（useSameData。配列と普通のオブジェクトは中身、それ以外は参照で比べる）なら計算し直さない。`null`なら計算せず、保持していた入力と結果も破棄する
  * - run は key だけから結果を求める（ほかの値を使うと、その値が変わっても計算し直さない）
  *
  * @param onError run が失敗したときの結果（失敗を、計算中のまま残さない）
@@ -33,7 +33,10 @@ export function useAsyncFor<K, T, P = never>(
   const [state, setState] = useState<State<K, T, P> | null>(null);
   const delay = options.delay ?? 0;
   useEffect(() => {
-    if (key === null) return;
+    if (key === null) {
+      setState(null);
+      return;
+    }
     let cancelled = false;
     const context: AsyncContext<P> = {
       isCancelled: () => cancelled,

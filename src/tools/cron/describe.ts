@@ -106,7 +106,7 @@ export function describeCron(cron: CronExpression): string {
   return date === '毎日' && isEvery(fieldOf(cron.fields, 'hour')) ? timeText(cron) : `${date} ${timeText(cron)}`;
 }
 
-export type FieldRow = { label: string; source: string; meaning: string };
+type FieldRow = { label: string; source: string; meaning: string };
 
 /** 項目ごとの内訳 */
 export function fieldRows(cron: CronExpression): FieldRow[] {

@@ -16,11 +16,36 @@ it('改行の前後の書記素を結合せず、改行の数え方だけを変�
 import { countInputPreviewLimit } from './characterDetails';
 import { eucjpBytesOf, reasonOf, sjisBytesOf, utf8Length, vendorKindOf } from './encoding';
 import { decodeInspectionFile, inspectInvisible } from './invisible';
-import { analysisOf, linesPage, measureText, measureOf, splitByEncodable, type PageOptions, type TextAnalysis } from './logic';
+import { analysisOf, linesPage, measureText, measureOf, selectLines, splitByEncodable, type PageOptions, type TextAnalysis } from './logic';
 
 /** テストの補助：画面と同じく、全文を計測（Worker の measureText）してから、1ページ分を合わせる（analysisOf） */
 const analyzeText = (input: string, options: Parameters<typeof measureText>[1] & PageOptions): TextAnalysis =>
   analysisOf(input, measureText(input, options), options);
+
+it('ページ送りは選択した行だけを読み、条件変更で選択を作り直す', () => {
+  const text = 'a\nbb\n'.repeat(500);
+  const measurement = measureText(text, { newline: 'lf', measure: 'utf8' });
+  const options = { limit: 1, onlyOver: true, page: 1 };
+  const selection = selectLines(measurement, options);
+  let reads = 0;
+  const values = new Proxy(measurement.values, {
+    get(target, key) {
+      if (typeof key === 'string' && /^\d+$/.test(key)) reads++;
+      return Reflect.get(target, key, target);
+    },
+  });
+  const page = linesPage(text, { ...measurement, values }, options, selection);
+  expect(page).toMatchObject({ matchingLines: 500, overCount: 500 });
+  expect(page.visible).toHaveLength(100);
+  expect(page.visible[0]).toMatchObject({ no: 202, text: 'bb', value: 2, over: true });
+  expect(reads).toBe(100);
+  expect(selectLines(measurement, { limit: 2, onlyOver: true }).matchingLines).toBe(0);
+  expect(selectLines(measurement, { limit: null, onlyOver: true })).toMatchObject({ matchingLines: 1001, overCount: 0, indices: null });
+  const prefix = measureText('aa\naa\n', { newline: 'lf', measure: 'utf8' });
+  const chosen = selectLines(prefix, { limit: 1, onlyOver: true });
+  expect(chosen).toMatchObject({ matchingLines: 2, overCount: 2, indices: null });
+  expect(linesPage('aa\naa\n', prefix, { limit: 1, onlyOver: true, page: 0 }, chosen).visible.map((line) => line.no)).toEqual([1, 2]);
+});
 
 it('多種類の補助平面文字だけ入力表示を短くし、反復・日本語の通常表示は維持する', () => {
   expect(countInputPreviewLimit('日本語とASCII'.repeat(1000))).toBe(2000);

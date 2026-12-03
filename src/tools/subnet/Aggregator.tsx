@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
+import { useTextReplacement } from '../../hooks/useTextReplacement';
 import { Badge } from '../../components/Badge';
 import { MAX_CALCULATION_INPUT } from '../../lib/worker/calculationLimits';
 import { CalculationStatus } from '../../components/CalculationStatus';
@@ -16,23 +17,19 @@ const SAMPLE = ['10.0.0.0/24', '10.0.1.0/24', '192.168.0.10 - 192.168.0.40', '17
 
 export function Aggregator() {
   const [text, setText] = useInput('subnet:aggregate');
-  /** サンプルで入力を差し替えたとき、編集履歴を作り直す（LargeTextInput の resetKey） */
-  const [inputRevision, setInputRevision] = useState(0);
-  const request = useMemo(() => ({ tool: 'subnetAggregate' as const, input: text }), [text]);
+  const [replaceText, inputRevision] = useTextReplacement(setText);
+  /** 空の一覧は結果を表示しないため、計算しない（Worker を起動しない） */
+  const request = useMemo(() => (text === '' ? null : { tool: 'subnetAggregate' as const, input: text }), [text]);
   const calculation = useCalculation(request);
-  const result = text ? calculation.result : null;
+  const result = calculation.result;
 
   return (
     <>
       <div className="toolbar">
-        <button type="button" className="btn btn-ghost" onClick={() => {
-          setText(SAMPLE);
-          setInputRevision((revision) => revision + 1);
-        }}>
+        <button type="button" className="btn btn-ghost" onClick={() => replaceText(SAMPLE)}>
           サンプル
         </button>
       </div>
-      {/** 数万行の一覧を普通の textarea で描画すると画面が止まるため、表示を先頭までにする */}
       <LargeTextInput limit={MAX_CALCULATION_INPUT}
         resetKey={inputRevision}
         label="CIDR・アドレスの範囲・アドレスの一覧（1行に1つ）"
@@ -41,7 +38,7 @@ export function Aggregator() {
         onChange={setText}
         placeholder={'10.0.0.0/24\n10.0.1.0/24\n192.168.0.10 - 192.168.0.40\n172.16.5.1\n2001:db8::/33\n2001:db8:8000::/33'}
       />
-      {text && <CalculationStatus {...calculation} />}
+      <CalculationStatus {...calculation} />
       {result && <Errors errors={result.errors.items} total={result.errors.total} />}
       {result && result.count > 0 && (
         <>

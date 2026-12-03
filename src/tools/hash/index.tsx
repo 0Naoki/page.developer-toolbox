@@ -14,6 +14,7 @@ import { LargeTextInput } from '../../components/LargeTextInput';
 import { Segmented } from '../../components/Segmented';
 import { ToolShell } from '../../components/ToolShell';
 import { usePreference } from '../../hooks/usePreference';
+import { useTextReplacement } from '../../hooks/useTextReplacement';
 import { oneOf } from '../../lib/settings';
 import { fileTooLargeMessage, formatBytes } from '../../lib/file';
 import { MAX_FILE, WEAK_ALGORITHMS, sameHash, surrogateWarning } from './logic';
@@ -33,6 +34,7 @@ export default function HashTool() {
   const [source, setSource] = usePreference<Source>('hash:source', 'text', oneOf('text', 'file'));
   const [format, setFormat] = usePreference<OutputFormat>('hash:format', 'hex', oneOf('hex', 'HEX', 'base64'));
   const [text, setText] = useState('');
+  const [replaceText, inputRevision] = useTextReplacement(setText);
   const [file, setFile] = useState<File | null>(null);
   const [useHmac, setUseHmac] = useState(false);
   const [key, setKey] = useState('');
@@ -91,7 +93,7 @@ export default function HashTool() {
       <div className="toolbar">
         <button type="button" className="btn btn-ghost" onClick={() => {
           setSource('text');
-          setText(SAMPLE);
+          replaceText(SAMPLE);
         }}>
           サンプル
         </button>
@@ -126,8 +128,8 @@ export default function HashTool() {
 
       {source === 'text' ? (
         <Pane title="テキスト（UTF-8）">
-          {/** 長いテキストを普通の textarea で描画すると画面が止まるため、表示を先頭までにする。ハッシュは改行の違いで変わるため、元の改行を保つ */}
-          <LargeTextInput label="テキスト（UTF-8）" className="code code-mid" value={text} onChange={setText} preserveLineEndings />
+          {/** ハッシュは改行の違いで変わるため、元の改行を保つ。 */}
+          <LargeTextInput label="テキスト（UTF-8）" className="code code-mid" value={text} onChange={setText} resetKey={inputRevision} preserveLineEndings />
         </Pane>
       ) : (
         <FileDrop onFile={pickFile}>

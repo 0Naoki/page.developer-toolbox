@@ -4,6 +4,9 @@ import { cryptoRng, type Rng as RandomFill } from '../../lib/random';
 /** 乱数源。テストで差し替えられるように引数で受け取る */
 export type Rng = RandomFill<Uint8Array<ArrayBuffer>>;
 
+/** 1回に生成する件数の選択肢（画面の切り替え・保存値の検証で使う） */
+export const COUNTS = [1, 5, 10, 50, 100];
+
 const randomBytes = (n: number, rng: Rng) => {
   const b = new Uint8Array(n);
   rng(b);
@@ -137,7 +140,7 @@ export function createUlidGenerator(rng: Rng = cryptoRng) {
 /** 時刻を取り出せた状態・時刻を持たない形式・解析未対応の形式を区別する。 */
 type InspectedTime = { timeStatus: 'decoded'; time: number } | { timeStatus: 'absent' | 'unsupported'; time?: never };
 
-export type Inspection =
+type Inspection =
   | ({ kind: 'uuid'; version: number; variant: string; canonical: string } & InspectedTime)
   | { kind: 'ulid'; timeStatus: 'decoded'; time: number; canonical: string };
 

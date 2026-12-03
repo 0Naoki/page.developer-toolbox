@@ -243,7 +243,7 @@ test('大容量CSV：上限を超えるファイルは読み込まず、今の�
   await page.goto('./#/csv');
   const input = page.getByRole('textbox', { name: '入力（CSV）', exact: true });
   await input.fill('name\noriginal');
-  /** 計算の上限（800万文字）× 3バイトを超えるファイル */
+  /** 計算の上限（800万単位）× 3バイトを超えるファイル */
   await openGeneratedCsv(page, 24_000_001, 'a,b\n');
   await expect(page.getByRole('alert')).toContainText('ファイルが大きすぎます（上限 24,000,000 バイト）。分割して読み込んでください。');
   await expect(input).toHaveValue('name\noriginal');

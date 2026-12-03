@@ -2,7 +2,7 @@
 import type { Certificate } from './logic';
 import { keyIdsCompatible, sameName } from './name';
 
-export type ChainResult = {
+type ChainResult = {
   /** i 番目の証明書の発行者が、i+1 番目の証明書のサブジェクトと一致するか */
   links: { from: number; to: number; ok: boolean; reason?: string }[];
   messages: { level: 'good' | 'warn' | 'bad'; text: string }[];

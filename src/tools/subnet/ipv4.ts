@@ -119,7 +119,7 @@ const specialRanges = SPECIALS.map((s) => {
   return { ...s, start, end: start + 2 ** (32 - s.prefix) - 1 };
 });
 
-export type AddressKind = { label: string; rfc?: string; cidr?: string };
+type AddressKind = { label: string; rfc?: string; cidr?: string };
 
 /**
  * 範囲（start〜end）の種別。全体が1つの特別な範囲に収まればその種別（最も細かいもの）、

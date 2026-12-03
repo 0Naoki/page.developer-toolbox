@@ -11,12 +11,15 @@ export function optionsForSwap(direction: Direction, delimiters: Record<Directio
     : { direction: 'csv2json', delimiter: delimiters.json2csv };
 }
 
-/** ファイルの拡張子から変換設定を選ぶ。.txt は方向だけ変え、未知の拡張子では現在の設定を保つ。 */
-export function optionsForFile(name: string, current: { direction: Direction; delimiter: Delimiter }): { direction: Direction; delimiter: Delimiter } {
+/**
+ * ファイルの拡張子が決める変換設定だけを返す。.json と .txt は方向だけ、.csv と .tsv は方向と区切り文字を決める。
+ * 未知の拡張子では何も返さず、呼び出し側は返らなかった項目の現在の設定を保つ。
+ */
+export function optionsForFile(name: string): { direction?: Direction; delimiter?: Delimiter } {
   const extension = /\.(json|csv|tsv|txt)$/i.exec(name)?.[1]?.toLowerCase();
-  if (extension === 'json') return { ...current, direction: 'json2csv' };
+  if (extension === 'json') return { direction: 'json2csv' };
   if (extension === 'csv') return { direction: 'csv2json', delimiter: ',' };
   if (extension === 'tsv') return { direction: 'csv2json', delimiter: '\t' };
-  if (extension === 'txt') return { ...current, direction: 'csv2json' };
-  return current;
+  if (extension === 'txt') return { direction: 'csv2json' };
+  return {};
 }

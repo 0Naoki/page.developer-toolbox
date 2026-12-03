@@ -7,7 +7,7 @@
 
 export const MAX_CALCULATION_INPUT = 8_000_000;
 /** 利用者に見せる上限の言い方 */
-export const MAX_CALCULATION_INPUT_LABEL = `半角${MAX_CALCULATION_INPUT / 10_000}万文字相当`;
+const MAX_CALCULATION_INPUT_LABEL = `半角${MAX_CALCULATION_INPUT / 10_000}万文字相当`;
 /**
  * テキストとして読み込むファイルの上限（バイト）。
  *
@@ -19,4 +19,4 @@ export const MAX_CALCULATION_FILE_BYTES = MAX_CALCULATION_INPUT * 3;
 /** 上限を超えたときのメッセージ（画面側の事前の確認と、Worker の計算の両方で使う） */
 export const INPUT_TOO_LARGE = `入力が大きすぎます。分割して入力してください（上限は${MAX_CALCULATION_INPUT_LABEL}）。`;
 export const CALCULATION_TIMEOUT = 10_000;
-export type CalculationState = 'pending' | 'cancelled' | 'done' | 'error';
+export type CalculationState = 'idle' | 'pending' | 'cancelled' | 'done' | 'error';

@@ -121,14 +121,14 @@ describe('parseCron', () => {
     ['0 0 0 L-31 * ?', 'quartz', '範囲外'],
     ['0 9 * * *', 'aws', '6項目'],
     ['0 9 * * ? 1969', 'aws', '年の「1969」が範囲外'],
-    ['x'.repeat(MAX_INPUT + 1), 'unix', '文字までです'],
+    ['x'.repeat(MAX_INPUT + 1), 'unix', '単位までです'],
   ] as [string, Dialect, string][])('「%s」（%s）はエラー', (expr, dialect, message) => {
     expect(() => parseCron(expr, dialect)).toThrow(message);
   });
 
   /** 上限ちょうどの長い入力でも、表示の上限（MESSAGE_LIMIT）で末尾の理由が切れないよう、入力を抜粋にする */
   it.each([
-    ['@' + 'x'.repeat(MAX_INPUT - 1), 'は知らないマクロです（@yearly・@monthly・@weekly・@daily・@hourly が使えます）'],
+    ['@' + 'x'.repeat(MAX_INPUT - 1), 'は知らないマクロです（@yearly・@annually・@monthly・@weekly・@daily・@midnight・@hourly が使えます）'],
     ['1,' + ','.repeat(MAX_INPUT - 10) + ' * * * *', 'に空の項目があります'],
   ])('上限の長さの入力（%#）でも、文言の末尾に理由が残る', (expr, reason) => {
     expect(expr.length).toBeLessThanOrEqual(MAX_INPUT);

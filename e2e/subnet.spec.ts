@@ -69,7 +69,8 @@ for (const [input, prefix, count, last] of [
     expect(saved.split('\n').at(-1)).toBe(last);
     await page.getByRole('textbox', { name: '分割するネットワーク', exact: true }).fill('::/0');
     await page.getByLabel('分割後').selectOption('128');
-    await expect(page.getByText(/分割結果の全件出力は100,000件まで/)).toBeVisible();
+    /** Worker の結果を待つ。Firefox は計算ごとの Worker の起動が遅く、並列実行の負荷で既定の5秒に近づく（4並列で1.5〜4.3秒） */
+    await expect(page.getByText(/分割結果の全件出力は100,000件まで/)).toBeVisible({ timeout: 15_000 });
     await expect(copy).toBeDisabled();
     await expect(page.getByRole('button', { name: '全件を保存', exact: true })).toBeDisabled();
   });

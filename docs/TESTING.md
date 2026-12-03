@@ -20,7 +20,8 @@ E2Eだけ実行するときは `npm run e2e` でビルドから実行できま�
 対象の版でビルドし直す手順と、成果物のハッシュの記録も維持してください。
 CIは `check` の後にE2Eを実行し、ビルドを重複させません。
 
-`npm run test:scripts` は、計測基盤・CSS比較・SWビルド・アイコンのNodeテストを実行します。`check` にも含めています。
+`npm run test:scripts` は、`scripts/*.test.mjs` のNodeテスト（計測基盤・ビルドの鮮度確認・CSS比較・SWのビルドと実行時・アイコン・第三者のライセンス）を実行します。`check` にも含めています。
+アイコンのPNG（`public/icons/*.png`）はビルドでは作らないため、`public/icons/*.svg` を変えたら `node scripts/generate-icons.mjs` で作り直してください（Playwright の Chromium を使います）。`icons.test.mjs` はマニフェストとPNGの寸法・形式だけを確かめ、絵柄がSVGと同じかは確かめません。
 一時ディレクトリと一時Gitリポジトリで、古いビルドの拒否・比較方式・依存ファイルの移動・異なるpackage-lockの拒否を確認します。
 作業中のリポジトリのファイル・ブランチ・コミットは変更しません。
 
@@ -144,6 +145,7 @@ IDは説明文を変えても維持してください。テストを移すとき
 | 検査対象 | ファイル |
 |---|---|
 | 全ツールの表示 <!-- regression:R001 --> | `e2e/smoke.spec.ts` |
+| チェックディジットの検証・入力の破棄 <!-- regression:R062 --> | `e2e/check-digit.spec.ts`・`src/tools/check-digit/logic.test.ts` |
 | オフライン・マニフェスト・全消去でのオフライン用データの消去 <!-- regression:R060 --> | `e2e/offline.spec.ts` |
 | CSP・埋め込み <!-- regression:R002 --> | `e2e/browser-security.spec.ts`・`src/csp.test.ts` |
 | 設定・opener <!-- regression:R003 --> | `e2e/security.spec.ts` |
@@ -191,7 +193,7 @@ IDは説明文を変えても維持してください。テストを移すとき
 | UNIX時間の入力単位 <!-- regression:R028 --> | `e2e/unix-time.spec.ts`・`src/tools/unix-time/logic.test.ts` |
 | 日時の拡張年と往復 <!-- regression:R029 --> | `src/lib/time/dateTimeInput.test.ts`・`e2e/unix-time.spec.ts` |
 | UNIX時間の期間計算 <!-- regression:R030 --> | `src/tools/unix-time/logic.test.ts`・`src/lib/time/civilTime.test.ts`・`e2e/unix-time.spec.ts` |
-| 営業日の期間集計 <!-- regression:R031 --> | `src/tools/business-days/logic.test.ts`・`e2e/business-days.spec.ts` |
+| 営業日の期間集計・独自休日の上限 <!-- regression:R031 --> | `src/tools/business-days/logic.test.ts`・`e2e/business-days.spec.ts` |
 | Kubernetesのcron式 <!-- regression:R032 --> | `src/tools/cron/logic.test.ts`・`e2e/cron.spec.ts` |
 | cron式の組み立て <!-- regression:R033 --> | `e2e/cron.spec.ts`・`src/tools/cron/logic.test.ts` |
 | cron の実行日時の貼り戻し <!-- regression:R034 --> | `e2e/cron.spec.ts`・`src/tools/cron/logic.test.ts`・`src/lib/time/dateTimeInput.test.ts` |

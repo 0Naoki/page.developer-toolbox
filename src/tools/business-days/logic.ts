@@ -18,7 +18,7 @@ export type Calendar = {
 
 export const DEFAULT_CALENDAR: Calendar = { weekend: [0, 6], holidays: true, yearEnd: false, extra: [] };
 
-export type DayInfo = { business: boolean; reason: string | null };
+type DayInfo = { business: boolean; reason: string | null };
 
 function checkRange(date: Ymd, cal: Calendar) {
   if (cal.holidays && (date.y < HOLIDAY_MIN_YEAR || date.y > HOLIDAY_MAX_YEAR)) {
@@ -38,13 +38,21 @@ function extraSet(extra: readonly string[]): ReadonlySet<string> {
   return set;
 }
 
+/**
+ * 会社独自の休日の入力の上限（UTF-16単位）。画面は編集のたびに全文を同期で読むため、大きな入力で画面を止めない。
+ * 30年分の毎日（約1.1万行）を、どの書き方・改行でも収める
+ */
+export const MAX_EXTRA_INPUT = 500_000;
+/** 上限を超えたときの文言。超えた入力では独自休日を読まず、営業日も計算しない（独自休日を無視した結果を出さない） */
+export const EXTRA_TOO_LONG = `会社独自の休日が長すぎるため、計算できません（上限は${formatNumber(MAX_EXTRA_INPUT)}単位）。不要な行を削除してください。`;
+
 /** 画面に示す読めない項目の件数 */
 export const MAX_INVALID_SHOWN = 20;
 /** 読めない項目1件の表示の長さ（UTF-16単位）。入力欄はプレビューに制限しているため、診断で長い1行を全文描画しない */
 export const MAX_INVALID_PREVIEW = 100;
 
 /** 読めない項目の診断。text は表示用の抜粋、length は元の長さ（UTF-16 の単位。抜粋したかの判定に使う）、chars は元の文字数（コードポイント数。文言に出す） */
-export type InvalidHoliday = { line: number; text: string; length: number; chars: number };
+type InvalidHoliday = { line: number; text: string; length: number; chars: number };
 
 /**
  * 会社独自の休日の入力を読む。1行に1日付で、カンマで区切ってもよい。
@@ -204,7 +212,7 @@ export function lastBusinessDayOfMonth(y: number, m: number, cal: Calendar): Ymd
   return null;
 }
 
-export type MonthSummary = { month: number; business: number; first: Ymd | null; last: Ymd | null };
+type MonthSummary = { month: number; business: number; first: Ymd | null; last: Ymd | null };
 
 /** 年間の月別営業日数 */
 export function yearSummary(y: number, cal: Calendar): MonthSummary[] {

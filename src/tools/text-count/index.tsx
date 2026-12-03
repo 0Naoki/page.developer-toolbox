@@ -35,7 +35,7 @@ import { Check } from '../../components/Check';
 
 export default function TextCount() {
   const {
-    text, replaceInput, resetInput, inputRevision, fileLoader,
+    text, editInput, replaceInput, inputRevision, fileLoader,
     newline, setNewline, measure, setMeasure, limitText, setLimitText, limit, invalidLimit,
     onlyOver, setOnlyOver, view, setView, page, setPage, calculation, analysis,
   } = useTextCount();
@@ -61,10 +61,10 @@ export default function TextCount() {
             { value: 'lines', label: '桁あふれ' },
           ]}
         />
-        <button type="button" className="btn btn-ghost" onClick={() => resetInput('')}>
+        <button type="button" className="btn btn-ghost" onClick={() => replaceInput('')}>
           クリア
         </button>
-        <button type="button" className="btn btn-ghost" onClick={() => { resetInput('通常の空白 と全角　\tタブ\r\nNBSP:\u00a0 ゼロ幅:\u200b\nBOM:\ufeff 方向制御:\u202e\r絵文字:👨\u200d👩\u200d👧'); setView('invisible'); }}>
+        <button type="button" className="btn btn-ghost" onClick={() => { replaceInput('通常の空白 と全角　\tタブ\r\nNBSP:\u00a0 ゼロ幅:\u200b\nBOM:\ufeff 方向制御:\u202e\r絵文字:👨\u200d👩\u200d👧'); setView('invisible'); }}>
           不可視文字のサンプル
         </button>
       </div>
@@ -73,7 +73,7 @@ export default function TextCount() {
         label="テキスト"
         className="code code-mid"
         value={text}
-        onChange={replaceInput}
+        onChange={editInput}
         preserveLineEndings
         resetKey={inputRevision}
         placeholder="ここにテキストを貼り付け"
@@ -94,7 +94,7 @@ export default function TextCount() {
           options={[{ value: 'none', label: '数えない' }, { value: 'lf', label: 'LF（1）' }, { value: 'crlf', label: 'CRLF（2）' }]}
         />
       </div>
-      {analysis && r && <>
+      {r && <>
       <div className="stats">
         <Stat label="文字数" value={formatNumber(r.graphemes)} note="見た目の文字数" />
         <Stat label="Shift_JIS" value={formatNumber(r.sjisBytes)} note="バイト" />
@@ -113,7 +113,7 @@ export default function TextCount() {
         title="Shift_JIS で表現できない文字があります"
         note="バイト数は2バイトとして概算しています"
         issues={r.unsupported}
-        total={analysis.counts.issueTotals.unsupported}
+        total={r.issueTotals.unsupported}
       />
       <CharIssues
         input={text} kind="unsupportedEuc" label="EUC-JP診断"
@@ -121,7 +121,7 @@ export default function TextCount() {
         title="EUC-JP で表現できない文字があります"
         note="バイト数は2バイトとして概算しています"
         issues={r.unsupportedEuc}
-        total={analysis.counts.issueTotals.unsupportedEuc}
+        total={r.issueTotals.unsupportedEuc}
       />
       <CharIssues
         input={text} kind="vendor" label="機種依存文字の診断"
@@ -129,7 +129,7 @@ export default function TextCount() {
         title="機種依存文字があります"
         note="Shift_JIS（Windows の CP932）では表現できますが、JIS X 0208 だけに対応した環境（ISO-2022-JP のメール、古いシステムなど）では文字化けするおそれがあります"
         issues={r.vendor}
-        total={analysis.counts.issueTotals.vendor}
+        total={r.issueTotals.vendor}
       />
       </>}
       </section>}
@@ -217,9 +217,12 @@ function CharIssues({ tone, title, note, issues, total, input, kind, label }: {
 }) {
   const [showGlyphs, setShowGlyphs] = useState(false);
   if (issues.length === 0) return null;
+  /** 入力の文字は Notice の children に置かない（Notice には固定の文言だけを入れ、一覧はその下に並べる） */
   return (
-    <Notice tone={tone} className="stack">
-      <strong>{title}</strong>（{note}）
+    <section className="stack" aria-label={label}>
+      <Notice tone={tone}>
+        <strong>{title}</strong>（{note}）
+      </Notice>
       <div className="tag-list">
         {issues.slice(0, MAX_LISTED).map((u, index) => (
           <span key={u.char} className="tag">
@@ -243,7 +246,7 @@ function CharIssues({ tone, title, note, issues, total, input, kind, label }: {
       </>}
       {total > MAX_LISTED && <p className="hint">ほか {formatNumber(total - MAX_LISTED)} 種類</p>}
       <DiagnosticOutput input={input} kind={kind} label={label} />
-    </Notice>
+    </section>
   );
 }
 

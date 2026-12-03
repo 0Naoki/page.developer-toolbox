@@ -5,8 +5,8 @@ import { hasInputSaveFailure, isClearingData, readInput, saveInput, setInputSave
  * 入力欄の内容を、このタブの保存領域（sessionStorage）に保持する。
  *
  * @remarks
- * ツールを切り替えても再読み込みしても残り、タブを閉じると消える。localStorage には保存しない
- * （理由は src/lib/storage/index.ts の先頭を参照）。
+ * ツールを切り替えても再読み込みしても残る。localStorageには保存しない。
+ * タブを閉じた後のセッション復元など、保存先の理由と制約はSECURITY.mdを参照。
  * 明示的な編集時に保存し、保存に失敗した入力はメモリ内に保持して退避・再試行の対象にする。
  * JWT や鍵など、保存してはいけない値には使わない。
  *

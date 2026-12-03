@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 
 /** start が返す、その読み込みがまだ最新かを確かめる関数 */
-export type IsCurrent = () => boolean;
+type IsCurrent = () => boolean;
 
 /**
  * ファイルの読み込みなどの非同期処理のうち、最後に始めたものの結果だけを反映する。

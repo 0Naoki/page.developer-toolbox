@@ -1,7 +1,7 @@
 /** Worker の要求の待機・起動・打ち切り・終了と、失敗の文言。画面からは useWorkerJob を通して使う。 */
 import { errorMessage } from '../errors';
 
-export type WorkerFailure = 'start' | 'runtime' | 'message' | 'timeout';
+type WorkerFailure = 'start' | 'runtime' | 'message' | 'timeout';
 
 type WorkerJob<Request, Response> = {
   request: Request;
@@ -66,7 +66,8 @@ export function workerFailureMessage(reason: WorkerFailure, error: unknown, opti
   switch (reason) {
     case 'timeout': return `計算を${options.timeout / 1000}秒で打ち切りました。${options.timeoutAdvice}`;
     case 'message': return '計算結果を受け取れませんでした。入力を短くして再計算してください。';
-    case 'runtime': return '計算を開始できません。画面を再読み込みしてください。';
+    /** Worker の読み込みの失敗と、計算の途中で捕まえられなかった例外（結果の送信の失敗など）の両方で起きる */
+    case 'runtime': return '計算を実行できませんでした。画面を再読み込みしてください。';
     case 'start': return errorMessage(error, '計算を開始できませんでした。');
   }
 }

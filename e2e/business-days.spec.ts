@@ -2,12 +2,13 @@
  * 回帰テストとして残す検証（docs/TESTING.md の「既知不具合を守るテスト」で、このファイルが担当）。
  * テストを移動・統合するときは、ここに挙げた入力とアサーションを削らずに引き継ぐ。
  *
- * - [R031] 営業日の期間集計：両端を含む日数と休日の内訳が逆順でも一致すること。独自休日・祝日・年末年始・週末の理由の優先順位を保ち、週末だけの休みを内訳から除くこと。期間と祝日の計算範囲を守ること。休みの内訳が多くても（30年の毎日を独自休日にすると10,958件）
+ * - [R031] 営業日の期間集計・独自休日の上限：両端を含む日数と休日の内訳が逆順でも一致すること。独自休日・祝日・年末年始・週末の理由の優先順位を保ち、週末だけの休みを内訳から除くこと。期間と祝日の計算範囲を守ること。休みの内訳が多くても（30年の毎日を独自休日にすると10,958件）
  *   先頭100件だけを描画し、全件をコピーで取り出せること（あわせて `src/tools/business-days/logic.test.ts`）。
  *   全件コピーの待機中に、休みの一覧が変わらない編集（期間の外の独自休日を足す）をしても、コピーの失敗を知らせること
  *   第n営業日と前後の営業日数は巨大な整数・指数表記・範囲外を拒否し、修正後に復旧すること。
  *   日本時間の年の変更で年の選択範囲を更新し、入力した日付は保つこと。
  *   前後移動と0営業日の探索で0000〜9999年を越えたらエラーにし、範囲内へ修正すると復旧すること。
+ *   独自休日が上限を超えたら、独自休日を無視した結果を出さずに知らせ、上限内に戻すと復旧すること。
  */
 import { expect, test } from './fixtures';
 import { captureClipboard, copiedLines } from './clipboard';
@@ -134,4 +135,24 @@ test('回帰：全件コピーの待機中に、休みの一覧が変わらな�
   await expect(holidays).toHaveValue(/\n2030-01-01$/);
   await page.evaluate(() => (window as unknown as { failCopy: () => void }).failCopy());
   await expect(page.getByText('コピーできませんでした。', { exact: false })).toBeVisible();
+});
+
+test('営業日計算：独自休日が上限を超えたら計算せずに知らせ、上限内に戻すと復旧する', async ({ page }) => {
+  await page.goto('./#/bizdays');
+  await expect(page.getByLabel('開始日', { exact: true })).toBeVisible();
+  /** 上限（50万単位）を超える長さ。1行11単位で45,455行 */
+  await pasteLargeInput(page, '会社独自の休日（1行に1日付）', '2026-01-01\n'.repeat(45_455));
+  await expect(page.getByText('会社独自の休日が長すぎるため、計算できません（上限は500,000単位）。', { exact: false })).toBeVisible();
+  await expect(page.getByText('（上限を超えています）', { exact: false })).toBeVisible();
+  /** 独自休日を無視した期間の結果を出さない */
+  await expect(page.getByLabel('開始日', { exact: true })).toHaveCount(0);
+  /** 独自休日を使わない祝日一覧は表示する */
+  await page.getByRole('button', { name: '祝日一覧', exact: true }).click();
+  await expect(page.locator('.holiday-list li').first()).toBeVisible();
+  await page.getByRole('button', { name: '期間の営業日数', exact: true }).click();
+  /** 大きな入力の欄は読み取り専用のプレビューのため、全文の編集に切り替えて上限内に戻す */
+  await page.getByRole('button', { name: '全文を編集', exact: true }).click();
+  await page.getByRole('textbox', { name: '会社独自の休日（1行に1日付）', exact: true }).fill('2026-01-01');
+  await expect(page.getByLabel('開始日', { exact: true })).toBeVisible();
+  await expect(page.getByText('会社独自の休日が長すぎる', { exact: false })).toHaveCount(0);
 });

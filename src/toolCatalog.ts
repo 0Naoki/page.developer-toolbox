@@ -7,7 +7,7 @@
  */
 
 export const CATEGORIES = ['変換・整形', 'テキスト', '日付・時刻', 'ネットワーク', '生成・セキュリティ'] as const;
-export type Category = (typeof CATEGORIES)[number];
+type Category = (typeof CATEGORIES)[number];
 
 export type ToolMeta = {
   /**
@@ -115,7 +115,7 @@ export const toolCatalog = defineTools([
     id: 'cron',
     folder: 'cron',
     name: 'cron式の解説',
-    description: 'cron式の意味の解説と次回の実行日時（JST）。crontab・GitHub Actions・Quartz・EventBridge に対応',
+    description: 'cron式の意味の解説と次回の実行日時（JST）。crontab・GitHub Actions・Kubernetes・Quartz・EventBridge に対応',
     category: '日付・時刻',
     tags: ['cron', 'crontab', 'schedule', 'quartz', 'eventbridge', 'github actions', 'kubernetes', 'スケジュール', '定期実行', 'バッチ', 'ジョブ'],
     savesInput: true,
@@ -174,6 +174,15 @@ export const toolCatalog = defineTools([
     description: 'MD5・SHA-1・SHA-256/384/512、HMAC、ファイルのハッシュと照合',
     category: '生成・セキュリティ',
     tags: ['hash', 'sha', 'sha256', 'md5', 'hmac', 'checksum', 'ハッシュ', 'チェックサム'],
+    savesInput: false,
+  },
+  {
+    id: 'checkdigit',
+    folder: 'check-digit',
+    name: 'チェックディジット検証',
+    description: 'Luhn・JAN/GTIN・ISBNの末尾桁を検証し、期待するチェックディジットを表示',
+    category: '生成・セキュリティ',
+    tags: ['check digit', 'checkdigit', 'luhn', 'jan', 'ean', 'upc', 'gtin', 'isbn', 'チェックディジット', '検証'],
     savesInput: false,
   },
   {

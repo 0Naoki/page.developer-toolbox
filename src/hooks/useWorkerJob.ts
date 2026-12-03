@@ -10,7 +10,7 @@ const INPUT_SETTLE_MS = 150;
  * 今の要求に対する Worker の計算の状態。
  * `pending` は計算中（または要求が null）、`failed` は打ち切り・起動の失敗・開始前の確認での拒否。
  */
-export type WorkerOutcome<Response> =
+type WorkerOutcome<Response> =
   | { state: 'pending' }
   | { state: 'cancelled' }
   | { state: 'done'; response: Response }
@@ -37,7 +37,7 @@ const PENDING: WorkerOutcome<never> = { state: 'pending' };
  * 結果は要求と組にして持つため、入力を変えた直後の描画でも古い要求の結果を返さない。
  * 失敗の文言は {@link workerFailureMessage} でそろえる。
  *
- * - request は Worker へ送る普通のデータなので、作り直されても中身が同じ（useSameData）なら計算し直さない。null なら計算しない
+ * - request は Worker へ送る普通のデータなので、作り直されても中身が同じ（useSameData）なら計算し直さない。`null`なら計算せず、前の要求と結果も破棄する
  * - options は描画ごとに作り直してよい（要求を始めたときの値を使う）
  *
  * @returns 計算の状態と、中断（cancel）・同じ要求での再計算（restart）の操作。
@@ -50,7 +50,10 @@ export function useWorkerJob<Request, Response>(requested: Request | null, optio
   /** 中断の操作は、描画を増やさないよう ref で持つ */
   const running = useRef<{ request: Request; cancel: () => boolean } | null>(null);
   useEffect(() => {
-    if (request === null) return;
+    if (request === null) {
+      setEvaluation(null);
+      return;
+    }
     const { create, timeout, timeoutAdvice, beforeStart } = optionsRef.current;
     const job = runWorker<Request, Response>({
       request, create, delay: INPUT_SETTLE_MS, timeout,
@@ -59,7 +62,10 @@ export function useWorkerJob<Request, Response>(requested: Request | null, optio
       onError: (reason, error) => setEvaluation({ request, outcome: { state: 'failed', error: workerFailureMessage(reason, error, { timeout, timeoutAdvice }) } }),
     });
     running.current = { request, cancel: job.cancel };
-    return () => { job.cancel(); };
+    return () => {
+      job.cancel();
+      running.current = null;
+    };
   }, [request, retry]);
   const outcome = request !== null && evaluation?.request === request ? evaluation.outcome : PENDING;
   return {

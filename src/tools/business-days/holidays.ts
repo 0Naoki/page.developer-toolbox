@@ -10,7 +10,7 @@ import { addDays, dayOfWeek, formatYmd, type Ymd } from '../../lib/time/date';
 export const HOLIDAY_MIN_YEAR = 1980;
 export const HOLIDAY_MAX_YEAR = 2099;
 
-export type Holiday = { date: Ymd; name: string };
+type Holiday = { date: Ymd; name: string };
 
 const key = (y: number, m: number, d: number) => formatYmd({ y, m, d });
 

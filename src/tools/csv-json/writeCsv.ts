@@ -92,7 +92,7 @@ function quoteField(s: string, o: Pick<JsonToCsvOptions, 'delimiter' | 'quoteAll
   return needs ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-export type JsonToCsvResult = { csv: string; rows: number; columns: number };
+type JsonToCsvResult = { csv: string; rows: number; columns: number };
 
 export function jsonToCsv(input: string, o: JsonToCsvOptions): JsonToCsvResult {
   /**
@@ -101,7 +101,7 @@ export function jsonToCsv(input: string, o: JsonToCsvOptions): JsonToCsvResult {
    */
   let root: JsonNode;
   try {
-    root = parseJsonTree(input).root;
+    root = parseJsonTree(input, null).root;
   } catch (e) {
     throw new Error(`JSONとして読み込めません：${errorMessage(e)}`);
   }

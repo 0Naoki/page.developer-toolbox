@@ -105,7 +105,6 @@ export function Splitter({ cloud }: { cloud: boolean }) {
       {v6 && <p className="hint">IPv6 のサブネットは /64 で割り当てるのが一般的なため、必要なホスト数での割り当て（VLSM）は IPv4 だけに対応しています。</p>}
       {base?.ok && mode === 'vlsm' && (
         <>
-          {/** 数万行の一覧を普通の textarea で描画すると画面が止まるため、表示を先頭までにする */}
           <LargeTextInput limit={MAX_CALCULATION_INPUT}
             label="サブネットの名前と必要なホスト数（1行に1つ）"
             className="code code-short"
@@ -209,13 +208,17 @@ function SplitOutput({ input, newPrefix }: { input: string; newPrefix: number })
 }
 
 function Vlsm({ network, prefix, text, cloud }: { network: number; prefix: number; text: string; cloud: boolean }) {
-  const request = useMemo(() => ({ tool: 'subnetVlsm' as const, input: text, network, prefix, cloud }), [network, prefix, text, cloud]);
+  /** 空の一覧は結果を表示しないため、計算しない（Worker を起動しない） */
+  const request = useMemo(
+    () => (text === '' ? null : { tool: 'subnetVlsm' as const, input: text, network, prefix, cloud }),
+    [network, prefix, text, cloud],
+  );
   const calculation = useCalculation(request);
   const result = calculation.result;
 
   return (
     <>
-      {text && <CalculationStatus {...calculation} />}
+      <CalculationStatus {...calculation} />
       {result && <Errors errors={result.errors.items} total={result.errors.total} />}
       {result?.error && <ErrorText message={result.error} />}
       {result && result.count > 0 && (

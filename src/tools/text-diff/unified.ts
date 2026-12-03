@@ -1,100 +1,142 @@
 /**
- * 差分のパッチの生成（unified 形式）。比較・画面の表示とは分け、元の行と改行（CRLF）の情報からコピー用のテキストを作る
+ * 差分のパッチの生成。共通範囲は展開せず、ハンクに含む行だけを元の改行で取り出す。
  */
-import type { DiffLine, DiffResult } from './logic';
+import type { DiffLine, DiffRow } from './logic';
+import { equalRowAt, type PackedRows } from './packed';
 
-/** 共通行は変更前と変更後の行、削除は変更前の行、追加は変更後の行を持つ */
+type CommonRow = Extract<DiffRow, { kind: 'equal' }>;
 type UnifiedItem = { mark: ' '; a: DiffLine; b: DiffLine } | { mark: '-'; a: DiffLine } | { mark: '+'; b: DiffLine };
+type Chunk = { kind: 'equal'; count: number; at: (offset: number) => CommonRow } | { kind: 'changes'; items: UnifiedItem[] };
+type Endings = { a?: DiffLine; b?: DiffLine };
+type Hunk = { aStart: number; bStart: number; aLength: number; bLength: number; items: UnifiedItem[] };
 
 const NO_NEWLINE = '\\ No newline at end of file';
-
-/** 変更の前後に残す共通行の数（git diff の既定と同じ） */
+/** 変更の前後に残す共通行の数（git diffの既定と同じ）。 */
 const CONTEXT = 3;
 
-/**
- * unified diff 形式のテキストを作る（コピー用）。
- * patch や git apply で使えるよう、見出し（---/+++）と、前後 CONTEXT 行だけを残したハンク（\@\@ -l,s +l,s \@\@）にする。
- * 空白・大文字小文字を無視したときに一致した行は、変更前の行を共通行として出す
- */
-export function toUnified(result: Pick<DiffResult, 'rows'>): string {
-  const rows = result.rows;
-  let aCount = 0;
-  let bCount = 0;
-  for (const r of rows) {
-    if (r.left) aCount = Math.max(aCount, r.left.no);
-    if (r.right) bCount = Math.max(bCount, r.right.no);
+/** 末尾の空行と、末尾改行なしの行を識別する。共通範囲は末尾の1行だけ読む。 */
+function endingsOf(packed: PackedRows): Endings {
+  const last: Endings = {};
+  for (const block of packed.blocks) {
+    const row = block.kind === 'range' ? equalRowAt(packed, block, block.count - 1) : block;
+    if (row.left) last.a = row.left;
+    if (row.right) last.b = row.right;
   }
-  /** diffLines は末尾の改行の後ろを空の行として返す。最後の行が空なら、それは「末尾に改行がある」印で、実際の行ではない */
-  const aLast = rows.find((r) => r.left?.no === aCount)?.left;
-  const bLast = rows.find((r) => r.right?.no === bCount)?.right;
-  const aEndsNl = aLast?.text === '';
-  const bEndsNl = bLast?.text === '';
-  const isPhantomA = (l?: DiffLine) => aEndsNl && l?.no === aCount;
-  const isPhantomB = (l?: DiffLine) => bEndsNl && l?.no === bCount;
-  /** 末尾に改行がない最後の行（直後に「\\ No newline at end of file」を付ける） */
-  const lacksNlA = (l?: DiffLine) => !aEndsNl && l !== undefined && l.no === aCount;
-  const lacksNlB = (l?: DiffLine) => !bEndsNl && l !== undefined && l.no === bCount;
+  return last;
+}
 
-  /** 連続する変更は、削除をすべて並べてから追加を並べる */
-  const items: UnifiedItem[] = [];
-  const pushChange = (dels: DiffLine[], adds: DiffLine[]) => {
-    for (const a of dels) items.push({ mark: '-', a });
-    for (const b of adds) items.push({ mark: '+', b });
+const phantom = (line: DiffLine | undefined, last: DiffLine | undefined) => last?.text === '' && line?.no === last.no;
+const lacksNewline = (line: DiffLine, last: DiffLine | undefined) => last?.text !== '' && line.no === last?.no;
+
+/** 共通範囲と変更のかたまりを順に返す。連続する変更は削除を先、追加を後にそろえる。 */
+function* chunksOf(packed: PackedRows, endings: Endings): Generator<Chunk> {
+  let deleted: UnifiedItem[] = [];
+  let added: UnifiedItem[] = [];
+  const changes = (): Chunk | null => {
+    if (!deleted.length && !added.length) return null;
+    const chunk: Chunk = { kind: 'changes', items: deleted.concat(added) };
+    deleted = [];
+    added = [];
+    return chunk;
   };
-  let dels: DiffLine[] = [];
-  let adds: DiffLine[] = [];
-  for (const r of rows) {
-    const a = isPhantomA(r.left) ? undefined : r.left;
-    const b = isPhantomB(r.right) ? undefined : r.right;
-    /** 末尾の改行の有無だけが違う行も、変更として出す */
-    if (r.kind === 'equal' && a && b && lacksNlA(a) === lacksNlB(b)) {
-      pushChange(dels, adds);
-      dels = [];
-      adds = [];
-      items.push({ mark: ' ', a, b });
-      continue;
+  for (const block of packed.blocks) {
+    let row: DiffRow;
+    if (block.kind === 'range') {
+      /** 末尾の1行だけは、ファイル末尾の空行・改行の有無を確かめる。 */
+      const count = block.count - 1;
+      if (count > 0) {
+        const pending = changes();
+        if (pending) yield pending;
+        yield { kind: 'equal', count, at: (offset) => equalRowAt(packed, block, offset) };
+      }
+      row = equalRowAt(packed, block, count);
+    } else row = block;
+    const a = phantom(row.left, endings.a) ? undefined : row.left;
+    const b = phantom(row.right, endings.b) ? undefined : row.right;
+    if (row.kind === 'equal' && a && b && lacksNewline(a, endings.a) === lacksNewline(b, endings.b)) {
+      const pending = changes();
+      if (pending) yield pending;
+      const common: CommonRow = { kind: 'equal', left: a, right: b };
+      yield { kind: 'equal', count: 1, at: () => common };
+    } else {
+      if (a) deleted.push({ mark: '-', a });
+      if (b) added.push({ mark: '+', b });
     }
-    if (a) dels.push(a);
-    if (b) adds.push(b);
   }
-  pushChange(dels, adds);
+  const pending = changes();
+  if (pending) yield pending;
+}
 
-  /** 各行の前にある変更前・変更後の行数（ハンクの開始行に使う） */
-  const aBefore: number[] = [];
-  const bBefore: number[] = [];
+const commonItem = (row: CommonRow): UnifiedItem => ({ mark: ' ', a: row.left, b: row.right });
+const rangeLabel = (start: number, count: number) => `${count === 0 ? start : start + 1}${count === 1 ? '' : `,${count}`}`;
+
+/**
+ * 圧縮した行の対応からunified形式を作る。探索をやり直さず、変更前の共通行を出力する。
+ *
+ * @remarks
+ * ハンク間の共通部分は前後3行だけを復元する。変更のない長い範囲も、本文の配列へ展開しない。
+ * 末尾改行の有無、CRLF、空白・大文字小文字を無視した行の対応を維持する。
+ */
+export function toUnifiedPacked(packed: PackedRows): string {
+  const endings = endingsOf(packed);
+  const output: string[] = [];
   let aSeen = 0;
   let bSeen = 0;
-  for (const it of items) {
-    aBefore.push(aSeen);
-    bBefore.push(bSeen);
-    if (it.mark !== '+') aSeen++;
-    if (it.mark !== '-') bSeen++;
-  }
-
-  const changed: number[] = [];
-  items.forEach((it, i) => it.mark !== ' ' && changed.push(i));
-  if (changed.length === 0) return '';
-
-  const range = (start: number, count: number) => `${count === 0 ? start : start + 1}${count === 1 ? '' : `,${count}`}`;
-  const out = ['--- before', '+++ after'];
-  for (let c = 0; c < changed.length; ) {
-    /** 変更の間の共通行が 2×CONTEXT 行以下なら、同じハンクにまとめる */
-    let last = c;
-    /** c・last は changed の範囲内、from は items の範囲内（! はそれを示すだけ） */
-    while (last + 1 < changed.length && changed[last + 1]! - changed[last]! - 1 <= CONTEXT * 2) last++;
-    const from = Math.max(0, changed[c]! - CONTEXT);
-    const to = Math.min(items.length, changed[last]! + CONTEXT + 1);
-    const hunk = items.slice(from, to);
-    const aLen = hunk.filter((it) => it.mark !== '+').length;
-    const bLen = hunk.filter((it) => it.mark !== '-').length;
-    out.push(`@@ -${range(aBefore[from]!, aLen)} +${range(bBefore[from]!, bLen)} @@`);
-    for (const it of hunk) {
-      /** 元の行が CRLF なら、行の内容に CR を付ける（CRLF のファイルに git apply・patch で適用できるように） */
-      const line = it.mark === '+' ? it.b : it.a;
-      out.push(it.mark + line.text + (line.crlf ? '\r' : ''));
-      if (it.mark === '+' ? lacksNlB(line) : lacksNlA(line)) out.push(NO_NEWLINE);
+  let leading: CommonRow[] = [];
+  let gap: CommonRow[] = [];
+  let hunk: Hunk | null = null;
+  const append = (item: UnifiedItem) => {
+    if (!hunk) return;
+    hunk.items.push(item);
+    if (item.mark !== '+') hunk.aLength++;
+    if (item.mark !== '-') hunk.bLength++;
+  };
+  const finish = () => {
+    if (!hunk) return;
+    if (!output.length) output.push('--- before', '+++ after');
+    output.push(`@@ -${rangeLabel(hunk.aStart, hunk.aLength)} +${rangeLabel(hunk.bStart, hunk.bLength)} @@`);
+    for (const item of hunk.items) {
+      const line = item.mark === '+' ? item.b : item.a;
+      output.push(item.mark + line.text + (line.crlf ? '\r' : ''));
+      if (lacksNewline(line, item.mark === '+' ? endings.b : endings.a)) output.push(NO_NEWLINE);
     }
-    c = last + 1;
+    hunk = null;
+  };
+  for (const chunk of chunksOf(packed, endings)) {
+    if (chunk.kind === 'equal') {
+      if (hunk && gap.length + chunk.count <= CONTEXT * 2) {
+        for (let i = 0; i < chunk.count; i++) gap.push(chunk.at(i));
+      } else {
+        const previous = hunk ? gap : leading;
+        if (hunk) {
+          for (const row of gap.slice(0, CONTEXT)) append(commonItem(row));
+          for (let i = 0; i < Math.min(chunk.count, Math.max(0, CONTEXT - gap.length)); i++) append(commonItem(chunk.at(i)));
+          finish();
+        }
+        leading = chunk.count >= CONTEXT ? [] : previous.slice(-CONTEXT);
+        for (let i = Math.max(0, chunk.count - CONTEXT); i < chunk.count; i++) leading.push(chunk.at(i));
+        leading = leading.slice(-CONTEXT);
+        gap = [];
+      }
+      aSeen += chunk.count;
+      bSeen += chunk.count;
+    } else {
+      if (!hunk) {
+        hunk = { aStart: aSeen - leading.length, bStart: bSeen - leading.length, aLength: 0, bLength: 0, items: [] };
+        for (const row of leading) append(commonItem(row));
+      } else {
+        for (const row of gap) append(commonItem(row));
+      }
+      leading = [];
+      gap = [];
+      for (const item of chunk.items) {
+        append(item);
+        if (item.mark !== '+') aSeen++;
+        if (item.mark !== '-') bSeen++;
+      }
+    }
   }
-  return `${out.join('\n')}\n`;
+  for (const row of gap.slice(0, CONTEXT)) append(commonItem(row));
+  finish();
+  return output.length ? output.join('\n') + '\n' : '';
 }

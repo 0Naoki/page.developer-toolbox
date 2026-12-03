@@ -28,7 +28,7 @@ test('文字数：表示量を抑えても入力全文と診断を保持し、�
   expect((await input.inputValue()).length).toBeLessThanOrEqual(2000);
   await page.getByRole('button', { name: '入力全文をコピー', exact: true }).click();
   await expect.poll(() => copiedText(page)).toBe(text);
-  const sjis = page.locator('.notice', { hasText: 'Shift_JIS で表現できない文字があります' });
+  const sjis = page.getByRole('region', { name: 'Shift_JIS診断', exact: true });
   await expect(sjis.locator('.char-glyph')).toHaveCount(100);
   await expect(sjis.locator('.char-glyph').nth(5)).toHaveText('…');
   await sjis.getByRole('button', { name: 'Shift_JIS診断の文字の形をすべて表示', exact: true }).click();
@@ -329,12 +329,12 @@ test('文字数：全行を計測し、絞り込んだ結果も100行ずつ表�
 test('文字数：Shift_JIS・EUC-JP にない文字と機種依存文字を一覧にし、行の中で強調する', CROSS_BROWSER, async ({ page }) => {
   await page.goto('./#/count');
   await page.getByLabel('テキスト', { exact: true }).fill('𠮷野家と㈱\n丂');
-  const sjis = page.locator('.notice', { hasText: 'Shift_JIS で表現できない文字があります' });
+  const sjis = page.getByRole('region', { name: 'Shift_JIS診断', exact: true });
   await expect(sjis).toContainText('U+20BB7');
   await expect(sjis).toContainText('サロゲートペア');
   await expect(sjis).toContainText('2行目 1文字目');
-  await expect(page.locator('.notice', { hasText: 'EUC-JP で表現できない文字があります' })).not.toContainText('U+4E02');
-  await expect(page.locator('.notice', { hasText: '機種依存文字があります' })).toContainText('NEC特殊文字');
+  await expect(page.getByRole('region', { name: 'EUC-JP診断', exact: true })).not.toContainText('U+4E02');
+  await expect(page.getByRole('region', { name: '機種依存文字の診断', exact: true })).toContainText('NEC特殊文字');
   await selectCountView(page, '桁あふれ');
   await expect(page.locator('mark.char-bad')).toHaveText(['𠮷', '丂']);
 });

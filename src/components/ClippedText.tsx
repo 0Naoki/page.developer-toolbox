@@ -15,7 +15,7 @@ export function ClippedText({ text, limit = VALUE_PREVIEW_LIMIT, copy = true }: 
   return (
     <>
       {textPreview(text, limit)}
-      <span className="muted">（以降省略。全{formatNumber(text.length)}文字）</span>
+      <span className="muted">（以降省略。全{formatNumber(text.length)}単位）</span>
       {copy && <CopyButton text={text} label="全文をコピー" />}
     </>
   );

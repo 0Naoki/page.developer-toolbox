@@ -1,5 +1,5 @@
 /** 乱数で埋める配列（crypto.getRandomValues が受け付ける型のうち、ツールで使うもの） */
-export type RandomArray = Uint8Array<ArrayBuffer> | Uint32Array<ArrayBuffer>;
+type RandomArray = Uint8Array<ArrayBuffer> | Uint32Array<ArrayBuffer>;
 
 /** 配列を乱数で埋める関数。テストで決まった値に差し替えられるよう、ツールの処理は引数で受け取る */
 export type Rng<T extends RandomArray> = (array: T) => void;

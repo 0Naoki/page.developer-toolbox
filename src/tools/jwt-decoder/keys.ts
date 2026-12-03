@@ -208,7 +208,7 @@ function readPemKey(text: string): PublicKey {
  */
 export function readPublicKey(input: string, kid?: unknown, alg?: unknown): PublicKey {
   const text = input.trim();
-  if (text.length > MAX_KEY) throw new Error(`公開鍵が大きすぎます（${formatNumber(MAX_KEY)}文字まで）`);
+  if (text.length > MAX_KEY) throw new Error(`公開鍵が大きすぎます（${formatNumber(MAX_KEY)}単位まで）`);
   if (containsPrivateKey(text)) {
     throw new Error('秘密鍵が含まれています。検証には公開鍵だけを使います（秘密鍵は貼り付けないでください。解析も保存もしていません）');
   }

@@ -22,7 +22,7 @@ const SUPPORTED_PEM = ['CERTIFICATE', 'X509 CERTIFICATE', 'TRUSTED CERTIFICATE',
  */
 export function readPem(text: string): DerItem[] {
   if (containsPrivateKey(text)) throw new Error(PRIVATE_KEY_ERROR);
-  if (text.length > MAX_INPUT) throw new Error(`入力が大きすぎます（${formatNumber(MAX_INPUT)}文字まで）`);
+  if (text.length > MAX_INPUT) throw new Error(`入力が大きすぎます（${formatNumber(MAX_INPUT)}単位まで）`);
   const items = readPemBlocks(text, {
     checkType: (type) => {
       if (!SUPPORTED_PEM.includes(type)) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatJson } from './logic';
+import { formatJson, formatJsonForScreen } from './logic';
 import { childPath, childrenOf, MAX_TREE_INPUT, TREE_CHILD_PAGE } from './tree';
 import { parseJsonTree } from '../../lib/jsonTree';
 import { MAX_CALCULATION_INPUT } from '../../lib/worker/calculationLimits';
@@ -32,6 +32,15 @@ describe('formatJson：整形', () => {
 });
 
 describe('formatJson：値を変えない', () => {
+  it('画面用の警告は先頭5件と残数だけにし、全件用の出力と値の表記を保つ', () => {
+    const input = '{' + '"a":1.10,'.repeat(20) + '"a":9007199254740993}';
+    const full = formatJson(input, 'minify');
+    const screen = formatJsonForScreen(input, 'minify', false);
+    expect(screen.ok && screen.output).toBe(full.ok && full.output);
+    expect(screen.ok && screen.warnings).toEqual([...Array(5).fill('キー「a」が重複しています（1行目）'), 'ほか 15 件の警告があります']);
+    expect(full.ok && full.warnings).toHaveLength(20);
+  });
+
   it('大きな整数を丸めない', () => {
     expect(out('{"id":9007199254740993}', 'minify')).toBe('{"id":9007199254740993}');
     expect(out('[12345678901234567890123]', 'minify')).toBe('[12345678901234567890123]');

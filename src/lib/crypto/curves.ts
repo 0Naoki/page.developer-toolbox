@@ -1,7 +1,7 @@
 /** Web Crypto API に渡すことができる曲線名。検証で使うかどうかは各ツールが判断する。 */
 export type WebCryptoCurve = 'P-256' | 'P-384' | 'P-521';
 
-export type CurveInfo =
+type CurveInfo =
   | { readonly name: WebCryptoCurve; readonly bits: number; readonly webCrypto: true }
   | { readonly name: 'secp256k1'; readonly bits: number; readonly webCrypto: false };
 

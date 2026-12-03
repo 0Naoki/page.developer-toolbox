@@ -5,7 +5,7 @@
  * - `TreeView.tsx`：ツリーの表示（開いた子だけを描画し、パスと値をコピーできる）
  * 構文木（元の表記を保つ解析）は src/lib/jsonTree.ts にある。
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Pane } from '../../components/Pane';
 import { MAX_CALCULATION_INPUT } from '../../lib/worker/calculationLimits';
 import { Notice } from '../../components/Notice';
@@ -14,6 +14,7 @@ import { FormattedOutput } from '../../components/FormattedOutput';
 import { LargeTextInput } from '../../components/LargeTextInput';
 import { ToolShell } from '../../components/ToolShell';
 import { useInput } from '../../hooks/useInput';
+import { useTextReplacement } from '../../hooks/useTextReplacement';
 import { usePreference } from '../../hooks/usePreference';
 import { isBoolean, oneOf } from '../../lib/settings';
 import { useCalculation } from '../../hooks/useCalculation';
@@ -34,11 +35,7 @@ const SAMPLE = '{"user":{"id":1,"name":"山田太郎","roles":["admin","dev"]},"
 
 export default function JsonFormatter() {
   const [input, setInput] = useInput('json');
-  const [inputRevision, setInputRevision] = useState(0);
-  const replaceInput = (value: string) => {
-    setInput(value);
-    setInputRevision((revision) => revision + 1);
-  };
+  const [replaceInput, inputRevision] = useTextReplacement(setInput);
   /** ほかのツールの「JSON整形で開く」から渡された値を、開いたときに1回だけ入れる（src/lib/handoff.ts） */
   useEffect(() => {
     const received = takeHandoff('json');
@@ -48,7 +45,8 @@ export default function JsonFormatter() {
   const [sortKeys, setSortKeys] = usePreference('json:sort', false, isBoolean);
   const [view, setView] = usePreference<View>('json:view', 'text', oneOf<View>('text', 'tree'));
 
-  const request = useMemo(() => ({ tool: 'json' as const, input, indent, sortKeys }), [input, indent, sortKeys]);
+  /** 空の入力は整形しない（結果は空の出力で、計算しないときと表示が同じため。画面を開くたびに Worker を起動しないように） */
+  const request = useMemo(() => (input.trim() === '' ? null : { tool: 'json' as const, input, indent, sortKeys }), [input, indent, sortKeys]);
   const calculation = useCalculation(request);
   const result = calculation.result;
   /**
@@ -58,7 +56,7 @@ export default function JsonFormatter() {
   const treeTooLarge = input.length > MAX_TREE_INPUT;
   const tree = useMemo(() => {
     if (view !== 'tree' || treeTooLarge || !input.trim()) return null;
-    return attempt(() => ({ root: parseJsonTree(input).root }));
+    return attempt(() => ({ root: parseJsonTree(input, null).root }));
   }, [view, treeTooLarge, input]);
 
   return (
@@ -116,7 +114,7 @@ export default function JsonFormatter() {
             <>
               {view === 'tree' && treeTooLarge && (
                 <Notice tone="warn">
-                  ツリーは {formatNumber(MAX_TREE_INPUT)} 文字までの入力で表示します。整形した結果をテキストで表示しています。
+                  ツリーは {formatNumber(MAX_TREE_INPUT)} 単位までの入力で表示します。整形した結果をテキストで表示しています。
                 </Notice>
               )}
               {view === 'tree' && tree?.ok ? (

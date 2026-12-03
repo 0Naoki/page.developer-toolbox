@@ -23,7 +23,7 @@ const toNumber = (text: string) => (text.trim() === '' ? Number.NaN : Number(tex
  */
 export function Builder({ dialect, onUse }: { dialect: Dialect; onUse: (expression: string) => void }) {
   const [frequency, setFrequency] = useState<Frequency>('daily');
-  const [interval, setInterval] = useState('5');
+  const [interval, setIntervalText] = useState('5');
   const [minute, setMinute] = useState('0');
   const [hour, setHour] = useState('9');
   const [day, setDay] = useState('1');
@@ -46,7 +46,7 @@ export function Builder({ dialect, onUse }: { dialect: Dialect; onUse: (expressi
         <Segmented<Frequency> label="頻度" value={frequency} onChange={setFrequency} options={FREQUENCIES} />
       </div>
       <div className="toolbar">
-        {frequency === 'minutes' && numberField('何分ごと', interval, setInterval, 1, 59)}
+        {frequency === 'minutes' && numberField('何分ごと', interval, setIntervalText, 1, 59)}
         {frequency === 'monthly' && numberField('日', day, setDay, 1, 31)}
         {(frequency === 'daily' || frequency === 'weekly' || frequency === 'monthly') && numberField('時', hour, setHour, 0, 23)}
         {frequency !== 'minutes' && numberField('分', minute, setMinute, 0, 59)}

@@ -24,6 +24,7 @@
 
 - JWTデコーダー：トークン・検証用の鍵
 - ハッシュ生成：入力・HMAC の鍵・照合する値
+- チェックディジット検証：検証する番号
 - パスワード生成：生成したパスワード
 - UUID / ULID：解析する値
 - 証明書デコーダー：入力全体
@@ -65,18 +66,18 @@ JWTデコーダーのヘッダ・ペイロード、Base64 のデコード結果�
 
 大きくなり得る入力欄（JSON・CSV・差分・Base64・ハッシュ・正規表現のテスト文字列と置換文字列・JWT のトークンと公開鍵・証明書・サブネットの一覧・UNIX時間の一括変換のログ・営業日の独自休日）は、50,000単位を超えると先頭だけを表示します。文字数ツールの入力欄は、下の表の専用の表示上限を使います。計算・コピー・保存には全文を使い、「全文を編集」で全文を表示・編集できます。入力欄からの直接のコピーは表示部分だけなので、全文は「入力全文をコピー」を使ってください。
 
-上限のある大きな入力欄は、欄の下に「今の長さ / 上限」をUTF-16単位で表示します（表示は「文字」）。上限は下の表の値と同じです。テキスト差分は2つの入力の合計が上限のため、欄ごとには表示しません。
+上限のある大きな入力欄は、欄の下に「今の長さ / 上限」をUTF-16単位で表示します。上限は下の表の値と同じです。テキスト差分は2つの入力の合計が上限のため、欄ごとには表示しません。
 
 ### 大容量入力と表示
 
 | ツール・機能 | 入力上限 | 出力・表示の制限 | 打ち切り |
 |---|---|---|---|
-| JSON整形 | <!-- limit:json.input:start -->800万単位<!-- limit:json.input:end --> | <!-- limit:json.output:start -->整形結果2,000万単位<!-- limit:json.output:end -->、<!-- limit:json.preview:start -->プレビュー先頭50,000単位<!-- limit:json.preview:end -->。重複したキーの警告は先頭5件と残りの件数を表示。<!-- limit:json.tree-input:start -->ツリー表示は入力100万単位まで<!-- limit:json.tree-input:end -->で、<!-- limit:json.tree-page:start -->子は100件ずつ表示<!-- limit:json.tree-page:end -->（それより大きい入力はテキストで表示） | <!-- limit:json.timeout:start -->Workerで10秒<!-- limit:json.timeout:end --> |
-| CSV変換 | <!-- limit:csv.input:start -->800万単位<!-- limit:csv.input:end -->、<!-- limit:csv.file:start -->ファイル24MB<!-- limit:csv.file:end -->（2,400万バイト）、<!-- limit:csv.cells:start -->展開後200万セル<!-- limit:csv.cells:end --> | <!-- limit:csv.output:start -->出力3,200万単位<!-- limit:csv.output:end -->、プレビュー先頭50,000単位 | Workerで10秒 |
+| JSON整形 | <!-- limit:json.input:start -->800万単位<!-- limit:json.input:end --> | <!-- limit:json.output:start -->整形結果2,000万単位<!-- limit:json.output:end -->、<!-- limit:json.preview:start -->プレビュー先頭50,000単位<!-- limit:json.preview:end -->。重複したキーの警告は<!-- limit:json.warnings:start -->先頭5件<!-- limit:json.warnings:end -->と残りの件数を表示。<!-- limit:json.tree-input:start -->ツリー表示は入力100万単位まで<!-- limit:json.tree-input:end -->で、<!-- limit:json.tree-page:start -->子は100件ずつ表示<!-- limit:json.tree-page:end -->（それより大きい入力はテキストで表示） | <!-- limit:json.timeout:start -->Workerで10秒<!-- limit:json.timeout:end --> |
+| CSV変換 | <!-- limit:csv.input:start -->800万単位<!-- limit:csv.input:end -->、<!-- limit:csv.file:start -->ファイル24MB<!-- limit:csv.file:end -->（2,400万バイト）、<!-- limit:csv.cells:start -->展開後200万セル<!-- limit:csv.cells:end --> | <!-- limit:csv.output:start -->出力3,200万単位<!-- limit:csv.output:end -->、<!-- limit:csv.preview:start -->プレビュー先頭50,000単位<!-- limit:csv.preview:end --> | <!-- limit:csv.timeout:start -->Workerで10秒<!-- limit:csv.timeout:end --> |
 | 文字数・バイト数 | <!-- limit:count.input:start -->800万単位<!-- limit:count.input:end -->、UTF-8ファイル<!-- limit:count.file:start -->24MB<!-- limit:count.file:end -->（2,400万バイト） | 入力の通常表示は<!-- limit:count.input-preview:start -->500〜2,000単位<!-- limit:count.input-preview:end -->。全文を集計し、行別結果は<!-- limit:count.page:start -->100行ずつ<!-- limit:count.page:end -->表示。文字診断・不可視文字の集計は先頭<!-- limit:count.kinds:start -->100種類<!-- limit:count.kinds:end -->、診断の文字の形は通常先頭<!-- limit:count.glyph-preview:start -->5種類<!-- limit:count.glyph-preview:end -->、出現位置は先頭<!-- limit:count.positions:start -->100件<!-- limit:count.positions:end -->、可視化は<!-- limit:count.invisible-preview:start -->2,000単位<!-- limit:count.invisible-preview:end -->。診断一覧の全件TSVは<!-- limit:count.report:start -->3,200万単位<!-- limit:count.report:end -->まで | 通常集計・診断の全件準備はWorkerで<!-- limit:count.timeout:start -->10秒<!-- limit:count.timeout:end --> |
-| テキスト差分 | 2つの入力の<!-- limit:diff.input:start -->合計800万単位<!-- limit:diff.input:end --> | 結果は最初に1,000行、長い行は先頭2,000単位まで表示。unified形式の全文は操作時に準備してコピーする。計算中は前回の結果を表示し続ける（コピーは不可。中断・失敗のときは表示しない） | Workerで10秒。差分探索は<!-- limit:diff.search-timeout:start -->下記の2秒制限<!-- limit:diff.search-timeout:end -->も適用 |
+| テキスト差分 | 2つの入力の<!-- limit:diff.input:start -->合計800万単位<!-- limit:diff.input:end --> | <!-- limit:diff.render-step:start -->結果は最初に1,000行<!-- limit:diff.render-step:end -->、<!-- limit:diff.line-preview:start -->長い行は先頭2,000単位<!-- limit:diff.line-preview:end -->まで表示。unified形式の全文は操作時に準備してコピーする。計算中は前回の結果を表示し続ける（コピーは不可。中断・失敗のときは表示しない） | <!-- limit:diff.timeout:start -->Workerで10秒<!-- limit:diff.timeout:end -->。差分探索は<!-- limit:diff.search-timeout:start -->下記の2秒制限<!-- limit:diff.search-timeout:end -->も適用 |
 | UNIX時間の一括変換 | <!-- limit:epoch.input:start -->800万単位<!-- limit:epoch.input:end --> | 全文を変換対象にする | <!-- limit:epoch.timeout:start -->Workerで10秒<!-- limit:epoch.timeout:end --> |
-| 正規表現 | <!-- limit:regex.pattern:start -->式1万単位<!-- limit:regex.pattern:end -->、テスト文字列・置換文字列<!-- limit:regex.text:start -->各10万単位<!-- limit:regex.text:end -->、<!-- limit:regex.groups:start -->キャプチャ50個<!-- limit:regex.groups:end --> | <!-- limit:regex.matches:start -->表示500マッチ<!-- limit:regex.matches:end -->、<!-- limit:regex.output:start -->置換結果100万単位<!-- limit:regex.output:end -->、マッチとキャプチャの合計100万単位。置換結果は先頭50,000単位を表示し、コピーは全文 | Workerで2秒。大量マッチ時は下記の制限も適用 |
+| 正規表現 | <!-- limit:regex.pattern:start -->式1万単位<!-- limit:regex.pattern:end -->、テスト文字列・置換文字列<!-- limit:regex.text:start -->各10万単位<!-- limit:regex.text:end -->、<!-- limit:regex.groups:start -->キャプチャ50個<!-- limit:regex.groups:end --> | <!-- limit:regex.matches:start -->表示500マッチ<!-- limit:regex.matches:end -->、<!-- limit:regex.output:start -->置換結果100万単位<!-- limit:regex.output:end -->、<!-- limit:regex.match-output:start -->マッチとキャプチャの合計100万単位<!-- limit:regex.match-output:end -->。<!-- limit:regex.preview:start -->置換結果は先頭50,000単位<!-- limit:regex.preview:end -->を表示し、コピーは全文 | <!-- limit:regex.timeout:start -->Workerで2秒<!-- limit:regex.timeout:end -->。大量マッチ時は下記の制限も適用 |
 | 不可視文字検査 | 文字数・バイト数と共通 | 全文を集計。可視化は先頭2,000単位、種類別集計は100種類、位置一覧は100件 | 文字数・バイト数と共通 |
 
 上記のWorker計算は、入力が150ms止まってから開始します。正規表現を除き、手動でも中断・再計算できます。プレビューを直接選択してコピーすると表示部分だけになるため、全文が必要な場合は「コピー」「入力全文をコピー」「全文を保存」を使ってください。大容量入力の「全文を編集」では、入力欄自体の表示に時間がかかる場合があります。
@@ -92,13 +93,14 @@ JWTデコーダーのヘッダ・ペイロード、Base64 のデコード結果�
 | cron式の解説 | <!-- limit:cron.input:start -->1,000単位<!-- limit:cron.input:end --> | — | 実行日時は、式を読むタイムゾーンでの基準日時の年から<!-- limit:cron.years:start -->200年後の年末<!-- limit:cron.years:end -->まで探す。日時の有効範囲を超えたら探索を終える |
 | UNIX時間の期間計算 | <!-- limit:epoch.duration-input:start -->期間は1,000単位<!-- limit:epoch.duration-input:end -->まで | — | 年・月・日・経過ミリ秒を単位ごとに整数として合算し、安全な整数の範囲外はエラー |
 | 和暦 ⇔ 西暦 | 明治6年（<!-- limit:wareki.minimum:start -->1873年）1月1日以降<!-- limit:wareki.minimum:end --> | — | — |
-| 営業日計算 | <!-- limit:business.ordinal:start -->第n営業日は1〜31の整数<!-- limit:business.ordinal:end -->。<!-- limit:business.span:start -->期間30年<!-- limit:business.span:end -->まで。n営業日後は<!-- limit:business.offset:start -->±3,000営業日<!-- limit:business.offset:end -->まで。祝日は<!-- limit:business.holiday-years:start -->1980〜2099年<!-- limit:business.holiday-years:end --> | 期間内の平日以外の休みは<!-- limit:business.preview:start -->先頭100件を表示<!-- limit:business.preview:end -->し、残りの件数を示す（全件はコピーで取り出す） | — |
+| 営業日計算 | <!-- limit:business.ordinal:start -->第n営業日は1〜31の整数<!-- limit:business.ordinal:end -->。<!-- limit:business.span:start -->期間30年<!-- limit:business.span:end -->まで。n営業日後は<!-- limit:business.offset:start -->±3,000営業日<!-- limit:business.offset:end -->まで。祝日は<!-- limit:business.holiday-years:start -->1980〜2099年<!-- limit:business.holiday-years:end -->。<!-- limit:business.extra-input:start -->独自休日は50万単位<!-- limit:business.extra-input:end -->まで（超えたときは計算しない） | 期間内の平日以外の休みは<!-- limit:business.preview:start -->先頭100件を表示<!-- limit:business.preview:end -->し、残りの件数を示す（全件はコピーで取り出す） | — |
 | IPアドレス・サブネット計算 | <!-- limit:subnet.input:start -->集約・重複チェック・VLSMは800万単位<!-- limit:subnet.input:end -->、<!-- limit:subnet.vlsm-lines:start -->VLSMは250,000行<!-- limit:subnet.vlsm-lines:end -->まで | <!-- limit:subnet.split-preview:start -->分割の一覧は1,024件<!-- limit:subnet.split-preview:end -->、<!-- limit:subnet.split-output:start -->均等分割の全件出力は100,000件まで<!-- limit:subnet.split-output:end -->、<!-- limit:subnet.overlaps:start -->重複の組み合わせは1,000組<!-- limit:subnet.overlaps:end -->。<!-- limit:subnet.aggregate-output:start -->集約結果は3,200万単位<!-- limit:subnet.aggregate-output:end -->まで、表示は<!-- limit:subnet.preview:start -->先頭50,000単位<!-- limit:subnet.preview:end -->（コピーは全文）。VLSMのコピーは<!-- limit:subnet.vlsm-output:start -->全文で1,000万単位<!-- limit:subnet.vlsm-output:end -->まで | 集約・重複チェック・VLSM・均等分割の全件出力は <!-- limit:subnet.timeout:start -->Worker で10秒<!-- limit:subnet.timeout:end --> |
-| パスワード生成 | <!-- limit:password.length:start -->長さ4〜128文字<!-- limit:password.length:end -->、PIN 4〜32桁。1回に1・5・10・20件 | <!-- limit:password.config-preview:start -->記号・除外文字は先頭2,000単位<!-- limit:password.config-preview:end -->を表示（コピーと生成は全文） | — |
-| UUID / ULID | 1回に1・5・10・50・100件 | — | — |
+| パスワード生成 | <!-- limit:password.length:start -->長さ4〜128文字<!-- limit:password.length:end -->、<!-- limit:password.pin:start -->PIN 4〜32桁<!-- limit:password.pin:end -->、<!-- limit:password.config:start -->記号・除外文字は各20万単位<!-- limit:password.config:end -->。<!-- limit:password.counts:start -->1回に1・5・10・20件<!-- limit:password.counts:end --> | <!-- limit:password.config-preview:start -->記号・除外文字は先頭2,000単位<!-- limit:password.config-preview:end -->を表示（コピーと生成は全文） | — |
+| UUID / ULID | <!-- limit:uuid.counts:start -->1回に1・5・10・50・100件<!-- limit:uuid.counts:end --> | — | — |
+| チェックディジット検証 | 区切りを含め<!-- limit:checkdigit.input:start -->256単位<!-- limit:checkdigit.input:end -->まで。Luhnは末尾を含め<!-- limit:checkdigit.luhn:start -->2〜128桁<!-- limit:checkdigit.luhn:end -->、JAN/GTINは8・12・13・14桁、ISBNは10・13桁 | 1件ずつ検証する | — |
 | ハッシュ生成 | <!-- limit:hash.file:start -->ファイル256 MiB<!-- limit:hash.file:end -->。テキストは上限なし | — | MD5 は<!-- limit:hash.chunk:start -->4 MiBずつ<!-- limit:hash.chunk:end -->処理し、そのたびに画面へ制御を返す |
 | JWTデコーダー | <!-- limit:jwt.key:start -->公開鍵65,536単位<!-- limit:jwt.key:end -->（PEM は1ブロックだけ。証明書のチェーンは、トークンに署名した鍵の証明書だけを入力する）。トークン<!-- limit:jwt.input:start -->800万単位<!-- limit:jwt.input:end --> | ヘッダ・ペイロードと長いクレーム値は<!-- limit:jwt.preview:start -->先頭50,000単位まで表示<!-- limit:jwt.preview:end -->。時刻クレームの元の表記は<!-- limit:jwt.claim:start -->先頭2,000単位まで表示<!-- limit:jwt.claim:end -->。alg のバッジ・鍵の欄の見出し・警告やエラーに入る alg・kid・時刻は<!-- limit:jwt.detail:start -->先頭256単位の抜粋<!-- limit:jwt.detail:end -->。ヘッダ・ペイロード・各クレーム値・時刻の元の表記のコピーは全文 | 解析は<!-- limit:jwt.timeout:start -->Workerで10秒<!-- limit:jwt.timeout:end -->。中断・再計算が可能 |
-| 証明書デコーダー | <!-- limit:cert.input:start -->貼り付け1,048,576単位<!-- limit:cert.input:end -->、<!-- limit:cert.file:start -->ファイル1 MiB<!-- limit:cert.file:end -->、<!-- limit:cert.blocks:start -->PEMは64ブロック<!-- limit:cert.blocks:end -->まで | ブロックの解析エラーは先頭5件と総数を表示。SAN・拡張・拡張の値・属性は<!-- limit:cert.list:start -->先頭100件<!-- limit:cert.list:end -->、1つの値は<!-- limit:cert.value:start -->2,000単位まで表示<!-- limit:cert.value:end -->し、超えた値には「以降省略」と元の長さを示す（解読できた値の全件・全文はコピーで取り出す）。未知・不正・重複の拡張は先頭<!-- limit:cert.raw-preview:start -->32バイト<!-- limit:cert.raw-preview:end -->の抜粋（生バイトは全文コピー）。署名の検証に使った<!-- limit:cert.issuer:start -->発行者の名前は先頭256単位の抜粋<!-- limit:cert.issuer:end --> | <!-- limit:cert.attributes:start -->名前の属性は256個<!-- limit:cert.attributes:end -->まで |
+| 証明書デコーダー | <!-- limit:cert.input:start -->貼り付け1,048,576単位<!-- limit:cert.input:end -->、<!-- limit:cert.file:start -->ファイル1 MiB<!-- limit:cert.file:end -->、<!-- limit:cert.blocks:start -->PEMは64ブロック<!-- limit:cert.blocks:end -->まで | ブロックの解析エラーは<!-- limit:cert.errors:start -->先頭5件<!-- limit:cert.errors:end -->と総数を表示。SAN・拡張・拡張の値・属性は<!-- limit:cert.list:start -->先頭100件<!-- limit:cert.list:end -->、1つの値は<!-- limit:cert.value:start -->2,000単位まで表示<!-- limit:cert.value:end -->し、超えた値には「以降省略」と元の長さを示す（解読できた値の全件・全文はコピーで取り出す）。未知・不正・重複の拡張は先頭<!-- limit:cert.raw-preview:start -->32バイト<!-- limit:cert.raw-preview:end -->の抜粋（生バイトは全文コピー）。署名の検証に使った<!-- limit:cert.issuer:start -->発行者の名前は先頭256単位の抜粋<!-- limit:cert.issuer:end --> | <!-- limit:cert.attributes:start -->名前の属性は256個<!-- limit:cert.attributes:end -->まで |
 
 表の数値は、各ツールの上限の定数と一致することを単体テスト（`src/documentLimits.test.ts`）で確かめています。上限を変えたときは、この表も直してください。性能の計測手順は [PERFORMANCE.md](PERFORMANCE.md) を参照してください。
 
@@ -138,6 +140,7 @@ JWTデコーダーのヘッダ・ペイロード、Base64 のデコード結果�
 | パスワード生成 | 長さ・文字種・除外条件・PIN桁数 | 暗号論的乱数で生成し、生成方法から強度の下限を評価する | 生成値のコピー |
 | UUID / ULID | 生成条件・解析する識別子 | 時刻なしと解析未対応を区別する | 生成値・解析結果のコピー |
 | ハッシュ生成 | テキスト・ファイル・HMACの共通鍵 | 内容のダイジェストを計算する。比較値の信頼性は別に確認する | ダイジェストのコピー |
+| チェックディジット検証 | 末尾のチェックディジットを含む番号 | 形式と末尾桁の整合性を検証する。番号の実在や割当は確認しない | 検証した番号と末尾桁のコピー |
 | JWTデコーダー | JWT・検証用の鍵 | デコードと署名の一致を区別する。JWEの復号はしない | ヘッダ・ペイロード・各値の全文コピー |
 | 証明書デコーダー | PEM・DER・Base64本文 | 解析と提示された鍵による署名検証。信頼パス・失効は確認しない | 表示値と拡張の生バイトの全文コピー |
 
@@ -175,6 +178,27 @@ PINは各桁を0〜9から選び、桁数と10種類の文字から強度を計�
 その月に指定した営業日がなければ「—」を示します。営業日数の前後移動は上限表の範囲内で指定します。
 指数・小数・16進表記・安全に表せない巨大な整数は受け付けません。
 前後移動の結果は0000〜9999年の範囲に限ります。0営業日を指定して次の営業日を探す場合も、この範囲を越えるとエラーを表示します。祝日・休日を休みにする場合は、上限表の祝日の対応年の範囲にも従います。
+
+### チェックディジット検証
+
+「JAN / GTIN」「ISBN」「Luhn」から方式を選び、末尾のチェックディジットを含む番号を1件入力します。
+入力を変えると再検証し、一致・不一致と、入力の末尾桁・期待する末尾桁を表示します。
+「サンプル」は選択中の方式の例を入力し、「クリア」は入力と結果を消します。
+
+半角スペースと半角ハイフンだけを除いて検証します。先頭の0は保持します。
+ISBN-10の末尾の小文字xは大文字Xとして扱います。全角文字・タブ・「ISBN:」などの接頭辞は受け付けません。入力欄は1行で、改行は入力できません。
+入力は区切りを含め256単位までです。超過時は切り詰めて検証せず、エラーを表示します。
+
+- JAN / GTIN：GTIN-8・GTIN-12・GTIN-13・GTIN-14に対応します。JAN-8・JAN-13・UPC-Aも同じ計算方式です。
+- ISBN：ISBN-10のmod 11とISBN-13のmod 10に対応します。ISBN-13は978または979から始まる番号が対象です。
+- Luhn：末尾を含む2〜128桁の半角数字を、Luhnのmod 10で検証します。
+
+一致は計算上の整合性を示します。番号の実在・割当・利用可能性や、ISBNの区切り位置は確認しません。
+入力は保存せず、画面移動・再読み込みで破棄します。検証方式だけを表示設定として保存します。
+
+計算方式は[GS1の説明](https://gs1.org.sg/check-digit-calculator/)と、
+[ISBNの仕様](https://www.iana.org/assignments/urn-formal/isbn)、
+[Luhnの計算手順](https://developer.digitalhealth.gov.au/resources/download/component/6652/6fcee726-d7c8-4ffc-9e09-cf60e9aa460c)を参照しています。
 
 ### UUID・ULID
 

@@ -16,6 +16,7 @@ import { Notice } from '../../components/Notice';
 import { CalculationStatus } from '../../components/CalculationStatus';
 import { UnifiedOutput } from './UnifiedOutput';
 import { LargeTextInput } from '../../components/LargeTextInput';
+import { useTextReplacement } from '../../hooks/useTextReplacement';
 import { Segmented } from '../../components/Segmented';
 import { ToolShell } from '../../components/ToolShell';
 import { useCalculation } from '../../hooks/useCalculation';
@@ -26,16 +27,12 @@ import { textPreview } from '../../lib/text/textPreview';
 import type { DiffCalculation } from './calculation';
 import type { DiffLine } from './logic';
 import type { FoldedRow, UnifiedDisplayRow } from './rows';
-import { splitPreview, unifiedPreview } from './preview';
+import { LINE_PREVIEW_LIMIT, RENDER_STEP, splitPreview, unifiedPreview } from './preview';
 import { formatNumber } from '../../lib/number';
 import { Check } from '../../components/Check';
 
 type View = 'split' | 'unified';
 
-/** 一度に描画する行数（数万行を一度に描画すると画面が固まるため） */
-const RENDER_STEP = 1000;
-/** 改行がない長い入力でも、1セルに全文を描画しない。 */
-const LINE_PREVIEW_LIMIT = 2_000;
 
 const SAMPLE_BEFORE = `SELECT id, name, price
 FROM products
@@ -52,6 +49,8 @@ const EMPTY_RESULT: DiffCalculation = { rows: { blocks: [], before: '', after: '
 export default function TextDiff() {
   const [before, setBefore] = useInput('diff:before');
   const [after, setAfter] = useInput('diff:after');
+  const [replaceBefore, beforeRevision] = useTextReplacement(setBefore);
+  const [replaceAfter, afterRevision] = useTextReplacement(setAfter);
   const [view, setView] = usePreference<View>('diff:view', 'split', oneOf('split', 'unified'));
   const [ignoreWhitespace, setIgnoreWhitespace] = usePreference('diff:ws', false, isBoolean);
   const [ignoreCase, setIgnoreCase] = usePreference('diff:case', false, isBoolean);
@@ -59,17 +58,19 @@ export default function TextDiff() {
   const [expanded, setExpanded] = useState<number[]>([]);
   const [renderLimit, setRenderLimit] = useState(RENDER_STEP);
 
+  const hasInput = before !== '' || after !== '';
+  /** 両方とも空なら結果を表示しないため、計算しない（Worker を起動しない） */
   const request = useMemo(
-    () => ({ tool: 'diff' as const, input: before, after, ignoreWhitespace, ignoreCase }),
-    [before, after, ignoreWhitespace, ignoreCase],
+    () => (hasInput ? { tool: 'diff' as const, input: before, after, ignoreWhitespace, ignoreCase } : null),
+    [hasInput, before, after, ignoreWhitespace, ignoreCase],
   );
   const calculation = useCalculation(request);
   /**
    * 計算中は前の結果を残し、入力のたびに表示が消えて画面が跳ねないようにする。
-   * 中断・失敗のときは保持している結果も捨て、次の計算中に一度消した古い結果を出し直さない
+   * 中断・失敗・入力が空のときは保持している結果も捨て、次の計算中に一度消した古い結果を出し直さない
    */
   const [kept, setKept] = useState<DiffCalculation>(EMPTY_RESULT);
-  const nextKept = calculation.result ?? (calculation.state === 'cancelled' || calculation.state === 'error' ? EMPTY_RESULT : kept);
+  const nextKept = calculation.result ?? (calculation.state === 'pending' ? kept : EMPTY_RESULT);
   /** 前の描画から持ち越す値なので、変わったときは描画中に state を更新する（ref を描画中に書き換えない） */
   if (nextKept !== kept) setKept(nextKept);
   const result = calculation.state === 'pending' || calculation.state === 'done' ? nextKept : EMPTY_RESULT;
@@ -89,11 +90,9 @@ export default function TextDiff() {
   const totalRows = preview.total;
 
   const swap = () => {
-    setBefore(after);
-    setAfter(before);
+    replaceBefore(after);
+    replaceAfter(before);
   };
-
-  const hasInput = before !== '' || after !== '';
 
   return (
     <ToolShell description="行単位で比較し、変更された行の中で違う文字を強調します。">
@@ -124,8 +123,8 @@ export default function TextDiff() {
           type="button"
           className="btn btn-ghost"
           onClick={() => {
-            setBefore(SAMPLE_BEFORE);
-            setAfter(SAMPLE_AFTER);
+            replaceBefore(SAMPLE_BEFORE);
+            replaceAfter(SAMPLE_AFTER);
           }}
         >
           サンプル
@@ -133,11 +132,11 @@ export default function TextDiff() {
       </div>
 
       <div className="split">
-        <Pane title="変更前" actions={<button type="button" className="link-btn" onClick={() => setBefore('')}>クリア</button>}>
-          <LargeTextInput label="変更前" className="code code-mid" value={before} onChange={setBefore} preserveLineEndings />
+        <Pane title="変更前" actions={<button type="button" className="link-btn" onClick={() => replaceBefore('')}>クリア</button>}>
+          <LargeTextInput label="変更前" className="code code-mid" value={before} onChange={setBefore} resetKey={beforeRevision} preserveLineEndings />
         </Pane>
-        <Pane title="変更後" actions={<button type="button" className="link-btn" onClick={() => setAfter('')}>クリア</button>}>
-          <LargeTextInput label="変更後" className="code code-mid" value={after} onChange={setAfter} preserveLineEndings />
+        <Pane title="変更後" actions={<button type="button" className="link-btn" onClick={() => replaceAfter('')}>クリア</button>}>
+          <LargeTextInput label="変更後" className="code code-mid" value={after} onChange={setAfter} resetKey={afterRevision} preserveLineEndings />
         </Pane>
       </div>
 

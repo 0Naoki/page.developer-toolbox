@@ -39,11 +39,12 @@ export function parseInteger(input: string, base: Base): { value: bigint; base: 
     s = s.slice(2);
   }
   if (s === '') throw new Error('数値を入力してください');
+  /** 長すぎる入力は、全文の文字の検査をする前に止める */
+  if (s.length > MAX_DIGITS) throw new Error(`桁数が多すぎます（${formatNumber(MAX_DIGITS)}桁まで）`);
   if (!DIGITS[actual].test(s)) {
     const bad = [...s].find((c) => !DIGITS[actual].test(c))!;
     throw new Error(`${BASE_NAMES[actual]}に使えない文字「${bad}」があります`);
   }
-  if (s.length > MAX_DIGITS) throw new Error(`桁数が多すぎます（${formatNumber(MAX_DIGITS)}桁まで）`);
   const abs = BigInt(actual === 10 ? s : `${BASE_PREFIX[actual]}${s}`);
   return { value: negative ? -abs : abs, base: actual };
 }

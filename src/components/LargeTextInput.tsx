@@ -17,7 +17,7 @@ export function LargeTextInput({ value, onChange, label, className = 'code', pla
   preserveLineEndings?: boolean;
   resetKey?: number;
   /**
-   * 入力の上限（UTF-16 の単位）。渡すと、欄の下に「今の文字数 / 上限」を表示する（上限を USAGE.md を読まなくても分かるように）。
+   * 入力の上限（UTF-16 の単位）。渡すと、欄の下に「今の長さ / 上限」を表示する（上限を USAGE.md を読まなくても分かるように）。
    * 上限を超えたときの扱い（エラーの表示）は、各ツールの計算の側で行う
    */
   limit?: number;
@@ -159,7 +159,7 @@ export function LargeTextInput({ value, onChange, label, className = 'code', pla
       />
       {limit !== undefined && (
         <p className="hint">
-          {formatNumber(value.length)} / {formatNumber(limit)} 文字
+          {formatNumber(value.length)} / {formatNumber(limit)} 単位
           {value.length > limit && '（上限を超えています）'}
         </p>
       )}

@@ -54,7 +54,7 @@ function normalize(line: string, o: DiffOptions): string {
 const MAX_CHAR_DIFF = 4_000_000;
 
 /** 文字単位の差分の結果。common は両側で共通の文字数、leftLength・rightLength は両側の文字数（いずれもコードポイント数） */
-export type CharDiff = { left: Segment[]; right: Segment[]; common: number; leftLength: number; rightLength: number };
+type CharDiff = { left: Segment[]; right: Segment[]; common: number; leftLength: number; rightLength: number };
 
 /** 文字単位の差分（行内のどこが変わったかの強調表示用） */
 export function diffChars(a: string, b: string, limit: DiffLimit = {}): CharDiff {

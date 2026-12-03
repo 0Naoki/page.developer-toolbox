@@ -267,6 +267,30 @@ node scripts/measure-large-inputs.mjs --dist-hash
 
 `--dist-hash` は成果物のハッシュだけを表示し、計測しません。過去の成果物も調べられるよう、更新時刻の検査は行いません。
 
+## 差分の全文出力と行別ページ送りの区間計測
+
+```powershell
+node --expose-gc scripts/measure-review-refactors.mjs diff --comparison=tree --baseline=HEAD docs/records/review-diff-YYYY-MM-DD.json
+node scripts/measure-review-refactors.mjs count --comparison=tree --baseline=HEAD docs/records/review-count-YYYY-MM-DD.json
+```
+
+どちらも予備実行1回と計測3回を行い、比較元・環境・実行ソースのハッシュを記録します。
+
+差分は1万・10万・50万行の同一内容と中央1行変更を使い、圧縮済みの行の対応からパッチを生成します。全文パッチのハッシュが前後で一致することも確認します。入力と圧縮結果の作成は計測外です。ヒープ使用量は GC 後の開始値と呼び出し終了時の差で、ピークメモリではありません。
+
+文字数は10万・100万・400万行の ASCII と LF を使い、第2ページの100行を復元します。全行表示と超過行だけの表示を別々に測ります。本文の計測・Worker 転送・描画は含めません。変更後は行の選択の準備とページ送りを分けて記録します。比較元はページ送りのたびに選択も行います。
+
+## JSONの警告収集の区間計測
+
+```powershell
+node --expose-gc scripts/measure-json-warnings.mjs --comparison=tree --baseline=HEAD docs/records/json-warning-budget.json
+```
+
+同じキーを1万・10万・25万個持つJSONを、画面用の警告上限で整形します。
+予備実行1回と計測3回を行い、全文出力と警告のハッシュが比較元と一致することを確認します。
+パーサーの変更も比較するため、依存を含むtree方式を使います。環境・対象コミット・ソースのハッシュも記録します。
+ヒープ使用量はGC後の開始値と呼び出し終了時の差です。ピークメモリ・Worker転送・ブラウザ描画は測定しません。
+
 ## 過去の計測環境と結果
 
 このリポジトリで計測した結果（SQL整形を提供していた時点の結果、パスワード一括生成・単一エポックの範囲外判定の前後比較を含む）は、[大容量処理の測定記録](records/PERFORMANCE.md) にあります。現在の性能保証や現在のスクリプトでの再測定結果とは区別してください。

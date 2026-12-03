@@ -56,7 +56,7 @@ export const codeOf = (source: string, file = SNIPPET): string => parseSource(so
  * 文字列で参照するなど、どの形で参照しても検出する（connect-src 'none' は開発サーバーでは効かないため）。
  * WebRTC（RTCPeerConnection など）は本番の CSP でも塞げず、E2E の通信の監視（e2e/watch.ts）にも現れないため、ここで止める
  */
-export const NETWORK_NAMES = new Set([
+const NETWORK_NAMES = new Set([
   'fetch', 'XMLHttpRequest', 'WebSocket', 'WebSocketStream', 'EventSource', 'sendBeacon', 'WebTransport',
   'RTCPeerConnection', 'webkitRTCPeerConnection', 'RTCDataChannel',
 ]);
