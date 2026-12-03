@@ -43,27 +43,45 @@ describe('一覧の改行', () => {
   });
 });
 
+/** run の間に、グローバルの Error から作られた例外の数を数える（計算処理は `new Error` で文言を作る） */
+function countErrors<T extends object>(run: () => T): T & { created: number } {
+  const OriginalError = globalThis.Error;
+  let created = 0;
+  globalThis.Error = class extends OriginalError {
+    constructor(...args: ConstructorParameters<ErrorConstructor>) {
+      super(...args);
+      created++;
+    }
+  } as ErrorConstructor;
+  try {
+    return { ...run(), created };
+  } finally {
+    globalThis.Error = OriginalError;
+  }
+}
+
 describe('読めない行が多い一覧', () => {
   it('回帰：読めない行が100万行あっても、行ごとに例外を作らず、件数と先頭20件の文言を返す', () => {
     /**
      * 以前は読めない行ごとに例外を作り、集約・重複チェックとも約10秒（下の30万行を合わせて約20秒）かかって Worker が時間切れになった。
-     * 今は単独で約2秒。ほかのテストと並行して遅くなっても誤って落ちないよう、上限は修正前と区別できる12秒にする
+     * 経過時間はほかのテストとの並行実行で大きく変わるため、作った Error の数で確かめる（文言を返す先頭20件の分だけ作る）
      */
     const text = 'x\n'.repeat(1_000_000);
-    const started = performance.now();
-    const aggregated = aggregateList(text);
-    const overlap = checkOverlapList(text);
+    const { aggregated, overlap, cidrs, created } = countErrors(() => ({
+      aggregated: aggregateList(text),
+      overlap: checkOverlapList(text),
+      /** CIDR の形の行でも、例外を作らずに数える */
+      cidrs: checkOverlapList('10.0.0.256/24\n'.repeat(300_000)),
+    }));
+    expect(created).toBeLessThanOrEqual(3 * 20);
     for (const { errors } of [aggregated, overlap]) {
       expect(errors.total).toBe(1_000_000);
       expect(errors.items.map((error) => error.line)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
     }
     expect(aggregated.errors.items[0]?.message).toBe('「x」は IPv4 アドレスの形式（192.168.0.1 など）ではありません');
     expect(overlap.errors.items[0]?.message).toBe('「x」は CIDR（10.0.0.0/16 など）の形式ではありません');
-    /** CIDR の形の行でも、例外を作らずに数える */
-    const cidrs = checkOverlapList('10.0.0.256/24\n'.repeat(300_000));
     expect(cidrs.errors.total).toBe(300_000);
     expect(cidrs.errors.items[0]?.message).toBe('「10.0.0.256」の各部は 0〜255 で指定してください');
-    expect(performance.now() - started).toBeLessThan(12_000);
   }, 30_000);
 
   it('IPv4 と IPv6 の誤りを行の順に合わせ、総数は両方を数える', () => {

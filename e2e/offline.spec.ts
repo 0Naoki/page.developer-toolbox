@@ -23,6 +23,8 @@ async function ready(page: Page) {
 test('オフラインで、まだ開いていない全ツールとライセンスを表示できる', CROSS_BROWSER, async ({ page, context, browserName }) => {
   /** FirefoxのsetOfflineはSW内の取得まで止めず、実際にはオンライン応答で合格してしまう。 */
   test.skip(browserName === 'firefox', 'PlaywrightのFirefoxではsetOfflineがSW内のfetchを止めないため、実機のネットワーク切断で確認する');
+  /** 全ツールを順に開くため、並列実行の負荷で既定の30秒に近づく（WebKitの16並列で20〜31秒かかった）。 */
+  test.setTimeout(60_000);
   await ready(page);
   await context.setOffline(true);
   const offlineResponse = await page.reload();
