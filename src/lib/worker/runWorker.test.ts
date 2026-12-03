@@ -113,7 +113,7 @@ describe('Workerの失敗の文言', () => {
     expect(workerFailureMessage('timeout', undefined, options)).toBe('計算を2秒で打ち切りました。入力を短くしてください。');
     expect(workerFailureMessage('timeout', undefined, { ...options, timeout: 10_000 })).toBe('計算を10秒で打ち切りました。入力を短くしてください。');
     expect(workerFailureMessage('message', undefined, options)).toBe('計算結果を受け取れませんでした。入力を短くして再計算してください。');
-    expect(workerFailureMessage('runtime', undefined, options)).toBe('計算を開始できません。画面を再読み込みしてください。');
+    expect(workerFailureMessage('runtime', undefined, options)).toBe('計算を実行できませんでした。画面を再読み込みしてください。');
   });
 
   it('開始前の確認で断った理由はそのまま伝え、Error 以外の例外は中身を表示しない', () => {

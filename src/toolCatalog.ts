@@ -115,7 +115,7 @@ export const toolCatalog = defineTools([
     id: 'cron',
     folder: 'cron',
     name: 'cron式の解説',
-    description: 'cron式の意味の解説と次回の実行日時（JST）。crontab・GitHub Actions・Quartz・EventBridge に対応',
+    description: 'cron式の意味の解説と次回の実行日時（JST）。crontab・GitHub Actions・Kubernetes・Quartz・EventBridge に対応',
     category: '日付・時刻',
     tags: ['cron', 'crontab', 'schedule', 'quartz', 'eventbridge', 'github actions', 'kubernetes', 'スケジュール', '定期実行', 'バッチ', 'ジョブ'],
     savesInput: true,

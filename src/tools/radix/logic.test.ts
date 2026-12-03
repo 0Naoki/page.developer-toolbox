@@ -60,6 +60,8 @@ describe('parseInteger', () => {
     expect(() => parseInteger('  ', 10)).toThrow('数値を入力してください');
     expect(() => parseInteger('1.5', 10)).toThrow('「.」');
     expect(() => parseInteger('1'.repeat(MAX_DIGITS + 1), 10)).toThrow('桁数が多すぎます');
+    /** 長すぎる入力は、文字の検査より先に桁数で止める */
+    expect(() => parseInteger(`${'1'.repeat(MAX_DIGITS)}a`, 10)).toThrow('桁数が多すぎます');
   });
 });
 

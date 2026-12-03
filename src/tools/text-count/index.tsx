@@ -217,9 +217,12 @@ function CharIssues({ tone, title, note, issues, total, input, kind, label }: {
 }) {
   const [showGlyphs, setShowGlyphs] = useState(false);
   if (issues.length === 0) return null;
+  /** 入力の文字は Notice の children に置かない（Notice には固定の文言だけを入れ、一覧はその下に並べる） */
   return (
-    <Notice tone={tone} className="stack">
-      <strong>{title}</strong>（{note}）
+    <section className="stack" aria-label={label}>
+      <Notice tone={tone}>
+        <strong>{title}</strong>（{note}）
+      </Notice>
       <div className="tag-list">
         {issues.slice(0, MAX_LISTED).map((u, index) => (
           <span key={u.char} className="tag">
@@ -243,7 +246,7 @@ function CharIssues({ tone, title, note, issues, total, input, kind, label }: {
       </>}
       {total > MAX_LISTED && <p className="hint">ほか {formatNumber(total - MAX_LISTED)} 種類</p>}
       <DiagnosticOutput input={input} kind={kind} label={label} />
-    </Notice>
+    </section>
   );
 }
 

@@ -128,7 +128,7 @@ describe('parseCron', () => {
 
   /** 上限ちょうどの長い入力でも、表示の上限（MESSAGE_LIMIT）で末尾の理由が切れないよう、入力を抜粋にする */
   it.each([
-    ['@' + 'x'.repeat(MAX_INPUT - 1), 'は知らないマクロです（@yearly・@monthly・@weekly・@daily・@hourly が使えます）'],
+    ['@' + 'x'.repeat(MAX_INPUT - 1), 'は知らないマクロです（@yearly・@annually・@monthly・@weekly・@daily・@midnight・@hourly が使えます）'],
     ['1,' + ','.repeat(MAX_INPUT - 10) + ' * * * *', 'に空の項目があります'],
   ])('上限の長さの入力（%#）でも、文言の末尾に理由が残る', (expr, reason) => {
     expect(expr.length).toBeLessThanOrEqual(MAX_INPUT);

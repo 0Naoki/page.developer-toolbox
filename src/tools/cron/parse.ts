@@ -58,6 +58,9 @@ const MACROS: Record<string, string> = {
   '@HOURLY': '0 * * * *',
 };
 
+/** 未知のマクロの案内に並べる、使えるマクロの名前 */
+const MACRO_NAMES = Object.keys(MACROS).map((name) => name.toLowerCase()).join('・');
+
 /** 入力の上限。カンマで大量に並べた式で、入力のたびの計算が重くならないように */
 export const MAX_INPUT = 1000;
 type Item = { start: number; end: number; step: number; star: boolean };
@@ -208,7 +211,7 @@ export function parseCron(input: string, dialect: Dialect): CronExpression {
     if (!isFiveField(dialect)) throw new Error('@daily などのマクロは標準の cron と Kubernetes で使えます');
     if (text === '@REBOOT') throw new Error('@reboot は起動時に1回実行する指定で、次回の実行時刻は決まりません');
     expanded = MACROS[text] ?? null;
-    if (!expanded) throw new Error(`「${detailPreview(input.trim())}」は知らないマクロです（@yearly・@monthly・@weekly・@daily・@hourly が使えます）`);
+    if (!expanded) throw new Error(`「${detailPreview(input.trim())}」は知らないマクロです（${MACRO_NAMES} が使えます）`);
     text = expanded;
   }
   const tokens = text.split(/\s+/);

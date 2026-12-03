@@ -1,4 +1,5 @@
 import { compareYmd, isValidYmd, parseYmd, toHalfWidthDigits, type Ymd } from '../../lib/time/date';
+import { errorMessage } from '../../lib/errors';
 
 export type Era = { name: string; short: string; start: Ymd };
 
@@ -124,6 +125,15 @@ export function eto(y: number): { kanshi: string; animal: string } {
   return { kanshi: KAN.charAt(i % 10) + SHI.charAt(i % 12), animal: ANIMALS[i % 12] ?? '' };
 }
 
+/** 欄の名前を付けて日付を読む（生年月日・基準日のどちらが読めないかを、エラーの文言で分かるように） */
+function parseDateField(label: string, text: string): Ymd {
+  try {
+    return parseDateAny(text).date;
+  } catch (e) {
+    throw new Error(`${label}：${errorMessage(e)}`);
+  }
+}
+
 /** 満年齢（誕生日に1歳増える一般的な数え方） */
 export function ageOn(birth: Ymd, on: Ymd): number {
   let age = on.y - birth.y;
@@ -136,8 +146,8 @@ export function ageOn(birth: Ymd, on: Ymd): number {
  * 生年月日が基準日より後のときと、和暦にできない日付（1873年より前）はエラー（画面の描画中に例外を起こさないよう、ここで確かめる）。
  */
 export function ageFrom(birthText: string, baseText: string, today: Ymd): { age: number; on: Ymd; birthText: string } {
-  const birth = parseDateAny(birthText).date;
-  const on = baseText.trim() ? parseDateAny(baseText).date : today;
+  const birth = parseDateField('生年月日', birthText);
+  const on = baseText.trim() ? parseDateField('基準日', baseText) : today;
   if (compareYmd(birth, on) > 0) throw new Error('生年月日が基準日より後になっています');
   return { age: ageOn(birth, on), on, birthText: toWareki(birth).text };
 }
