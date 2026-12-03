@@ -121,7 +121,7 @@ describe('parseCron', () => {
     ['0 0 0 L-31 * ?', 'quartz', '範囲外'],
     ['0 9 * * *', 'aws', '6項目'],
     ['0 9 * * ? 1969', 'aws', '年の「1969」が範囲外'],
-    ['x'.repeat(MAX_INPUT + 1), 'unix', '文字までです'],
+    ['x'.repeat(MAX_INPUT + 1), 'unix', '単位までです'],
   ] as [string, Dialect, string][])('「%s」（%s）はエラー', (expr, dialect, message) => {
     expect(() => parseCron(expr, dialect)).toThrow(message);
   });

@@ -117,7 +117,7 @@ describe('Workerの失敗の文言', () => {
   });
 
   it('開始前の確認で断った理由はそのまま伝え、Error 以外の例外は中身を表示しない', () => {
-    expect(workerFailureMessage('start', new Error('置換文字列は10万文字までです'), options)).toBe('置換文字列は10万文字までです');
+    expect(workerFailureMessage('start', new Error('置換文字列は10万単位までです'), options)).toBe('置換文字列は10万単位までです');
     expect(workerFailureMessage('start', { secret: '入力' }, options)).toBe('計算を開始できませんでした。');
   });
 });

@@ -5,7 +5,8 @@ import { usePreference } from '../../hooks/usePreference';
 import { useCalculation } from '../../hooks/useCalculation';
 import { useTextReplacement } from '../../hooks/useTextReplacement';
 import { isBoolean, oneOf } from '../../lib/settings';
-import { MAX_CALCULATION_FILE_BYTES, MAX_CALCULATION_INPUT, MAX_CALCULATION_INPUT_LABEL } from '../../lib/worker/calculationLimits';
+import { FileInputError } from '../../lib/file';
+import { INPUT_TOO_LARGE, MAX_CALCULATION_FILE_BYTES, MAX_CALCULATION_INPUT } from '../../lib/worker/calculationLimits';
 import type { Newline } from './count';
 import { decodeInspectionFile } from './invisible';
 import { analysisOf, MEASURES, type Measure } from './logic';
@@ -43,11 +44,11 @@ export function useTextCount() {
     tooLargeHint: '。分割して読み込んでください。',
     decode: (bytes) => {
       const value = decodeInspectionFile(bytes);
-      if (value.length > MAX_CALCULATION_INPUT) throw new Error('文字数の上限');
+      if (value.length > MAX_CALCULATION_INPUT) throw new FileInputError(INPUT_TOO_LARGE);
       return value;
     },
-    /** 読めなかったときは共通の文言、読めた後に UTF-8 として不正か文字数の上限を超えたときは、その確認を案内する */
-    decodeErrorMessage: () => `ファイルを読み込めません。UTF-8のファイルか、${MAX_CALCULATION_INPUT_LABEL}の上限以内かを確認してください。`,
+    /** 読めなかったときと文字数の上限を超えたときは共通の文言、読めた後に UTF-8 として不正だったときは文字コードの確認を案内する */
+    decodeErrorMessage: () => 'ファイルを読み込めません。UTF-8のファイルか確認してください。',
     onLoaded: (value) => {
       replaceValue(value);
       setPage(0);

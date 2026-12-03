@@ -94,9 +94,9 @@ function appendSubstitution(parts: Part[], match: RegExpExecArray, text: string,
 
 /** 画面からの転送前と Worker 内で、同じ入力上限を確かめる。 */
 export function validateRegexInputSize({ pattern, text, replacement }: RegexInput): void {
-  if (pattern.length > MAX_PATTERN) throw new Error(`正規表現は${MAX_PATTERN / 10_000}万文字までです`);
-  if (text.length > MAX_TEXT) throw new Error(`テスト文字列は${MAX_TEXT / 10_000}万文字までです`);
-  if (replacement.length > MAX_TEXT) throw new Error(`置換文字列は${MAX_TEXT / 10_000}万文字までです`);
+  if (pattern.length > MAX_PATTERN) throw new Error(`正規表現は${MAX_PATTERN / 10_000}万単位までです`);
+  if (text.length > MAX_TEXT) throw new Error(`テスト文字列は${MAX_TEXT / 10_000}万単位までです`);
+  if (replacement.length > MAX_TEXT) throw new Error(`置換文字列は${MAX_TEXT / 10_000}万単位までです`);
 }
 
 /**
@@ -143,7 +143,7 @@ export function evaluateRegex(input: RegexInput, timeBudgetMs = TIME_BUDGET_MS):
     const append = (piece: string) => {
       if (piece === '') return;
       outputLength += piece.length;
-      if (outputLength > MAX_OUTPUT) throw new Error(`置換結果が大きすぎます（${MAX_OUTPUT / 10_000}万文字まで）`);
+      if (outputLength > MAX_OUTPUT) throw new Error(`置換結果が大きすぎます（${MAX_OUTPUT / 10_000}万単位まで）`);
       output.push(piece);
     };
     for (;;) {
@@ -166,7 +166,7 @@ export function evaluateRegex(input: RegexInput, timeBudgetMs = TIME_BUDGET_MS):
           captures.push(capture(`$<${name}>`, value, match.indices?.groups?.[name]));
         }
         resultLength += match[0].length;
-        if (resultLength > MAX_OUTPUT) throw new Error(`マッチとキャプチャの合計が大きすぎます（${MAX_OUTPUT / 10_000}万文字まで）`);
+        if (resultLength > MAX_OUTPUT) throw new Error(`マッチとキャプチャの合計が大きすぎます（${MAX_OUTPUT / 10_000}万単位まで）`);
         matches.push({ value: match[0], start: match.index, end: match.index + match[0].length, captures });
       }
       if (!replacementError) {

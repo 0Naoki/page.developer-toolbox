@@ -114,7 +114,7 @@ export default function JsonFormatter() {
             <>
               {view === 'tree' && treeTooLarge && (
                 <Notice tone="warn">
-                  ツリーは {formatNumber(MAX_TREE_INPUT)} 文字までの入力で表示します。整形した結果をテキストで表示しています。
+                  ツリーは {formatNumber(MAX_TREE_INPUT)} 単位までの入力で表示します。整形した結果をテキストで表示しています。
                 </Notice>
               )}
               {view === 'tree' && tree?.ok ? (

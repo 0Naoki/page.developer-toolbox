@@ -199,7 +199,7 @@ const FIELD_COUNT_ERRORS: Record<Dialect, string> = {
 };
 
 export function parseCron(input: string, dialect: Dialect): CronExpression {
-  if (input.length > MAX_INPUT) throw new Error(`cron式は${formatNumber(MAX_INPUT)}文字までです`);
+  if (input.length > MAX_INPUT) throw new Error(`cron式は${formatNumber(MAX_INPUT)}単位までです`);
   let text = input.trim().toUpperCase();
   /** EventBridge のコンソールや設定ファイルの書き方 */
   if (dialect === 'aws') text = text.replace(/^CRON\((.*)\)$/, '$1').trim();

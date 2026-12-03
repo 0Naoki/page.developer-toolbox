@@ -345,7 +345,7 @@ test('証明書：件数が少なくても長い値は、省略を示して全�
   await page.getByLabel('証明書または CSR（PEM）').fill(await certWithManySans(page, 3, long));
   const card = page.locator('.cert-card').first();
   const first = card.locator('.san-list li').first();
-  await expect(first).toContainText(`（以降省略。全${long.length.toLocaleString('ja-JP')}文字）`);
+  await expect(first).toContainText(`（以降省略。全${long.length.toLocaleString('ja-JP')}単位）`);
   /** 件数は上限以内なので、残りの件数は出さない */
   await expect(card.getByText('件（先頭', { exact: false })).toHaveCount(0);
   /** 短い値には、省略の印もコピーボタンも付けない */

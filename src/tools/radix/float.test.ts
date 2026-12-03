@@ -87,7 +87,7 @@ describe('evaluateFloat', () => {
 
 describe('evaluateFloat：長い不正な入力', () => {
   it('上限を超える入力は読まずにエラーにする', () => {
-    expect(() => evaluateFloat('1'.repeat(MAX_FLOAT_INPUT + 1), 64)).toThrow(`入力は${MAX_FLOAT_INPUT.toLocaleString()}文字までです`);
+    expect(() => evaluateFloat('1'.repeat(MAX_FLOAT_INPUT + 1), 64)).toThrow(`入力は${MAX_FLOAT_INPUT.toLocaleString()}単位までです`);
   });
 
   it('上限までの不正な入力も、すぐにエラーにする（以前は桁数の2乗の時間がかかった）', () => {

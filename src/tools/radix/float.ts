@@ -165,7 +165,7 @@ const readAs = (s: string, precision: Precision) => (precision === 32 ? readFloa
  * 単精度の2つの値の四則演算は、倍精度で計算してから丸めても正しく丸めた結果と一致する
  */
 export function evaluateFloat(input: string, precision: Precision): number {
-  if (input.length > MAX_FLOAT_INPUT) throw new Error(`入力は${formatNumber(MAX_FLOAT_INPUT)}文字までです`);
+  if (input.length > MAX_FLOAT_INPUT) throw new Error(`入力は${formatNumber(MAX_FLOAT_INPUT)}単位までです`);
   const m = EXPRESSION.exec(input.trim());
   if (!m) throw new Error('「0.1」や「0.1 + 0.2」のように、数か、2つの数の四則演算を入力してください');
   /** 左の数は正規表現で必ず一致し、右の数は演算子があるときだけ一致する（既定値は型のためだけ） */

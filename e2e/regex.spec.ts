@@ -20,7 +20,7 @@ test('正規表現：上限超過を転送前に検出し、置換結果のコ�
   await captureClipboard(page);
   await page.goto('./#/regex');
   await pasteLargeInput(page, '置換文字列', 'x'.repeat(100_001));
-  await expect(page.getByRole('alert')).toHaveText('置換文字列は10万文字までです');
+  await expect(page.getByRole('alert')).toHaveText('置換文字列は10万単位までです');
   expect(await page.locator('html').getAttribute('data-regex-request')).toBeNull();
   await page.getByRole('button', { name: 'クリア', exact: true }).click();
   await page.getByRole('textbox', { name: '正規表現', exact: true }).fill('^.+$');
@@ -32,7 +32,7 @@ test('正規表現：上限超過を転送前に検出し、置換結果のコ�
   await expect.poll(() => copiedLength(page)).toBe(100_000);
   /** 長いマッチは全文を描画せず、省略を示して全文をコピーで取り出せる */
   const match = page.locator('.regex-match pre');
-  await expect(match).toContainText('（以降省略。全10,000文字）');
+  await expect(match).toContainText('（以降省略。全10,000単位）');
   expect((await match.textContent())?.length).toBeLessThan(3_000);
   await match.getByRole('button', { name: '全文をコピー', exact: true }).click();
   await expect.poll(() => copiedLength(page)).toBe(10_000);

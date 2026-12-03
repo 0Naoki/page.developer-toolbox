@@ -113,7 +113,7 @@ test('JWT：長いクレームの表示を制限し、クレームとペイロ�
   const claim = page.locator('.jwt-claims tbody td .mono');
   /** 表示は先頭50,000単位までで、省略したことと元の長さを示す */
   /** 5万文字を超える本文の比較は WebKit で遅いため、省略の印（元の長さ）と、コピーした長さで確かめる */
-  await expect(claim.locator('.muted')).toHaveText(`（以降省略。全${sub.length.toLocaleString('ja-JP')}文字）`);
+  await expect(claim.locator('.muted')).toHaveText(`（以降省略。全${sub.length.toLocaleString('ja-JP')}単位）`);
   /** クレームの値は、その場で全文をコピーできる */
   await claim.getByRole('button', { name: '全文をコピー', exact: true }).click();
   await expect.poll(() => copiedLength(page)).toBe(sub.length);
@@ -134,7 +134,7 @@ test('JWT：長い alg と小数の桁が長い exp は、バッジ・表・警�
   await expect(page.locator('.jwt-verify .field-label')).toContainText(`公開鍵（${'A'.repeat(255)}…。`);
   /** 時刻の表の元の表記は先頭2,000単位までにし、全文はコピーで取り出す */
   const epochCell = page.locator('table.kv').first().locator('td.mono');
-  await expect(epochCell.locator('.muted')).toHaveText(`（以降省略。全${exp.length.toLocaleString('ja-JP')}文字）`);
+  await expect(epochCell.locator('.muted')).toHaveText(`（以降省略。全${exp.length.toLocaleString('ja-JP')}単位）`);
   expect(await epochCell.evaluate((td) => td.textContent?.length ?? 0)).toBeLessThan(2_100);
   await epochCell.getByRole('button', { name: '全文をコピー', exact: true }).click();
   await expect.poll(() => copiedLength(page)).toBe(exp.length);
