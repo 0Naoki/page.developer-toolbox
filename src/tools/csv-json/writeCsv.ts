@@ -101,7 +101,7 @@ export function jsonToCsv(input: string, o: JsonToCsvOptions): JsonToCsvResult {
    */
   let root: JsonNode;
   try {
-    root = parseJsonTree(input).root;
+    root = parseJsonTree(input, null).root;
   } catch (e) {
     throw new Error(`JSONとして読み込めません：${errorMessage(e)}`);
   }

@@ -20,12 +20,16 @@ export class JsonSyntaxError extends Error {
 const NUMBER_RE = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
 
 /**
- * BOM除去後のJSONを解析し、重複キーの警告を呼び出し側の配列へ追加する。
+ * BOM除去後のJSONを解析し、重複キーの警告と総数を返す。
+ * @param warningLimit - 文言を収集する上限（非負の整数か`Infinity`）。既定は全件。0は総数だけ数える。
+ *   `null`は重複の検出も省き、警告の総数も0を返す。
  * @throws 構文が不正な場合は、UTF-16位置を持つJsonSyntaxError。
  */
-export function parseJsonSource(text: string, warnings: string[]): JsonNode {
+export function parseJsonSource(text: string, warningLimit: number | null = Infinity): { root: JsonNode; warnings: string[]; warningTotal: number } {
   let i = 0;
   const n = text.length;
+  const warnings: string[] = [];
+  let warningTotal = 0;
   const duplicates: { name: string; pos: number }[] = [];
 
   const skipSpace = () => {
@@ -92,7 +96,7 @@ export function parseJsonSource(text: string, warnings: string[]): JsonNode {
   const parseObject = (depth: number): JsonNode => {
     i++; /** \{ */
     const entries: { key: string; name: string; value: JsonNode }[] = [];
-    const seen = new Set<string>();
+    const seen = warningLimit === null ? null : new Set<string>();
     skipSpace();
     if (text[i] === '}') {
       i++;
@@ -107,8 +111,11 @@ export function parseJsonSource(text: string, warnings: string[]): JsonNode {
       const keyPos = i;
       const key = parseString();
       const name = JSON.parse(key) as string;
-      if (seen.has(name)) duplicates.push({ name, pos: keyPos });
-      seen.add(name);
+      if (seen?.has(name)) {
+        warningTotal++;
+        if (duplicates.length < (warningLimit ?? 0)) duplicates.push({ name, pos: keyPos });
+      }
+      seen?.add(name);
       skipSpace();
       if (text[i] !== ':') fail(`キーの後には「:」が必要ですが、${describe(i)}があります`);
       i++;
@@ -167,7 +174,7 @@ export function parseJsonSource(text: string, warnings: string[]): JsonNode {
     /** 警告は件数を絞っても1件ずつ全文描画するため、長いキーは抜粋にする */
     warnings.push(`キー「${detailPreview(d.name)}」が重複しています（${line}行目）`);
   }
-  return root;
+  return { root, warnings, warningTotal };
 }
 
 /**
@@ -232,13 +239,12 @@ export function lineColumn(text: string, pos: number): { line: number; column: n
 
 /**
  * 値の表記を保ったまま構文木にする（ほかのツールから使う）。
- * 構文エラーは「○行○列目：理由」のメッセージで投げる。重複キーなどは warnings に入る
+ * 構文エラーは「○行○列目：理由」のメッセージで投げる。警告の収集は{@link parseJsonSource}と同じ指定を使う。
  */
-export function parseJsonTree(input: string): { root: JsonNode; warnings: string[] } {
+export function parseJsonTree(input: string, warningLimit: number | null = Infinity): ReturnType<typeof parseJsonSource> {
   const text = input.replace(/^\uFEFF/, '');
-  const warnings: string[] = [];
   try {
-    return { root: parseJsonSource(text, warnings), warnings };
+    return parseJsonSource(text, warningLimit);
   } catch (e) {
     if (e instanceof JsonSyntaxError) {
       const { line, column } = lineColumn(text, e.pos);

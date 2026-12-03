@@ -9,7 +9,7 @@ import { FileInputError } from '../../lib/file';
 import { INPUT_TOO_LARGE, MAX_CALCULATION_FILE_BYTES, MAX_CALCULATION_INPUT } from '../../lib/worker/calculationLimits';
 import type { Newline } from './count';
 import { decodeInspectionFile } from './invisible';
-import { analysisOf, MEASURES, type Measure } from './logic';
+import { analysisOf, selectLines, MEASURES, type Measure } from './logic';
 
 /** 結果の表示の切り替え（文字数・不可視文字・桁あふれ） */
 export type View = 'counts' | 'invisible' | 'lines';
@@ -23,8 +23,7 @@ function isLineLimit(value: unknown): value is string {
  * 文字数・バイト数の画面の状態（入力・表示設定・ファイルの読み込み・桁あふれのページ）と、計算の結果。
  *
  * @remarks
- * 全文の集計は、入力・改行・計測方法が変わったときだけ Worker で行う。ページ・上限・超過行だけの表示を変えたときは、
- * 集計済みの行から1ページ分を切り出し直すだけにする（{@link analysisOf}）。
+ * 全文の計測は入力・改行・計測方法ごとにWorkerで行う。上限・抽出条件ごとに対象行を選び、ページ送りでは1ページ分だけ復元する。
  * 行の一覧の見え方を変える操作（入力・計測方法・上限・超過行だけの表示の変更）では、ページを先頭に戻す。
  * 入力は sessionStorage に保存し（useInput）、表示設定は localStorage に保存する（usePreference）。
  */
@@ -73,9 +72,10 @@ export function useTextCount() {
   const request = useMemo(() => ({ tool: 'count' as const, input: text, newline, measure }), [text, newline, measure]);
   const calculation = useCalculation(request);
   const measurement = calculation.result;
+  const selection = useMemo(() => measurement && selectLines(measurement, { limit, onlyOver }), [measurement, limit, onlyOver]);
   const analysis = useMemo(
-    () => measurement && analysisOf(text, measurement, { limit, onlyOver, page }),
-    [measurement, text, limit, onlyOver, page],
+    () => measurement && selection && analysisOf(text, measurement, { limit, onlyOver, page }, selection),
+    [measurement, selection, text, limit, onlyOver, page],
   );
 
   return {

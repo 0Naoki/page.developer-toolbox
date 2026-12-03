@@ -5,7 +5,7 @@ import { diffSequencesWithStatus, type DiffOp } from './myers';
 import { foldRows, unifiedDisplayRows, visibleRows } from './rowReference.testing';
 import type { UnifiedDisplayRow } from './rows';
 import { LINE_BREAK_CASES } from '../../lib/text/lines.fixtures';
-import { toUnified } from './unified';
+import { toUnified } from './unifiedReference.testing';
 import { packRows } from './packed';
 import { unifiedPreview } from './preview';
 

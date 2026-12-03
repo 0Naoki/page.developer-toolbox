@@ -1,0 +1,368 @@
+{
+  "scope": "圧縮済みの同一内容または中央1行変更から全文パッチを作る。入力・圧縮結果の作成とGCは計測外。ヒープ増加は呼出し前後の差であり、ピークやブラウザのメモリではない。",
+  "cases": [
+    {
+      "lines": 10000,
+      "inputUtf16": 20000,
+      "shape": "same",
+      "versions": {
+        "baseline": {
+          "runs": [
+            {
+              "elapsedMs": 6.598700000000008,
+              "heapIncreaseBeforeGc": 4611656,
+              "outputUtf16": 0,
+              "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "elapsedMs": 8.207300000000032,
+              "heapIncreaseBeforeGc": 6683184,
+              "outputUtf16": 0,
+              "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "elapsedMs": 9.198800000000006,
+              "heapIncreaseBeforeGc": 6935296,
+              "outputUtf16": 0,
+              "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        },
+        "workingTree": {
+          "runs": [
+            {
+              "elapsedMs": 0.10769999999990887,
+              "heapIncreaseBeforeGc": 9064,
+              "outputUtf16": 0,
+              "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "elapsedMs": 0.09259999999994761,
+              "heapIncreaseBeforeGc": 5512,
+              "outputUtf16": 0,
+              "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "elapsedMs": 0.07620000000008531,
+              "heapIncreaseBeforeGc": 5352,
+              "outputUtf16": 0,
+              "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "lines": 10000,
+      "inputUtf16": 20000,
+      "shape": "one",
+      "versions": {
+        "baseline": {
+          "runs": [
+            {
+              "elapsedMs": 12.91719999999998,
+              "heapIncreaseBeforeGc": 6905192,
+              "outputUtf16": 67,
+              "outputSha256": "3b9b8926e16edd88fcfadebb052c7950ee32354df47b84bbd84f66aa690c077b"
+            },
+            {
+              "elapsedMs": 9.11850000000004,
+              "heapIncreaseBeforeGc": 6895952,
+              "outputUtf16": 67,
+              "outputSha256": "3b9b8926e16edd88fcfadebb052c7950ee32354df47b84bbd84f66aa690c077b"
+            },
+            {
+              "elapsedMs": 6.808700000000044,
+              "heapIncreaseBeforeGc": 6406792,
+              "outputUtf16": 67,
+              "outputSha256": "3b9b8926e16edd88fcfadebb052c7950ee32354df47b84bbd84f66aa690c077b"
+            }
+          ]
+        },
+        "workingTree": {
+          "runs": [
+            {
+              "elapsedMs": 0.27289999999993597,
+              "heapIncreaseBeforeGc": -417960,
+              "outputUtf16": 67,
+              "outputSha256": "3b9b8926e16edd88fcfadebb052c7950ee32354df47b84bbd84f66aa690c077b"
+            },
+            {
+              "elapsedMs": 0.19490000000007512,
+              "heapIncreaseBeforeGc": 13608,
+              "outputUtf16": 67,
+              "outputSha256": "3b9b8926e16edd88fcfadebb052c7950ee32354df47b84bbd84f66aa690c077b"
+            },
+            {
+              "elapsedMs": 0.13759999999990669,
+              "heapIncreaseBeforeGc": -415728,
+              "outputUtf16": 67,
+              "outputSha256": "3b9b8926e16edd88fcfadebb052c7950ee32354df47b84bbd84f66aa690c077b"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "lines": 100000,
+      "inputUtf16": 200000,
+      "shape": "same",
+      "versions": {
+        "baseline": {
+          "runs": [
+            {
+              "elapsedMs": 42.94520000000011,
+              "heapIncreaseBeforeGc": 32662552,
+              "outputUtf16": 0,
+              "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "elapsedMs": 32.672199999999975,
+              "heapIncreaseBeforeGc": 31901032,
+              "outputUtf16": 0,
+              "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "elapsedMs": 23.967200000000048,
+              "heapIncreaseBeforeGc": 60785960,
+              "outputUtf16": 0,
+              "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        },
+        "workingTree": {
+          "runs": [
+            {
+              "elapsedMs": 0.03330000000005384,
+              "heapIncreaseBeforeGc": 5016,
+              "outputUtf16": 0,
+              "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "elapsedMs": 0.026000000000067303,
+              "heapIncreaseBeforeGc": 5016,
+              "outputUtf16": 0,
+              "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "elapsedMs": 0.04140000000006694,
+              "heapIncreaseBeforeGc": 5016,
+              "outputUtf16": 0,
+              "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "lines": 100000,
+      "inputUtf16": 200000,
+      "shape": "one",
+      "versions": {
+        "baseline": {
+          "runs": [
+            {
+              "elapsedMs": 19.355000000000018,
+              "heapIncreaseBeforeGc": 60662064,
+              "outputUtf16": 69,
+              "outputSha256": "5e20809bcbfb386aaf4879b1b0b6d03ec008b24d17641ac95874b7cb25068957"
+            },
+            {
+              "elapsedMs": 15.741399999999885,
+              "heapIncreaseBeforeGc": 60662064,
+              "outputUtf16": 69,
+              "outputSha256": "5e20809bcbfb386aaf4879b1b0b6d03ec008b24d17641ac95874b7cb25068957"
+            },
+            {
+              "elapsedMs": 17.686800000000176,
+              "heapIncreaseBeforeGc": 60662064,
+              "outputUtf16": 69,
+              "outputSha256": "5e20809bcbfb386aaf4879b1b0b6d03ec008b24d17641ac95874b7cb25068957"
+            }
+          ]
+        },
+        "workingTree": {
+          "runs": [
+            {
+              "elapsedMs": 0.09130000000004657,
+              "heapIncreaseBeforeGc": 11168,
+              "outputUtf16": 69,
+              "outputSha256": "5e20809bcbfb386aaf4879b1b0b6d03ec008b24d17641ac95874b7cb25068957"
+            },
+            {
+              "elapsedMs": 0.12340000000017426,
+              "heapIncreaseBeforeGc": 11168,
+              "outputUtf16": 69,
+              "outputSha256": "5e20809bcbfb386aaf4879b1b0b6d03ec008b24d17641ac95874b7cb25068957"
+            },
+            {
+              "elapsedMs": 0.0728999999998905,
+              "heapIncreaseBeforeGc": 11168,
+              "outputUtf16": 69,
+              "outputSha256": "5e20809bcbfb386aaf4879b1b0b6d03ec008b24d17641ac95874b7cb25068957"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "lines": 500000,
+      "inputUtf16": 1000000,
+      "shape": "same",
+      "versions": {
+        "baseline": {
+          "runs": [
+            {
+              "elapsedMs": 144.5329999999999,
+              "heapIncreaseBeforeGc": 177210888,
+              "outputUtf16": 0,
+              "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "elapsedMs": 147.8202000000001,
+              "heapIncreaseBeforeGc": 177210424,
+              "outputUtf16": 0,
+              "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "elapsedMs": 156.2738999999999,
+              "heapIncreaseBeforeGc": 177412200,
+              "outputUtf16": 0,
+              "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        },
+        "workingTree": {
+          "runs": [
+            {
+              "elapsedMs": 0.053599999999960346,
+              "heapIncreaseBeforeGc": 5016,
+              "outputUtf16": 0,
+              "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "elapsedMs": 0.03389999999990323,
+              "heapIncreaseBeforeGc": 5016,
+              "outputUtf16": 0,
+              "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "elapsedMs": 0.0342000000000553,
+              "heapIncreaseBeforeGc": 5016,
+              "outputUtf16": 0,
+              "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "lines": 500000,
+      "inputUtf16": 1000000,
+      "shape": "one",
+      "versions": {
+        "baseline": {
+          "runs": [
+            {
+              "elapsedMs": 162.39480000000003,
+              "heapIncreaseBeforeGc": 177336088,
+              "outputUtf16": 71,
+              "outputSha256": "f0996607d0fae35b3c12142570db413e60339b6170ff2b2164007b25a5df9da1"
+            },
+            {
+              "elapsedMs": 167.7480999999998,
+              "heapIncreaseBeforeGc": 177171616,
+              "outputUtf16": 71,
+              "outputSha256": "f0996607d0fae35b3c12142570db413e60339b6170ff2b2164007b25a5df9da1"
+            },
+            {
+              "elapsedMs": 159.82319999999982,
+              "heapIncreaseBeforeGc": 177415432,
+              "outputUtf16": 71,
+              "outputSha256": "f0996607d0fae35b3c12142570db413e60339b6170ff2b2164007b25a5df9da1"
+            }
+          ]
+        },
+        "workingTree": {
+          "runs": [
+            {
+              "elapsedMs": 0.09110000000009677,
+              "heapIncreaseBeforeGc": 11168,
+              "outputUtf16": 71,
+              "outputSha256": "f0996607d0fae35b3c12142570db413e60339b6170ff2b2164007b25a5df9da1"
+            },
+            {
+              "elapsedMs": 0.098700000000008,
+              "heapIncreaseBeforeGc": 11168,
+              "outputUtf16": 71,
+              "outputSha256": "f0996607d0fae35b3c12142570db413e60339b6170ff2b2164007b25a5df9da1"
+            },
+            {
+              "elapsedMs": 0.09879999999975553,
+              "heapIncreaseBeforeGc": 11168,
+              "outputUtf16": 71,
+              "outputSha256": "f0996607d0fae35b3c12142570db413e60339b6170ff2b2164007b25a5df9da1"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "startedAt": "2026-12-02T05:46:26.457Z",
+  "measuredAt": "2026-12-02T05:46:29.014Z",
+  "commit": "ddc4b4e23c7f5758f0dea27b0dd788450c8923ae",
+  "comparison": {
+    "mode": "tree",
+    "baselineCommit": "ddc4b4e23c7f5758f0dea27b0dd788450c8923ae",
+    "baselineName": "baseline"
+  },
+  "modifiedFiles": "M .github/ISSUE_TEMPLATE/bug_report.yml\n M README.md\n M SECURITY.md\n M docs/ARCHITECTURE.md\n M docs/TESTING.md\n M docs/USAGE.md\n M e2e/base64.spec.ts\n M e2e/edit-storage.spec.ts\n M e2e/storage.spec.ts\n M index.html\n M src/components/CalculationStatus.tsx\n M src/documentLimitsCatalog.testing.ts\n M src/hooks/useCalculation.ts\n M src/hooks/useInput.ts\n M src/lib/storage/index.ts\n M src/lib/worker/calculationLimits.ts\n M src/toolCatalog.ts\n M src/tools/base64/index.tsx\n M src/tools/base64/useBase64Conversion.ts\n M src/tools/cert/index.tsx\n M src/tools/csv-json/index.tsx\n M src/tools/csv-json/useCsvJson.ts\n M src/tools/hash/index.tsx\n M src/tools/json-formatter/index.tsx\n M src/tools/jwt-decoder/index.tsx\n M src/tools/regex/index.tsx\n M src/tools/subnet/Aggregator.tsx\n M src/tools/text-count/logic.test.ts\n M src/tools/text-count/logic.ts\n M src/tools/text-count/useTextCount.ts\n M src/tools/text-diff/calculation.ts\n M src/tools/text-diff/index.tsx\n M src/tools/text-diff/packed.test.ts\n M src/tools/text-diff/unified.ts\n?? docs/records/review-diff-2026-12-02.json\n?? e2e/check-digit.spec.ts\n?? scripts/measure-review-refactors.mjs\n?? src/hooks/useTextReplacement.ts\n?? src/tools/check-digit/\n?? src/tools/text-diff/unifiedReference.testing.ts",
+  "node": "v24.22.1",
+  "os": "win32 10.0.26300",
+  "cpu": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+  "repetitions": 3,
+  "provenance": {
+    "baseline": {
+      "entry": "src/tools/text-diff/calculation.ts",
+      "source": "ddc4b4e23c7f5758f0dea27b0dd788450c8923ae",
+      "files": {
+        "src/lib/text/lines.ts": "5198425dc5ae2d1a8d97699a77adb98abc623a9cb36dbccf9e1e4ebefa2e2404",
+        "src/lib/text/surrogate.ts": "66847cc067ebc2160c5d4ccf178855f7d65ef5627496cdb1ccb7b2a7aa7cfc11",
+        "src/tools/text-diff/calculation.ts": "0e82083902d8157b0d9717a97004bc5192c057cb4a958fb8c9d1fbe3c1261341",
+        "src/tools/text-diff/logic.ts": "e7141ec3dec493fd2ff4cde21d140de4b3225f789b1d61ce4256a083242cb470",
+        "src/tools/text-diff/myers.ts": "7aebc35d621f047dbe7ccfd78e4895cbd7733f658897698d23b9ae1c8f541966",
+        "src/tools/text-diff/packed.ts": "4a40c3881eb5c6648443fbf35720c538341cf7757c0c2eb29dfa820836892710",
+        "src/tools/text-diff/unified.ts": "54371d694abfccda360f5224bf597260f815d1fdc71b3b1be7bdfb4571a62024"
+      },
+      "bundleSha256": "136b6121d70032b2715b590b0d5468d523b3aef4a9a651069d219dd7fcc721ed"
+    },
+    "workingTree": {
+      "entry": "src/tools/text-diff/calculation.ts",
+      "source": "workingTree",
+      "files": {
+        "src/lib/text/lines.ts": "5198425dc5ae2d1a8d97699a77adb98abc623a9cb36dbccf9e1e4ebefa2e2404",
+        "src/lib/text/surrogate.ts": "66847cc067ebc2160c5d4ccf178855f7d65ef5627496cdb1ccb7b2a7aa7cfc11",
+        "src/tools/text-diff/calculation.ts": "591d89566fa4b1bcbd46d9538e544045a967e7893e1b10d1a4921ae0761ddccd",
+        "src/tools/text-diff/logic.ts": "e7141ec3dec493fd2ff4cde21d140de4b3225f789b1d61ce4256a083242cb470",
+        "src/tools/text-diff/myers.ts": "7aebc35d621f047dbe7ccfd78e4895cbd7733f658897698d23b9ae1c8f541966",
+        "src/tools/text-diff/packed.ts": "4a40c3881eb5c6648443fbf35720c538341cf7757c0c2eb29dfa820836892710",
+        "src/tools/text-diff/unified.ts": "c6c6e82eab2b8d4399525167e378108239ee882aaf858b09f231bd6d8243b05c"
+      },
+      "bundleSha256": "face4d3488cac22785522eb86f55bfd8a734211dffa9b07fda8b7a36685cee53"
+    }
+  },
+  "snapshotFiles": {
+    "package-lock.json": "cc42a2625498e774c195e37b64489693bb0ad5db6f5c141d6f534dafbf169cbc",
+    "scripts/benchmark.mjs": "13c66acb744a65b2195ba08cd874d3131995f4409fbed133cd7e450f4623fbbf",
+    "scripts/benchmark-sources.mjs": "4f6a5ca193ec40a60dd5300c19523b91fc9b68844ac95f7d3f4a617deeee1c6d",
+    "scripts/measure-review-refactors.mjs": "aa0186759e060c13aa4a9fb82070b423f6a7ebf5a87d4f722824717744c28247",
+    "src/tools/text-diff/calculation.ts": "591d89566fa4b1bcbd46d9538e544045a967e7893e1b10d1a4921ae0761ddccd",
+    "src/tools/text-diff/packed.ts": "4a40c3881eb5c6648443fbf35720c538341cf7757c0c2eb29dfa820836892710",
+    "src/tools/text-diff/unified.ts": "c6c6e82eab2b8d4399525167e378108239ee882aaf858b09f231bd6d8243b05c",
+    "src/tools/text-diff/logic.ts": "e7141ec3dec493fd2ff4cde21d140de4b3225f789b1d61ce4256a083242cb470",
+    "src/lib/text/lines.ts": "5198425dc5ae2d1a8d97699a77adb98abc623a9cb36dbccf9e1e4ebefa2e2404",
+    "src/lib/text/surrogate.ts": "66847cc067ebc2160c5d4ccf178855f7d65ef5627496cdb1ccb7b2a7aa7cfc11",
+    "src/tools/text-diff/myers.ts": "7aebc35d621f047dbe7ccfd78e4895cbd7733f658897698d23b9ae1c8f541966"
+  },
+  "dependencySource": "比較元のリポジトリ内の依存は固定コミットから読む。外部パッケージは同一package-lockの現行インストールを共有する。"
+}

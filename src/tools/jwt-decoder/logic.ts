@@ -71,10 +71,12 @@ function parsePart(part: string, name: string): Part {
    * 表示には表記を保つ JSON 整形を使う。exp などの判定には JSON.parse した値を使う
    */
   const record = value as Record<string, unknown>;
-  const warnings: string[] = [];
+  let warnings: string[];
   let root: JsonNode;
   try {
-    root = parseJsonSource(text, warnings);
+    const parsed = parseJsonSource(text);
+    root = parsed.root;
+    warnings = parsed.warnings;
   } catch (e) {
     /** 整形できない場合（入れ子が深すぎるなど）に JSON.stringify へ切り替えると、大きな整数などが黙って変わるため、元のテキストのまま表示する */
     return { value: record, json: text, warnings: [`${name}：整形できないため、デコードしたテキストをそのまま表示しています（${errorMessage(e)}）`], entries: null };

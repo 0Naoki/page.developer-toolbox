@@ -56,7 +56,7 @@ export default function JsonFormatter() {
   const treeTooLarge = input.length > MAX_TREE_INPUT;
   const tree = useMemo(() => {
     if (view !== 'tree' || treeTooLarge || !input.trim()) return null;
-    return attempt(() => ({ root: parseJsonTree(input).root }));
+    return attempt(() => ({ root: parseJsonTree(input, null).root }));
   }, [view, treeTooLarge, input]);
 
   return (

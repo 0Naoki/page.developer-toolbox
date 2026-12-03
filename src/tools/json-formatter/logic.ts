@@ -20,13 +20,16 @@ export type JsonResult =
 /** 整形結果の上限（UTF-16コード単位）。Worker から画面への転送と描画で止まらないように */
 export const MAX_OUTPUT = 20_000_000;
 
-/** JSON文字列を整形（または圧縮）する。値の表記は変えない */
-export function formatJson(input: string, indent: JsonIndent = 2, sortKeys = false): JsonResult {
+/**
+ * JSON文字列を整形（または圧縮）する。値の表記は変えない。
+ * @param warningLimit - 警告の収集上限。既定は全件。省略した警告は残りの件数で知らせる。
+ */
+export function formatJson(input: string, indent: JsonIndent = 2, sortKeys = false, warningLimit = Infinity): JsonResult {
   const text = input.replace(/^\uFEFF/, '');
   if (text.trim() === '') return { ok: true, output: '', warnings: [] };
-  const warnings: string[] = [];
   try {
-    const root = parseJsonSource(text, warnings);
+    const { root, warnings, warningTotal } = parseJsonSource(text, warningLimit);
+    if (warningTotal > warnings.length) warnings.push(`ほか ${formatNumber(warningTotal - warnings.length)} 件の警告があります`);
     const unit = indent === 'minify' ? null : indent === 'tab' ? '\t' : ' '.repeat(indent);
     return { ok: true, output: serializeJsonTree(root, unit, sortKeys, 0, MAX_OUTPUT), warnings };
   } catch (e) {
@@ -42,8 +45,5 @@ const MAX_WARNINGS_SHOWN = 5;
  * 整形し、警告を先頭 {@link MAX_WARNINGS_SHOWN} 件と残りの件数にまとめる（計算 Worker から画面へ返す形）。
  */
 export function formatJsonForScreen(input: string, indent: JsonIndent, sortKeys: boolean): JsonResult {
-  const result = formatJson(input, indent, sortKeys);
-  if (!result.ok || result.warnings.length <= MAX_WARNINGS_SHOWN) return result;
-  const rest = result.warnings.length - MAX_WARNINGS_SHOWN;
-  return { ...result, warnings: [...result.warnings.slice(0, MAX_WARNINGS_SHOWN), `ほか ${formatNumber(rest)} 件の警告があります`] };
+  return formatJson(input, indent, sortKeys, MAX_WARNINGS_SHOWN);
 }

@@ -1,0 +1,209 @@
+{
+  "scope": "同じキーを繰り返すJSONから画面用の整形結果を作る。入力作成・GC・出力照合は計測外。ヒープ増加は呼出し前後の差で、ピークやブラウザ全体の使用量ではない。",
+  "cases": [
+    {
+      "entries": 10000,
+      "inputUtf16": 60001,
+      "versions": {
+        "baseline": {
+          "runs": [
+            {
+              "elapsedMs": 13.974399999999832,
+              "heapIncreaseBeforeGc": 6408160,
+              "outputSha256": "afc00c6dfe5469238841546619669648876a28e8998295ae075157ba64729440",
+              "returnedWarnings": 6
+            },
+            {
+              "elapsedMs": 15.43690000000015,
+              "heapIncreaseBeforeGc": 4593328,
+              "outputSha256": "afc00c6dfe5469238841546619669648876a28e8998295ae075157ba64729440",
+              "returnedWarnings": 6
+            },
+            {
+              "elapsedMs": 15.030199999999923,
+              "heapIncreaseBeforeGc": 4693008,
+              "outputSha256": "afc00c6dfe5469238841546619669648876a28e8998295ae075157ba64729440",
+              "returnedWarnings": 6
+            }
+          ]
+        },
+        "workingTree": {
+          "runs": [
+            {
+              "elapsedMs": 11.835399999999936,
+              "heapIncreaseBeforeGc": 7727064,
+              "outputSha256": "afc00c6dfe5469238841546619669648876a28e8998295ae075157ba64729440",
+              "returnedWarnings": 6
+            },
+            {
+              "elapsedMs": 6.3952999999999065,
+              "heapIncreaseBeforeGc": 7428944,
+              "outputSha256": "afc00c6dfe5469238841546619669648876a28e8998295ae075157ba64729440",
+              "returnedWarnings": 6
+            },
+            {
+              "elapsedMs": 8.417300000000068,
+              "heapIncreaseBeforeGc": 7196240,
+              "outputSha256": "afc00c6dfe5469238841546619669648876a28e8998295ae075157ba64729440",
+              "returnedWarnings": 6
+            }
+          ]
+        }
+      }
+    },
+    {
+      "entries": 100000,
+      "inputUtf16": 600001,
+      "versions": {
+        "baseline": {
+          "runs": [
+            {
+              "elapsedMs": 65.2935,
+              "heapIncreaseBeforeGc": 53912272,
+              "outputSha256": "0ab4b5ae1ccd6e461374f366dcef4796e0ee8c673fb0fcef9dd40fdd749eb856",
+              "returnedWarnings": 6
+            },
+            {
+              "elapsedMs": 61.01420000000007,
+              "heapIncreaseBeforeGc": 54060232,
+              "outputSha256": "0ab4b5ae1ccd6e461374f366dcef4796e0ee8c673fb0fcef9dd40fdd749eb856",
+              "returnedWarnings": 6
+            },
+            {
+              "elapsedMs": 59.775499999999965,
+              "heapIncreaseBeforeGc": 80414064,
+              "outputSha256": "0ab4b5ae1ccd6e461374f366dcef4796e0ee8c673fb0fcef9dd40fdd749eb856",
+              "returnedWarnings": 6
+            }
+          ]
+        },
+        "workingTree": {
+          "runs": [
+            {
+              "elapsedMs": 47.99890000000005,
+              "heapIncreaseBeforeGc": 60714072,
+              "outputSha256": "0ab4b5ae1ccd6e461374f366dcef4796e0ee8c673fb0fcef9dd40fdd749eb856",
+              "returnedWarnings": 6
+            },
+            {
+              "elapsedMs": 47.848099999999704,
+              "heapIncreaseBeforeGc": 61063064,
+              "outputSha256": "0ab4b5ae1ccd6e461374f366dcef4796e0ee8c673fb0fcef9dd40fdd749eb856",
+              "returnedWarnings": 6
+            },
+            {
+              "elapsedMs": 46.6873999999998,
+              "heapIncreaseBeforeGc": 60976160,
+              "outputSha256": "0ab4b5ae1ccd6e461374f366dcef4796e0ee8c673fb0fcef9dd40fdd749eb856",
+              "returnedWarnings": 6
+            }
+          ]
+        }
+      }
+    },
+    {
+      "entries": 250000,
+      "inputUtf16": 1500001,
+      "versions": {
+        "baseline": {
+          "runs": [
+            {
+              "elapsedMs": 133.39779999999973,
+              "heapIncreaseBeforeGc": 134743056,
+              "outputSha256": "740e9b8e341f0aff4a509391ac5d72e0ce0b4c829d01fa4ad0e198356da50f75",
+              "returnedWarnings": 6
+            },
+            {
+              "elapsedMs": 161.90970000000016,
+              "heapIncreaseBeforeGc": 132213360,
+              "outputSha256": "740e9b8e341f0aff4a509391ac5d72e0ce0b4c829d01fa4ad0e198356da50f75",
+              "returnedWarnings": 6
+            },
+            {
+              "elapsedMs": 169.76859999999988,
+              "heapIncreaseBeforeGc": 132172480,
+              "outputSha256": "740e9b8e341f0aff4a509391ac5d72e0ce0b4c829d01fa4ad0e198356da50f75",
+              "returnedWarnings": 6
+            }
+          ]
+        },
+        "workingTree": {
+          "runs": [
+            {
+              "elapsedMs": 195.34709999999995,
+              "heapIncreaseBeforeGc": 87956472,
+              "outputSha256": "740e9b8e341f0aff4a509391ac5d72e0ce0b4c829d01fa4ad0e198356da50f75",
+              "returnedWarnings": 6
+            },
+            {
+              "elapsedMs": 168.3819999999996,
+              "heapIncreaseBeforeGc": 87916336,
+              "outputSha256": "740e9b8e341f0aff4a509391ac5d72e0ce0b4c829d01fa4ad0e198356da50f75",
+              "returnedWarnings": 6
+            },
+            {
+              "elapsedMs": 176.32630000000017,
+              "heapIncreaseBeforeGc": 87911152,
+              "outputSha256": "740e9b8e341f0aff4a509391ac5d72e0ce0b4c829d01fa4ad0e198356da50f75",
+              "returnedWarnings": 6
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "startedAt": "2026-12-02T21:42:46.873Z",
+  "measuredAt": "2026-12-02T21:42:50.489Z",
+  "commit": "ddc4b4e23c7f5758f0dea27b0dd788450c8923ae",
+  "comparison": {
+    "mode": "tree",
+    "baselineCommit": "ddc4b4e23c7f5758f0dea27b0dd788450c8923ae",
+    "baselineName": "baseline"
+  },
+  "modifiedFiles": "M .github/ISSUE_TEMPLATE/bug_report.yml\n M README.md\n M SECURITY.md\n M docs/ARCHITECTURE.md\n M docs/PERFORMANCE.md\n M docs/TESTING.md\n M docs/USAGE.md\n M docs/records/PERFORMANCE.md\n M e2e/base64.spec.ts\n M e2e/browser-security.spec.ts\n M e2e/edit-storage.spec.ts\n M e2e/hash.spec.ts\n M e2e/offline.spec.ts\n M e2e/regex.spec.ts\n M e2e/storage.spec.ts\n M e2e/subnet.spec.ts\n M index.html\n M src/App.tsx\n M src/components/CalculationStatus.tsx\n M src/components/LargeTextInput.tsx\n M src/documentLimitsCatalog.testing.ts\n M src/hooks/useAsyncFor.ts\n M src/hooks/useCalculation.ts\n M src/hooks/useFileLoader.ts\n M src/hooks/useInput.ts\n M src/hooks/useLatestRead.ts\n M src/hooks/useSameData.ts\n M src/hooks/useWorkerJob.ts\n M src/lib/crypto/asn1.ts\n M src/lib/crypto/curves.ts\n M src/lib/crypto/pem.ts\n M src/lib/jsonTree.ts\n M src/lib/offline/serviceWorkerPolicy.ts\n M src/lib/random.ts\n M src/lib/settings.ts\n M src/lib/storage/clearState.ts\n M src/lib/storage/index.ts\n M src/lib/storage/inputCatalog.ts\n M src/lib/worker/calculationLimits.ts\n M src/lib/worker/runWorker.test.ts\n M src/lib/worker/runWorker.ts\n M src/sourceScan.testing.ts\n M src/toolCatalog.ts\n M src/tools/base64/index.tsx\n M src/tools/base64/useBase64Conversion.ts\n M src/tools/business-days/RangeTab.tsx\n M src/tools/business-days/holidays.ts\n M src/tools/business-days/index.tsx\n M src/tools/business-days/logic.ts\n M src/tools/cert/chain.ts\n M src/tools/cert/diagnostics.ts\n M src/tools/cert/extensions.ts\n M src/tools/cert/index.tsx\n M src/tools/cert/name.ts\n M src/tools/cert/pem.ts\n M src/tools/cert/validity.ts\n M src/tools/cron/Builder.tsx\n M src/tools/cron/describe.ts\n M src/tools/cron/logic.test.ts\n M src/tools/cron/parse.ts\n M src/tools/csv-json/fileOptions.test.ts\n M src/tools/csv-json/fileOptions.ts\n M src/tools/csv-json/index.tsx\n M src/tools/csv-json/logic.ts\n M src/tools/csv-json/parseCsv.ts\n M src/tools/csv-json/useCsvJson.ts\n M src/tools/csv-json/writeCsv.ts\n M src/tools/hash/index.tsx\n M src/tools/json-formatter/index.tsx\n M src/tools/json-formatter/logic.test.ts\n M src/tools/json-formatter/logic.ts\n M src/tools/json-formatter/tree.ts\n M src/tools/jwt-decoder/alg.ts\n M src/tools/jwt-decoder/calculation.ts\n M src/tools/jwt-decoder/index.tsx\n M src/tools/jwt-decoder/keys.ts\n M src/tools/jwt-decoder/logic.ts\n M src/tools/jwt-decoder/useVerification.ts\n M src/tools/password-generator/index.tsx\n M src/tools/password-generator/logic.test.ts\n M src/tools/password-generator/logic.ts\n M src/tools/radix/float.test.ts\n M src/tools/radix/float.ts\n M src/tools/radix/logic.test.ts\n M src/tools/radix/logic.ts\n M src/tools/regex/index.tsx\n M src/tools/regex/logic.ts\n M src/tools/subnet/Aggregator.tsx\n M src/tools/subnet/OverlapCheck.tsx\n M src/tools/subnet/Splitter.tsx\n M src/tools/subnet/ipv4.test.ts\n M src/tools/subnet/ipv4.ts\n M src/tools/subnet/ranges.ts\n M src/tools/subnet/useNetwork.ts\n M src/tools/subnet/vlsm.ts\n M src/tools/text-count/encoding.ts\n M src/tools/text-count/index.tsx\n M src/tools/text-count/invisible.ts\n M src/tools/text-count/logic.test.ts\n M src/tools/text-count/logic.ts\n M src/tools/text-count/useTextCount.ts\n M src/tools/text-diff/calculation.ts\n M src/tools/text-diff/index.tsx\n M src/tools/text-diff/logic.test.ts\n M src/tools/text-diff/logic.ts\n M src/tools/text-diff/packed.test.ts\n M src/tools/text-diff/packed.ts\n M src/tools/text-diff/preview.ts\n M src/tools/text-diff/unified.ts\n M src/tools/unix-time/Bulk.tsx\n M src/tools/unix-time/logic.ts\n M src/tools/uuid/logic.ts\n M src/tools/wareki/index.tsx\n M src/tools/wareki/logic.test.ts\n M src/tools/wareki/logic.ts\n?? docs/records/json-warning-budget.json\n?? docs/records/review-count-2026-12-02.json\n?? docs/records/review-diff-2026-12-02.json\n?? e2e/check-digit.spec.ts\n?? scripts/measure-json-warnings.mjs\n?? scripts/measure-review-refactors.mjs\n?? src/hooks/useTextReplacement.ts\n?? src/lib/jsonTree.test.ts\n?? src/tools/check-digit/\n?? src/tools/text-diff/unifiedReference.testing.ts",
+  "node": "v24.22.1",
+  "os": "win32 10.0.26300",
+  "cpu": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+  "repetitions": 3,
+  "provenance": {
+    "baseline": {
+      "entry": "src/tools/json-formatter/logic.ts",
+      "source": "ddc4b4e23c7f5758f0dea27b0dd788450c8923ae",
+      "files": {
+        "src/lib/jsonTree.ts": "5337b1846e3ad51f8502af7bc1ca24dcd23bf08f04fdae13bec081dd95a75c82",
+        "src/lib/number.ts": "702c85b5ad84ea2240cd0f10bbdbca9416c76cd94c5186729e26faf074920dd0",
+        "src/lib/text/lines.ts": "5198425dc5ae2d1a8d97699a77adb98abc623a9cb36dbccf9e1e4ebefa2e2404",
+        "src/lib/text/surrogate.ts": "66847cc067ebc2160c5d4ccf178855f7d65ef5627496cdb1ccb7b2a7aa7cfc11",
+        "src/lib/text/textPreview.ts": "eef236e53fb7aa4609050b26cdc4f021e358a5cb05ba74673fe11c0a4965a819",
+        "src/tools/json-formatter/logic.ts": "392b9972300850e403302a69c3aa4e0a86aa0ae9f1eee3c0aee4fcf6245a38e3"
+      },
+      "bundleSha256": "005cac9a1e9bbad941a2056955686b11e9206922e38a0b039db5acf6de767c76"
+    },
+    "workingTree": {
+      "entry": "src/tools/json-formatter/logic.ts",
+      "source": "workingTree",
+      "files": {
+        "src/lib/jsonTree.ts": "1eaa33bf342f37c061dfff0259fba8935994e5d4a99eb8369978788b7220f629",
+        "src/lib/number.ts": "702c85b5ad84ea2240cd0f10bbdbca9416c76cd94c5186729e26faf074920dd0",
+        "src/lib/text/lines.ts": "5198425dc5ae2d1a8d97699a77adb98abc623a9cb36dbccf9e1e4ebefa2e2404",
+        "src/lib/text/surrogate.ts": "66847cc067ebc2160c5d4ccf178855f7d65ef5627496cdb1ccb7b2a7aa7cfc11",
+        "src/lib/text/textPreview.ts": "eef236e53fb7aa4609050b26cdc4f021e358a5cb05ba74673fe11c0a4965a819",
+        "src/tools/json-formatter/logic.ts": "4516043b47f39b25fe8066401da7f1ec7c7222ac7ac2b7d3c201313b21f16343"
+      },
+      "bundleSha256": "38f6b5bf8b6dba3b54299c09127d39a06c642a5b62f6393055ba08df4baae13e"
+    }
+  },
+  "snapshotFiles": {
+    "package-lock.json": "cc42a2625498e774c195e37b64489693bb0ad5db6f5c141d6f534dafbf169cbc",
+    "scripts/benchmark.mjs": "13c66acb744a65b2195ba08cd874d3131995f4409fbed133cd7e450f4623fbbf",
+    "scripts/benchmark-sources.mjs": "4f6a5ca193ec40a60dd5300c19523b91fc9b68844ac95f7d3f4a617deeee1c6d",
+    "scripts/measure-json-warnings.mjs": "2b8b63d01b307d1e56605f2aeb87ce78649a2f31f9186908ebb0cc34d58a3893",
+    "src/tools/json-formatter/logic.ts": "4516043b47f39b25fe8066401da7f1ec7c7222ac7ac2b7d3c201313b21f16343",
+    "src/lib/number.ts": "702c85b5ad84ea2240cd0f10bbdbca9416c76cd94c5186729e26faf074920dd0",
+    "src/lib/jsonTree.ts": "1eaa33bf342f37c061dfff0259fba8935994e5d4a99eb8369978788b7220f629",
+    "src/lib/text/surrogate.ts": "66847cc067ebc2160c5d4ccf178855f7d65ef5627496cdb1ccb7b2a7aa7cfc11",
+    "src/lib/text/textPreview.ts": "eef236e53fb7aa4609050b26cdc4f021e358a5cb05ba74673fe11c0a4965a819",
+    "src/lib/text/lines.ts": "5198425dc5ae2d1a8d97699a77adb98abc623a9cb36dbccf9e1e4ebefa2e2404"
+  },
+  "dependencySource": "比較元のリポジトリ内の依存は固定コミットから読む。外部パッケージは同一package-lockの現行インストールを共有する。"
+}
