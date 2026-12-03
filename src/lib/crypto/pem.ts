@@ -9,7 +9,7 @@ import { base64ToBytes } from '../bytes';
 import { LINE_BREAK } from '../text/lines';
 
 /** PEM の1つのブロック。type は BEGIN の行の種類（CERTIFICATE・PUBLIC KEY など） */
-export type PemBlock = { type: string; der: Uint8Array<ArrayBuffer> };
+type PemBlock = { type: string; der: Uint8Array<ArrayBuffer> };
 
 export const PEM_UNMATCHED = '-----BEGIN と -----END の組がそろっていません';
 

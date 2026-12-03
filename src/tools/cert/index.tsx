@@ -23,7 +23,7 @@ import { FileDrop } from '../../components/FileDrop';
 import { LargeTextInput } from '../../components/LargeTextInput';
 import { ToolShell } from '../../components/ToolShell';
 import { useFileLoader } from '../../hooks/useFileLoader';
-import { diagnoseItems } from './diagnostics';
+import { MAX_ERRORS_SHOWN, diagnoseItems } from './diagnostics';
 import { SAMPLE_CERTIFICATE } from './sample';
 import { containsPrivateKey } from '../../lib/crypto/privateKey';
 import { MAX_INPUT, readFileBytes, readPem, type DerItem } from './pem';
@@ -108,8 +108,8 @@ export default function CertTool() {
             {p.ok ? p.item.kind === 'certificate' ? <CertView cert={p.item} certs={result.certs} /> : <CsrView csr={p.item} /> : <ErrorText message={p.error} />}
           </section>
         ))}
-      {result?.ok && result.errorCount > result.maxErrors && (
-        <ErrorText message={`読み取れないブロックは全 ${result.errorCount} 件です（先頭 ${result.maxErrors} 件を表示）。`} />
+      {result?.ok && result.unreadable.length > MAX_ERRORS_SHOWN && (
+        <ErrorText message={`読み取れないブロックは全 ${result.unreadable.length} 件です（先頭 ${MAX_ERRORS_SHOWN} 件を表示）。`} />
       )}
 
       <details className="cert-help stack">

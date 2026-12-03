@@ -14,7 +14,7 @@ export const MEASURES: { value: Measure; label: string; hint: string }[] = [
   { value: 'width', label: '桁数（全角=2）', hint: '帳票や画面の表示幅（半角=1、全角=2）' },
 ];
 
-export type LineStat = { no: number; text: string; value: number; over: boolean };
+type LineStat = { no: number; text: string; value: number; over: boolean };
 
 export const LINE_PAGE_SIZE = 100;
 const LINE_PREVIEW_SIZE = 1000;

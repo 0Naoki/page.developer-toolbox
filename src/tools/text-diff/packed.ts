@@ -3,7 +3,7 @@ import type { DiffLine, DiffRow } from './logic';
 
 /** 変更のない連続行。本文を行ごとに複製せず、入力と行番号から復元する。 */
 export type EqualRange = { kind: 'range'; leftNo: number; rightNo: number; count: number; from: number; blockStart?: number };
-export type PackedBlock = EqualRange | DiffRow;
+type PackedBlock = EqualRange | DiffRow;
 export type PackedRows = {
   blocks: PackedBlock[];
   before: string; after: string;

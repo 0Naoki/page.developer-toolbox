@@ -31,7 +31,7 @@ export function childPath(parent: string, step: { name: string } | { index: numb
 }
 
 /** ツリーの1つの子（表示の名前・場所・値） */
-export type TreeChild = { label: string; path: string; node: JsonNode };
+type TreeChild = { label: string; path: string; node: JsonNode };
 
 /** ソートしたキーの並び。「さらに表示」のたびにソートし直さないよう、オブジェクトごとに覚える */
 const sortedCache = new WeakMap<JsonNode, ReturnType<typeof sortedEntries>>();

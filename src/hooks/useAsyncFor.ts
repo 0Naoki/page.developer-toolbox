@@ -3,7 +3,7 @@ import type { AsyncContext } from '../lib/asyncContext';
 import { useSameData } from './useSameData';
 
 /** useAsyncFor の結果。ready が false の間は計算中（または key が null）で、run が報告した途中経過を progress に持つ */
-export type AsyncResult<T, P = never> = { ready: true; value: T } | { ready: false; progress: P | null };
+type AsyncResult<T, P = never> = { ready: true; value: T } | { ready: false; progress: P | null };
 
 type State<K, T, P> = { key: K; done: true; value: T } | { key: K; done: false; progress: P };
 

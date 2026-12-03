@@ -18,7 +18,7 @@ export type Calendar = {
 
 export const DEFAULT_CALENDAR: Calendar = { weekend: [0, 6], holidays: true, yearEnd: false, extra: [] };
 
-export type DayInfo = { business: boolean; reason: string | null };
+type DayInfo = { business: boolean; reason: string | null };
 
 function checkRange(date: Ymd, cal: Calendar) {
   if (cal.holidays && (date.y < HOLIDAY_MIN_YEAR || date.y > HOLIDAY_MAX_YEAR)) {
@@ -52,7 +52,7 @@ export const MAX_INVALID_SHOWN = 20;
 export const MAX_INVALID_PREVIEW = 100;
 
 /** 読めない項目の診断。text は表示用の抜粋、length は元の長さ（UTF-16 の単位。抜粋したかの判定に使う）、chars は元の文字数（コードポイント数。文言に出す） */
-export type InvalidHoliday = { line: number; text: string; length: number; chars: number };
+type InvalidHoliday = { line: number; text: string; length: number; chars: number };
 
 /**
  * 会社独自の休日の入力を読む。1行に1日付で、カンマで区切ってもよい。
@@ -212,7 +212,7 @@ export function lastBusinessDayOfMonth(y: number, m: number, cal: Calendar): Ymd
   return null;
 }
 
-export type MonthSummary = { month: number; business: number; first: Ymd | null; last: Ymd | null };
+type MonthSummary = { month: number; business: number; first: Ymd | null; last: Ymd | null };
 
 /** 年間の月別営業日数 */
 export function yearSummary(y: number, cal: Calendar): MonthSummary[] {

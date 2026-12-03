@@ -14,7 +14,7 @@ type Tables = {
   euc3: Set<string>;
 };
 
-export type VendorKind = 'NEC特殊文字' | 'NEC選定IBM拡張文字' | 'IBM拡張文字';
+type VendorKind = 'NEC特殊文字' | 'NEC選定IBM拡張文字' | 'IBM拡張文字';
 
 let tables: Tables | null = null;
 

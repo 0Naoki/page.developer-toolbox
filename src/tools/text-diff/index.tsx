@@ -27,16 +27,12 @@ import { textPreview } from '../../lib/text/textPreview';
 import type { DiffCalculation } from './calculation';
 import type { DiffLine } from './logic';
 import type { FoldedRow, UnifiedDisplayRow } from './rows';
-import { splitPreview, unifiedPreview } from './preview';
+import { LINE_PREVIEW_LIMIT, RENDER_STEP, splitPreview, unifiedPreview } from './preview';
 import { formatNumber } from '../../lib/number';
 import { Check } from '../../components/Check';
 
 type View = 'split' | 'unified';
 
-/** 一度に描画する行数（数万行を一度に描画すると画面が固まるため） */
-const RENDER_STEP = 1000;
-/** 改行がない長い入力でも、1セルに全文を描画しない。 */
-const LINE_PREVIEW_LIMIT = 2_000;
 
 const SAMPLE_BEFORE = `SELECT id, name, price
 FROM products

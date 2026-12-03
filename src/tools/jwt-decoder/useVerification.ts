@@ -50,9 +50,8 @@ const NO_KEY: LoadedKey = { key: null, error: '', warning: null, source: '' };
 export function useVerification(data: VerifyToken | null): VerificationState {
   const [keyText, setKeyText] = useState('');
   const [encoding, setEncoding] = usePreference<SecretEncoding>('jwt:secret-encoding', 'utf-8', oneOf('utf-8', 'base64'));
-  /** alg・kidがオブジェクトのときは検証に使わず、再計算の判断も文字列の値だけで行う。 */
-  const alg = typeof data?.header.alg === 'string' ? data.header.alg : undefined;
-  const kid = typeof data?.header.kid === 'string' ? data.header.kid : undefined;
+  const alg = data?.header.alg;
+  const kid = data?.header.kid;
   const hmac = isHmacAlg(alg);
 
   const key = useMemo((): LoadedKey => {

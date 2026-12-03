@@ -51,7 +51,7 @@ function invisibleInfo(ch: string): InvisibleInfo | null {
   return null;
 }
 
-export type InvisibleOccurrence = InvisibleInfo & { codePoint: string; line: number; column: number; offset: number };
+type InvisibleOccurrence = InvisibleInfo & { codePoint: string; line: number; column: number; offset: number };
 export type InvisibleInspection = {
   newlines: { crlf: number; lf: number; cr: number };
   mixedNewlines: boolean;

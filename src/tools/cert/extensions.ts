@@ -58,7 +58,7 @@ export function formatIpv6Bytes(v: Uint8Array): string {
   return formatIpv6Groups(Array.from({ length: 8 }, (_, i) => view.getUint16(i * 2)));
 }
 
-export type GeneralName = { type: 'DNS' | 'IP' | 'メール' | 'URI' | 'ディレクトリ名' | 'その他'; value: string };
+type GeneralName = { type: 'DNS' | 'IP' | 'メール' | 'URI' | 'ディレクトリ名' | 'その他'; value: string };
 
 function readGeneralName(n: Node | undefined): GeneralName {
   if (n === undefined) throw new Error('別名の値を読めません');

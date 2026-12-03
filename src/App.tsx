@@ -18,7 +18,6 @@ const MAX_RECENT = 5;
 /** お気に入りとして読み込む件数の上限（保存された値の検証用。ツールの数より十分に大きくする） */
 const MAX_FAVORITES = 100;
 const isFavorites = arrayOf(isString, MAX_FAVORITES);
-const NO_FAVORITES: string[] = [];
 
 export function App() {
   const [clearFailure, setClearFailure] = useState<{ retry: () => void; sharedPending: boolean; offlinePending: boolean } | null>(null);
@@ -33,7 +32,7 @@ export function App() {
    * 保存値を ToolId の配列として検証すると、ツールを1つ削除しただけで一覧全体が検証に通らず、既定値（空）に戻ってしまうため
    */
   const [storedRecent, setRecent] = usePreference<string[]>('recent', [], arrayOf(isString, MAX_RECENT));
-  const [storedFavorites, setFavorites] = usePreference<string[]>('favorites', NO_FAVORITES, isFavorites, true);
+  const [storedFavorites, setFavorites] = usePreference<string[]>('favorites', [], isFavorites, true);
   const recent = storedRecent.filter(isToolId);
   const favorites = storedFavorites.filter(isToolId);
   const [theme, setTheme] = useTheme();

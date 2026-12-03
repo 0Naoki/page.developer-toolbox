@@ -9,11 +9,8 @@
  * - `preferences.ts`：表示設定（usePreference）の保存キーと読み書き、起動時の古いキーの整理
  * - `inputSaveFailures.ts`：保存に失敗した入力の一覧（画面の通知用）
  *
- * 入力内容の保存先は、常に sessionStorage（タブごと）。ツールを切り替えても再読み込みしても残るが、タブを閉じると消える。
- * localStorage には入力を保存しない。GitHub Pages では、同じアカウント（または組織）のサイトがすべて同じオリジンになり、
- * localStorage を共有するため（同じオリジンのほかのサイトから、いつでも読める）。
- *
- * 表示設定（インデント幅など）は機密ではないため、localStorage に保存する（usePreference）。
+ * 入力はsessionStorage、表示設定はlocalStorageへ保存する。機密値はこの入口に渡さない。
+ * 保存先の理由とセッション復元の制約はSECURITY.md、消去との調整はdocs/STORAGE.mdにある。
  */
 
 import { INPUT_PREFIX, safe } from './io';
@@ -22,13 +19,13 @@ import { discardClearedTabData, isClearingData } from './clear';
 import { pruneStaleKeys } from './preferences';
 
 /**
- * 画面・フックに公開するのは、ロック付きの操作と、読み取りに使う名前だけ。
- * ロックも消去世代の記録もしない clearAppData などは公開しない（全消去や別タブの保存の決まりを迂回させない）
+ * 全消去はロックで順序を調整し、通常の保存は消去世代を確認して対象キーだけを操作する。
+ * 画面・フックへはこの境界を守る入口を公開し、低水準のclearAppDataなどは公開しない。
  */
 export { INPUT_TOOLS, type InputKey } from './inputCatalog';
 export { isClearingData, subscribeClearData, clearAllData } from './clear';
 export { getInputSaveFailures, hasInputSaveFailure, setInputSaveFailure, subscribeInputSaveFailures, type InputSaveFailure } from './inputSaveFailures';
-/** 表示設定は入力と違い、ロックを取らない（利用者が値を変えたときだけ、その設定のキーへ書く） */
+/** 通常の保存はロックを取らない。表示設定は利用者が変えたキーだけに書く。 */
 export { pruneInvalidSetting, readStoredSetting, storedSettingUpdateBase, settingStorageKey, settingValueFromEvent, writeStoredSetting } from './preferences';
 
 /**

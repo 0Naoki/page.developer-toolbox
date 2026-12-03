@@ -5,14 +5,13 @@ import { ToolShell } from '../../components/ToolShell';
 import { usePreference } from '../../hooks/usePreference';
 import { isBoolean, oneOf } from '../../lib/settings';
 import { formatJstLabeled, showsMillis } from '../../lib/time/dateTimeFormat';
-import { createSortableIdGenerators, inspectId, uuidV4 } from './logic';
+import { COUNTS, createSortableIdGenerators, inspectId, uuidV4 } from './logic';
 import { ErrorText } from '../../components/ErrorMessage';
 import { attempt } from '../../lib/errors';
 import { Check } from '../../components/Check';
 import { KvRow } from '../../components/KvRow';
 
 type Kind = 'v4' | 'v7' | 'ulid';
-const COUNTS = [1, 5, 10, 50, 100];
 
 const DESCRIPTIONS: Record<Kind, string> = {
   v4: '完全にランダムな UUID。最も広く使われる形式です。',

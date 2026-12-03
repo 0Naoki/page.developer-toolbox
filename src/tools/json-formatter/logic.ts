@@ -39,7 +39,7 @@ export function formatJson(input: string, indent: JsonIndent = 2, sortKeys = fal
 }
 
 /** 画面へ返す警告の件数。大量の重複キーの警告まで転送すると、計算後の転送と描画で止まるため */
-const MAX_WARNINGS_SHOWN = 5;
+export const MAX_WARNINGS_SHOWN = 5;
 
 /**
  * 整形し、警告を先頭 {@link MAX_WARNINGS_SHOWN} 件と残りの件数にまとめる（計算 Worker から画面へ返す形）。

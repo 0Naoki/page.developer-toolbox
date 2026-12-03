@@ -15,7 +15,7 @@ import { usePreference } from '../../hooks/usePreference';
 import { useWorkerJob, type WorkerJobOptions } from '../../hooks/useWorkerJob';
 import { TEXT_PREVIEW_LIMIT } from '../../lib/text/textPreview';
 import { createRegexWorker } from './createWorker';
-import { MAX_MATCHES, MAX_TEXT, isStoredFlags, validateRegexInputSize, type Match, type RegexInput, type RegexResult } from './logic';
+import { MAX_MATCHES, MAX_TEXT, TIMEOUT_MS, isStoredFlags, validateRegexInputSize, type Match, type RegexInput, type RegexResult } from './logic';
 import { ErrorBox, ErrorText } from '../../components/ErrorMessage';
 import { TextOutputPreview } from '../../components/FormattedOutput';
 import { ClippedText } from '../../components/ClippedText';
@@ -26,7 +26,6 @@ const FLAGS = [
   ['g', 'すべて検索'], ['i', '大文字小文字を無視'], ['m', '複数行の ^ / $'],
   ['s', '. が改行に一致'], ['u', 'Unicode'], ['y', '先頭から連続一致'],
 ] as const;
-const TIMEOUT_MS = 2000;
 const WORKER_OPTIONS: WorkerJobOptions<RegexInput> = {
   create: createRegexWorker,
   timeout: TIMEOUT_MS,

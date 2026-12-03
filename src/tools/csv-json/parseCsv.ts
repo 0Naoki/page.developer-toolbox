@@ -1,7 +1,7 @@
 import type { Delimiter } from './csvFormat';
 import { codePointCount } from '../../lib/text/surrogate';
 
-export type ParseOptions = {
+type ParseOptions = {
   /**
    * 区切り文字の直後の空白を読み飛ばす（Python の csv の skipinitialspace と同じ）。
    * 手書きの CSV によくある「a, "b,c"」を正しく2列として読める。

@@ -7,7 +7,7 @@
  */
 
 export const CATEGORIES = ['変換・整形', 'テキスト', '日付・時刻', 'ネットワーク', '生成・セキュリティ'] as const;
-export type Category = (typeof CATEGORIES)[number];
+type Category = (typeof CATEGORIES)[number];
 
 export type ToolMeta = {
   /**

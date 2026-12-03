@@ -5,7 +5,7 @@ import { formatJstParts, relativeFrom, showsMillis } from '../../lib/time/dateTi
 import { TIME_CLAIMS, headerWarnings, isNumericDate, millisWarning, timeClaimTypeWarnings, type HeaderWarning } from './diagnostics';
 import { errorMessage } from '../../lib/errors';
 
-export type TimeClaim = {
+type TimeClaim = {
   name: 'exp' | 'iat' | 'nbf' | 'auth_time';
   label: string;
   epoch: number;
@@ -19,7 +19,7 @@ export type TimeClaim = {
   relative: string | null;
 };
 
-export type ClaimRow = { name: string; label: string; value: string };
+type ClaimRow = { name: string; label: string; value: string };
 
 export type DecodedJwt = {
   header: Record<string, unknown>;
@@ -148,7 +148,7 @@ export function claimRows(payload: Record<string, unknown>, entries?: ReadonlyMa
     });
 }
 
-export type DecodedJwe = { header: Record<string, unknown>; headerJson: string };
+type DecodedJwe = { header: Record<string, unknown>; headerJson: string };
 
 /** JWE（「ヘッダ.暗号化した鍵.IV.暗号文.認証タグ」の5つ）なら、ヘッダだけを読む。JWE でなければ null */
 export function decodeJwe(token: string): DecodedJwe | null {
@@ -160,7 +160,7 @@ export function decodeJwe(token: string): DecodedJwe | null {
 }
 
 /** 現在時刻に依存しない時刻クレーム。ms は日時に変換できない値なら null */
-export type ParsedTimeClaim = Omit<TimeClaim, 'relative'> & { ms: number | null };
+type ParsedTimeClaim = Omit<TimeClaim, 'relative'> & { ms: number | null };
 
 /** 現在時刻に依存しない解析結果。トークンが変わったときだけ作り直す */
 export type ParsedJwt = Omit<DecodedJwt, 'timeClaims' | 'expired' | 'notYetValid'> & { timeClaims: ParsedTimeClaim[] };

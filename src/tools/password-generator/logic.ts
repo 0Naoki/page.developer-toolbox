@@ -114,7 +114,7 @@ function validatePools(o: PasswordOptions, selected: string[][]): string | null 
   return null;
 }
 
-export type PasswordPlan =
+type PasswordPlan =
   | { ok: false; error: string; bits: 0 }
   | {
     ok: true; error: null; bits: number;
@@ -164,12 +164,21 @@ export function createPasswordPlan(o: PasswordOptions): PasswordPlan {
   return { ok: true, error: null, bits, pools, generate };
 }
 
+/**
+ * 同じ条件でパスワードを count 件生成する。画面は計画（createPasswordPlan）を直接使う。
+ * テストと、計測スクリプト（scripts/measure-password-generation.mjs）が版をまたいで呼び比べる入口として残す。
+ *
+ * @throws 生成条件が不正な場合（文言は createPasswordPlan の error）。
+ */
 export function generateMany(o: PasswordOptions, count: number, rng: Rng = cryptoRng): string[] {
   if (count <= 0) return [];
   const plan = createPasswordPlan(o);
   if (!plan.ok) throw new Error(plan.error);
   return Array.from({ length: count }, () => plan.generate(rng));
 }
+
+/** 1回に生成する件数の選択肢（画面の切り替え・保存値の検証で使う） */
+export const COUNTS = [1, 5, 10, 20];
 
 /** PIN の桁数の範囲（画面の入力欄・保存値の検証と生成で同じ値を使う） */
 export const MIN_PIN_LENGTH = 4;
@@ -186,7 +195,7 @@ export function generatePin(length: number, rng: Rng = cryptoRng): string {
 /** PIN のエントロピー（ビット）の目安 = 桁数 × log2(10)。パスワードと同じ式で、文字の種類数は数字の10 */
 export const pinEntropyBits = (length: number): number => length * Math.log2(10);
 
-export type Strength = { level: 0 | 1 | 2 | 3; label: string };
+type Strength = { level: 0 | 1 | 2 | 3; label: string };
 
 export function strengthOf(bits: number): Strength {
   if (bits < 40) return { level: 0, label: '弱い' };

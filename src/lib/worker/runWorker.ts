@@ -1,7 +1,7 @@
 /** Worker の要求の待機・起動・打ち切り・終了と、失敗の文言。画面からは useWorkerJob を通して使う。 */
 import { errorMessage } from '../errors';
 
-export type WorkerFailure = 'start' | 'runtime' | 'message' | 'timeout';
+type WorkerFailure = 'start' | 'runtime' | 'message' | 'timeout';
 
 type WorkerJob<Request, Response> = {
   request: Request;

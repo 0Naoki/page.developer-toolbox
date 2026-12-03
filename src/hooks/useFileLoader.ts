@@ -3,7 +3,7 @@ import { useLatestRead } from './useLatestRead';
 import { FileInputError, fileTooLargeMessage, readFileWithin } from '../lib/file';
 import { errorMessage } from '../lib/errors';
 
-export type FileLoaderOptions<T> = {
+type FileLoaderOptions<T> = {
   /** 読み込むファイルの上限（バイト） */
   limit: number;
   /** 上限を超えたときの文言に足す案内（「。分割して読み込んでください。」など）。上限の文言は共通（fileTooLargeMessage） */

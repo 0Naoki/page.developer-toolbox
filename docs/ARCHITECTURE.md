@@ -140,6 +140,7 @@ CSS は `src/styles/` に置き、入口の `src/styles.css` から読み込み�
 | 大きな入力欄 | `src/components/LargeTextInput.tsx` | 静的検査（ツールの画面で普通の `textarea` を使わない） |
 | 入力の置き換えと履歴の破棄 | `src/hooks/useTextReplacement.ts`。保存方法は呼び出し側の更新関数に従う | `e2e/edit-storage.spec.ts` の同値置換・ファイル選択 |
 | 大容量の計算 | `src/hooks/useCalculation.ts`・`src/calculation/protocol.ts`・`src/lib/worker/calculationLimits.ts`（Worker の扱いは正規表現と共通の `src/hooks/useWorkerJob.ts`。流れは「[計算と表示の流れ](#計算と表示の流れ)」） | 静的検査（`runWorker` を `useWorkerJob` の外で呼ばない。振り分けを Worker の入口の外で読み込まない）・`src/calculation/handlers.test.ts`・`src/lib/worker/runWorker.test.ts` |
+| 作り直しても中身が同じ値（計算の要求・コピーの関数の依存） | `src/hooks/useSameData.ts`（中身が同じなら前の参照を返す。比べ方は `src/lib/sameData.ts`） | `src/lib/sameData.test.ts` |
 | 画面の非同期の結果（署名の検証・指紋・ハッシュなど） | `src/hooks/useAsyncFor.ts`（計算処理に渡す型は `src/lib/asyncContext.ts` の `AsyncContext`） | 静的検査（取り消しの印 `cancelled` を画面で直接持たない） |
 | ファイルの読み込み | `src/hooks/useFileLoader.ts`（ツールの画面の入口）・`src/lib/file.ts`（`readFileWithin`・上限超過と読み込み失敗の文言） | 静的検査（`arrayBuffer` と上限超過の文言を直接書かない）・`src/lib/file.test.ts` |
 | テキストの行 | `src/lib/text/lines.ts`（`splitLines`。CRLF・LF・CR とその混在を区切りにする。行の文字列を作らずに走査するときは、同じ規則の `eachLineRange`（行の範囲）・`endsLineAt`（位置で行が終わるか）） | 静的検査（`split` に改行を直接渡さない）・`src/lib/text/lines.test.ts` |

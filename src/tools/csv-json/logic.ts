@@ -107,7 +107,7 @@ export function uniqueHeaders(headers: string[]): { names: string[]; numbered: b
   return { names, numbered };
 }
 
-export type CsvToJsonResult = { json: string; rows: number; columns: number; warnings: string[] };
+type CsvToJsonResult = { json: string; rows: number; columns: number; warnings: string[] };
 
 /**
  * 変換を省く空の入力か。

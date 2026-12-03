@@ -12,7 +12,7 @@ type Parsed6 = { parsed: ReturnType<typeof parseNetwork6>; info: SubnetInfo6 };
  * `v6` は入力の書き方（{@link isIpv6Text}。先頭の値に `:` があるか）で決め、解析に失敗しても分かる（画面の切り替えに使うため）。
  * `result` は入力が空なら null。
  */
-export type NetworkInput =
+type NetworkInput =
   | { v6: false; result: Attempt<Parsed4> | null }
   | { v6: true; result: Attempt<Parsed6> | null };
 

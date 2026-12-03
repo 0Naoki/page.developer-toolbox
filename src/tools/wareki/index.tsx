@@ -22,7 +22,7 @@ export default function WarekiTool() {
 
   const toW = useMemo(() => attemptInput(seireki, (s) => {
     const date = parseYmd(s);
-    return { date, w: toWareki(date) };
+    return { date, w: toWareki(date), eto: eto(date.y) };
   }), [seireki]);
   const toS = useMemo(() => attemptInput(wareki, parseWareki), [wareki]);
   const age = useMemo(
@@ -66,7 +66,7 @@ export default function WarekiTool() {
                 <KvRow label="和暦" value={toW.w.text} />
                 <KvRow label="略記" value={toW.w.short} />
                 <KvRow label="ゼロ埋め" value={toW.w.padded} />
-                <KvRow label="曜日・干支" value={`${WEEKDAYS_JA[dayOfWeek(toW.date)]}曜日 ／ ${eto(toW.date.y).kanshi}（${eto(toW.date.y).animal}）`} copy={false} mono={false} />
+                <KvRow label="曜日・干支" value={`${WEEKDAYS_JA[dayOfWeek(toW.date)]}曜日 ／ ${toW.eto.kanshi}（${toW.eto.animal}）`} copy={false} mono={false} />
               </tbody>
             </table>
           )}

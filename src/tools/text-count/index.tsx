@@ -94,7 +94,7 @@ export default function TextCount() {
           options={[{ value: 'none', label: '数えない' }, { value: 'lf', label: 'LF（1）' }, { value: 'crlf', label: 'CRLF（2）' }]}
         />
       </div>
-      {analysis && r && <>
+      {r && <>
       <div className="stats">
         <Stat label="文字数" value={formatNumber(r.graphemes)} note="見た目の文字数" />
         <Stat label="Shift_JIS" value={formatNumber(r.sjisBytes)} note="バイト" />
@@ -113,7 +113,7 @@ export default function TextCount() {
         title="Shift_JIS で表現できない文字があります"
         note="バイト数は2バイトとして概算しています"
         issues={r.unsupported}
-        total={analysis.counts.issueTotals.unsupported}
+        total={r.issueTotals.unsupported}
       />
       <CharIssues
         input={text} kind="unsupportedEuc" label="EUC-JP診断"
@@ -121,7 +121,7 @@ export default function TextCount() {
         title="EUC-JP で表現できない文字があります"
         note="バイト数は2バイトとして概算しています"
         issues={r.unsupportedEuc}
-        total={analysis.counts.issueTotals.unsupportedEuc}
+        total={r.issueTotals.unsupportedEuc}
       />
       <CharIssues
         input={text} kind="vendor" label="機種依存文字の診断"
@@ -129,7 +129,7 @@ export default function TextCount() {
         title="機種依存文字があります"
         note="Shift_JIS（Windows の CP932）では表現できますが、JIS X 0208 だけに対応した環境（ISO-2022-JP のメール、古いシステムなど）では文字化けするおそれがあります"
         issues={r.vendor}
-        total={analysis.counts.issueTotals.vendor}
+        total={r.issueTotals.vendor}
       />
       </>}
       </section>}

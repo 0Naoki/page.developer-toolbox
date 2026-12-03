@@ -19,11 +19,13 @@ export const MAX_PATTERN = 10_000;
 export const MAX_MATCHES = 500;
 export const MAX_OUTPUT = 1_000_000;
 export const MAX_GROUPS = 50;
-/** 表示の上限を超えた後に置換を続ける時間（画面側の2秒の打ち切りより短くする） */
+/** 正規表現の Worker を打ち切るまでの時間（画面が使う） */
+export const TIMEOUT_MS = 2000;
+/** 表示の上限を超えた後に置換を続ける時間（{@link TIMEOUT_MS} の打ち切りより短くする） */
 const TIME_BUDGET_MS = 1000;
 
 export type RegexInput = { pattern: string; flags: string; text: string; replacement: string };
-export type Capture = { label: string; value: string | null; start: number | null; end: number | null };
+type Capture = { label: string; value: string | null; start: number | null; end: number | null };
 export type Match = { value: string; start: number; end: number; captures: Capture[] };
 export type RegexResult =
   | { ok: false; error: string }

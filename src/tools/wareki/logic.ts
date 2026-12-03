@@ -1,7 +1,7 @@
 import { compareYmd, isValidYmd, parseYmd, toHalfWidthDigits, type Ymd } from '../../lib/time/date';
 import { errorMessage } from '../../lib/errors';
 
-export type Era = { name: string; short: string; start: Ymd };
+type Era = { name: string; short: string; start: Ymd };
 
 /** 新しい順。明治は改暦（グレゴリオ暦採用）後の明治6年1月1日から対応 */
 const ERAS: Era[] = [
@@ -14,7 +14,7 @@ const ERAS: Era[] = [
 
 export const MIN_DATE: Ymd = { y: 1873, m: 1, d: 1 };
 
-export type Wareki = {
+type Wareki = {
   era: Era;
   year: number;
   /** 令和8年10月26日 */
@@ -46,7 +46,7 @@ export function toWareki(date: Ymd): Wareki {
   };
 }
 
-export type FromWareki = {
+type FromWareki = {
   date: Ymd;
   /** 元号の範囲外（平成31年5月1日など）の場合の注意 */
   warning?: string;
@@ -152,7 +152,7 @@ export function ageFrom(birthText: string, baseText: string, today: Ymd): { age:
   return { age: ageOn(birth, on), on, birthText: toWareki(birth).text };
 }
 
-export type YearRow = { year: number; wareki: string; eto: string };
+type YearRow = { year: number; wareki: string; eto: string };
 
 /** 早見表 */
 export function yearTable(from: number, to: number): YearRow[] {

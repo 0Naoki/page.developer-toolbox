@@ -10,6 +10,7 @@ import { useMemo } from 'react';
 import { Segmented } from '../../components/Segmented';
 import { ToolShell } from '../../components/ToolShell';
 import { useInput } from '../../hooks/useInput';
+import { useSameData } from '../../hooks/useSameData';
 import { usePreference } from '../../hooks/usePreference';
 import { arrayOf, integerBetween, isBoolean, oneOf } from '../../lib/settings';
 import { WEEKDAYS_JA } from '../../lib/time/date';
@@ -37,12 +38,8 @@ export default function BusinessDays() {
   /** 上限を超えた入力は読まない（編集のたびに全文を読むため）。営業日の計算もせず、独自休日を無視した結果を出さない */
   const extraTooLong = extraText.length > MAX_EXTRA_INPUT;
   const extra = useMemo(() => parseExtraHolidays(extraTooLong ? '' : extraText), [extraText, extraTooLong]);
-  /**
-   * 読めない項目だけを編集したときは、読めた日付が同じなら同じ配列を使う（暦・期間の結果・全件コピーの関数を作り直さず、
-   * コピー中の状態を捨てないように）。日付は「2026-10-26」の形にそろえてあるので、つないだ文字列で同じかを判断できる
-   */
-  const datesKey = extra.dates.join(',');
-  const extraDates = useMemo(() => extra.dates, [datesKey]);
+  /** 読めない項目だけを編集したときは、読めた日付が同じなら同じ配列を使う（暦・期間の結果・全件コピーの関数を作り直さず、コピー中の状態を捨てないように） */
+  const extraDates = useSameData(extra.dates);
   const cal: Calendar = useMemo(
     () => ({ weekend, holidays: useHolidays, yearEnd, extra: extraDates }),
     [weekend, useHolidays, yearEnd, extraDates],

@@ -13,6 +13,7 @@ import {
   MAX_CONFIG_LENGTH,
   DEFAULT_OPTIONS,
   MAX_LENGTH,
+  COUNTS,
   MAX_PIN_LENGTH,
   MIN_LENGTH,
   MIN_PIN_LENGTH,
@@ -25,7 +26,6 @@ import {
 } from './logic';
 
 type Mode = 'password' | 'pin';
-const COUNTS = [1, 5, 10, 20];
 
 const CLASS_TOGGLES: { key: 'upper' | 'lower' | 'digits' | 'symbols'; label: string; sample: string }[] = [
   { key: 'upper', label: '英大文字', sample: 'A-Z' },

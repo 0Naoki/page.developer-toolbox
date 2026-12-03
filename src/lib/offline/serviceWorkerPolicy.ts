@@ -4,7 +4,7 @@ import { TRUSTED_TYPES_POLICIES } from '../../../csp.config';
 type Policy = { createScriptURL: (url: string) => unknown };
 let policy: Policy | undefined;
 export const offlineScope = (): string => new URL('./', document.baseURI).href;
-export const serviceWorkerUrl = (): string => new URL('sw.js', offlineScope()).href;
+const serviceWorkerUrl = (): string => new URL('sw.js', offlineScope()).href;
 
 /** 起動時に名前を確保し、他のコードが先に任意URL用のポリシーを作ることを防ぐ。 */
 export function createServiceWorkerPolicy(): void {

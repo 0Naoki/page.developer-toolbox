@@ -7,7 +7,7 @@ import { toHex } from '../bytes';
 import { daysInMonth } from '../time/date';
 import { detailPreview } from '../text/textPreview';
 
-export type TagClass = 'universal' | 'application' | 'context' | 'private';
+type TagClass = 'universal' | 'application' | 'context' | 'private';
 
 export type Node = {
   tagClass: TagClass;

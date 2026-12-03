@@ -80,7 +80,7 @@ export function messageList() {
 }
 
 /** 一覧の1行の CIDR */
-export type RangeBlock<A extends number | bigint> = { line: number; text: string; label: string; start: A; end: A; prefix: number };
+type RangeBlock<A extends number | bigint> = { line: number; text: string; label: string; start: A; end: A; prefix: number };
 
 const compare = (a: number | bigint, b: number | bigint) => (a < b ? -1 : a > b ? 1 : 0);
 
@@ -250,7 +250,7 @@ export function splitNetworkOutputIn<A extends number | bigint>(f: Family<A>, ne
 /** 範囲を持つ一覧の要素。IPv4 は number、IPv6 は bigint（同じ一覧の中では混ぜない） */
 type Ranged = { start: number | bigint; end: number | bigint };
 
-export type Overlap<B extends Ranged = RangeBlock<number>> = { a: B; b: B; kind: 'same' | 'contains' };
+type Overlap<B extends Ranged = RangeBlock<number>> = { a: B; b: B; kind: 'same' | 'contains' };
 
 /** 表示する重なりの上限（入れ子が多いと組み合わせの数が大きくなるため） */
 export const MAX_OVERLAPS = 1000;

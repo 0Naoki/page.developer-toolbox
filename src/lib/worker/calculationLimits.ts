@@ -7,7 +7,7 @@
 
 export const MAX_CALCULATION_INPUT = 8_000_000;
 /** 利用者に見せる上限の言い方 */
-export const MAX_CALCULATION_INPUT_LABEL = `半角${MAX_CALCULATION_INPUT / 10_000}万文字相当`;
+const MAX_CALCULATION_INPUT_LABEL = `半角${MAX_CALCULATION_INPUT / 10_000}万文字相当`;
 /**
  * テキストとして読み込むファイルの上限（バイト）。
  *

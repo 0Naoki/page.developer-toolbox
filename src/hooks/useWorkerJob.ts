@@ -10,7 +10,7 @@ const INPUT_SETTLE_MS = 150;
  * 今の要求に対する Worker の計算の状態。
  * `pending` は計算中（または要求が null）、`failed` は打ち切り・起動の失敗・開始前の確認での拒否。
  */
-export type WorkerOutcome<Response> =
+type WorkerOutcome<Response> =
   | { state: 'pending' }
   | { state: 'cancelled' }
   | { state: 'done'; response: Response }

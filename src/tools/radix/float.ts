@@ -9,9 +9,9 @@ const FORMAT: Record<Precision, { exp: number; mant: number; bias: number }> = {
   64: { exp: 11, mant: 52, bias: 1023 },
 };
 
-export type FloatKind = '正規化数' | '非正規化数' | 'ゼロ' | '無限大' | 'NaN';
+type FloatKind = '正規化数' | '非正規化数' | 'ゼロ' | '無限大' | 'NaN';
 
-export type FloatParts = {
+type FloatParts = {
   /** この精度に丸めた値 */
   value: number;
   sign: 0 | 1;

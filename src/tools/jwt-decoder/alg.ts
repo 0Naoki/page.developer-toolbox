@@ -14,7 +14,7 @@ export type AlgSpec =
   | { family: 'ecdsa'; hash: HashName; curve: WebCryptoCurve; size: number }
   | { family: 'eddsa' };
 
-const CURVE_OF: Record<string, { curve: WebCryptoCurve; size: number }> = {
+const CURVE_OF: Record<'256' | '384' | '512', { curve: WebCryptoCurve; size: number }> = {
   '256': { curve: 'P-256', size: 32 },
   '384': { curve: 'P-384', size: 48 },
   '512': { curve: 'P-521', size: 66 },
@@ -30,15 +30,15 @@ export function algSpec(alg: unknown): AlgSpec {
   if (alg.toLowerCase() === 'none') throw new Error('alg が none（署名なし）のため、検証するものがありません');
   const m = /^(HS|RS|PS|ES)(256|384|512)$/.exec(alg);
   if (m) {
-    const curve = CURVE_OF[m[2] ?? ''];
-    if (curve === undefined) throw new Error('署名アルゴリズムのビット数を読めません');
-    const hash = `SHA-${m[2]}` as HashName;
-    const bytes = Number(m[2]) / 8;
+    /** 正規表現が 256・384・512 のどれかに限っている */
+    const bits = m[2] as keyof typeof CURVE_OF;
+    const hash = `SHA-${bits}` as HashName;
+    const bytes = Number(bits) / 8;
     if (m[1] === 'HS') return { family: 'hmac', hash };
     if (m[1] === 'RS') return { family: 'rsa', hash };
     /** RFC 7518 3.5：ソルト長はハッシュの長さと同じ */
     if (m[1] === 'PS') return { family: 'pss', hash, saltLength: bytes };
-    return { family: 'ecdsa', hash, ...curve };
+    return { family: 'ecdsa', hash, ...CURVE_OF[bits] };
   }
   if (alg === 'EdDSA' || alg === 'Ed25519') return { family: 'eddsa' };
   if (alg === 'ES256K') throw new Error('ES256K（secp256k1）の署名は、ブラウザ（Web Crypto API）で検証できません');
