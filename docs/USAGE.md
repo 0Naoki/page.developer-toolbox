@@ -24,6 +24,7 @@
 
 - JWTデコーダー：トークン・検証用の鍵
 - ハッシュ生成：入力・HMAC の鍵・照合する値
+- チェックディジット検証：検証する番号
 - パスワード生成：生成したパスワード
 - UUID / ULID：解析する値
 - 証明書デコーダー：入力全体
@@ -96,6 +97,7 @@ JWTデコーダーのヘッダ・ペイロード、Base64 のデコード結果�
 | IPアドレス・サブネット計算 | <!-- limit:subnet.input:start -->集約・重複チェック・VLSMは800万単位<!-- limit:subnet.input:end -->、<!-- limit:subnet.vlsm-lines:start -->VLSMは250,000行<!-- limit:subnet.vlsm-lines:end -->まで | <!-- limit:subnet.split-preview:start -->分割の一覧は1,024件<!-- limit:subnet.split-preview:end -->、<!-- limit:subnet.split-output:start -->均等分割の全件出力は100,000件まで<!-- limit:subnet.split-output:end -->、<!-- limit:subnet.overlaps:start -->重複の組み合わせは1,000組<!-- limit:subnet.overlaps:end -->。<!-- limit:subnet.aggregate-output:start -->集約結果は3,200万単位<!-- limit:subnet.aggregate-output:end -->まで、表示は<!-- limit:subnet.preview:start -->先頭50,000単位<!-- limit:subnet.preview:end -->（コピーは全文）。VLSMのコピーは<!-- limit:subnet.vlsm-output:start -->全文で1,000万単位<!-- limit:subnet.vlsm-output:end -->まで | 集約・重複チェック・VLSM・均等分割の全件出力は <!-- limit:subnet.timeout:start -->Worker で10秒<!-- limit:subnet.timeout:end --> |
 | パスワード生成 | <!-- limit:password.length:start -->長さ4〜128文字<!-- limit:password.length:end -->、<!-- limit:password.pin:start -->PIN 4〜32桁<!-- limit:password.pin:end -->、<!-- limit:password.config:start -->記号・除外文字は各20万単位<!-- limit:password.config:end -->。<!-- limit:password.counts:start -->1回に1・5・10・20件<!-- limit:password.counts:end --> | <!-- limit:password.config-preview:start -->記号・除外文字は先頭2,000単位<!-- limit:password.config-preview:end -->を表示（コピーと生成は全文） | — |
 | UUID / ULID | <!-- limit:uuid.counts:start -->1回に1・5・10・50・100件<!-- limit:uuid.counts:end --> | — | — |
+| チェックディジット検証 | 区切りを含め<!-- limit:checkdigit.input:start -->256単位<!-- limit:checkdigit.input:end -->まで。Luhnは末尾を含め<!-- limit:checkdigit.luhn:start -->2〜128桁<!-- limit:checkdigit.luhn:end -->、JAN/GTINは8・12・13・14桁、ISBNは10・13桁 | 1件ずつ検証する | — |
 | ハッシュ生成 | <!-- limit:hash.file:start -->ファイル256 MiB<!-- limit:hash.file:end -->。テキストは上限なし | — | MD5 は<!-- limit:hash.chunk:start -->4 MiBずつ<!-- limit:hash.chunk:end -->処理し、そのたびに画面へ制御を返す |
 | JWTデコーダー | <!-- limit:jwt.key:start -->公開鍵65,536単位<!-- limit:jwt.key:end -->（PEM は1ブロックだけ。証明書のチェーンは、トークンに署名した鍵の証明書だけを入力する）。トークン<!-- limit:jwt.input:start -->800万単位<!-- limit:jwt.input:end --> | ヘッダ・ペイロードと長いクレーム値は<!-- limit:jwt.preview:start -->先頭50,000単位まで表示<!-- limit:jwt.preview:end -->。時刻クレームの元の表記は<!-- limit:jwt.claim:start -->先頭2,000単位まで表示<!-- limit:jwt.claim:end -->。alg のバッジ・鍵の欄の見出し・警告やエラーに入る alg・kid・時刻は<!-- limit:jwt.detail:start -->先頭256単位の抜粋<!-- limit:jwt.detail:end -->。ヘッダ・ペイロード・各クレーム値・時刻の元の表記のコピーは全文 | 解析は<!-- limit:jwt.timeout:start -->Workerで10秒<!-- limit:jwt.timeout:end -->。中断・再計算が可能 |
 | 証明書デコーダー | <!-- limit:cert.input:start -->貼り付け1,048,576単位<!-- limit:cert.input:end -->、<!-- limit:cert.file:start -->ファイル1 MiB<!-- limit:cert.file:end -->、<!-- limit:cert.blocks:start -->PEMは64ブロック<!-- limit:cert.blocks:end -->まで | ブロックの解析エラーは<!-- limit:cert.errors:start -->先頭5件<!-- limit:cert.errors:end -->と総数を表示。SAN・拡張・拡張の値・属性は<!-- limit:cert.list:start -->先頭100件<!-- limit:cert.list:end -->、1つの値は<!-- limit:cert.value:start -->2,000単位まで表示<!-- limit:cert.value:end -->し、超えた値には「以降省略」と元の長さを示す（解読できた値の全件・全文はコピーで取り出す）。未知・不正・重複の拡張は先頭<!-- limit:cert.raw-preview:start -->32バイト<!-- limit:cert.raw-preview:end -->の抜粋（生バイトは全文コピー）。署名の検証に使った<!-- limit:cert.issuer:start -->発行者の名前は先頭256単位の抜粋<!-- limit:cert.issuer:end --> | <!-- limit:cert.attributes:start -->名前の属性は256個<!-- limit:cert.attributes:end -->まで |
@@ -138,6 +140,7 @@ JWTデコーダーのヘッダ・ペイロード、Base64 のデコード結果�
 | パスワード生成 | 長さ・文字種・除外条件・PIN桁数 | 暗号論的乱数で生成し、生成方法から強度の下限を評価する | 生成値のコピー |
 | UUID / ULID | 生成条件・解析する識別子 | 時刻なしと解析未対応を区別する | 生成値・解析結果のコピー |
 | ハッシュ生成 | テキスト・ファイル・HMACの共通鍵 | 内容のダイジェストを計算する。比較値の信頼性は別に確認する | ダイジェストのコピー |
+| チェックディジット検証 | 末尾のチェックディジットを含む番号 | 形式と末尾桁の整合性を検証する。番号の実在や割当は確認しない | 検証した番号と末尾桁のコピー |
 | JWTデコーダー | JWT・検証用の鍵 | デコードと署名の一致を区別する。JWEの復号はしない | ヘッダ・ペイロード・各値の全文コピー |
 | 証明書デコーダー | PEM・DER・Base64本文 | 解析と提示された鍵による署名検証。信頼パス・失効は確認しない | 表示値と拡張の生バイトの全文コピー |
 
@@ -175,6 +178,27 @@ PINは各桁を0〜9から選び、桁数と10種類の文字から強度を計�
 その月に指定した営業日がなければ「—」を示します。営業日数の前後移動は上限表の範囲内で指定します。
 指数・小数・16進表記・安全に表せない巨大な整数は受け付けません。
 前後移動の結果は0000〜9999年の範囲に限ります。0営業日を指定して次の営業日を探す場合も、この範囲を越えるとエラーを表示します。祝日・休日を休みにする場合は、上限表の祝日の対応年の範囲にも従います。
+
+### チェックディジット検証
+
+「JAN / GTIN」「ISBN」「Luhn」から方式を選び、末尾のチェックディジットを含む番号を1件入力します。
+入力を変えると再検証し、一致・不一致と、入力の末尾桁・期待する末尾桁を表示します。
+「サンプル」は選択中の方式の例を入力し、「クリア」は入力と結果を消します。
+
+半角スペースと半角ハイフンだけを除いて検証します。先頭の0は保持します。
+ISBN-10の末尾の小文字xは大文字Xとして扱います。全角文字・タブ・「ISBN:」などの接頭辞は受け付けません。入力欄は1行で、改行は入力できません。
+入力は区切りを含め256単位までです。超過時は切り詰めて検証せず、エラーを表示します。
+
+- JAN / GTIN：GTIN-8・GTIN-12・GTIN-13・GTIN-14に対応します。JAN-8・JAN-13・UPC-Aも同じ計算方式です。
+- ISBN：ISBN-10のmod 11とISBN-13のmod 10に対応します。ISBN-13は978または979から始まる番号が対象です。
+- Luhn：末尾を含む2〜128桁の半角数字を、Luhnのmod 10で検証します。
+
+一致は計算上の整合性を示します。番号の実在・割当・利用可能性や、ISBNの区切り位置は確認しません。
+入力は保存せず、画面移動・再読み込みで破棄します。検証方式だけを表示設定として保存します。
+
+計算方式は[GS1の説明](https://gs1.org.sg/check-digit-calculator/)と、
+[ISBNの仕様](https://www.iana.org/assignments/urn-formal/isbn)、
+[Luhnの計算手順](https://developer.digitalhealth.gov.au/resources/download/component/6652/6fcee726-d7c8-4ffc-9e09-cf60e9aa460c)を参照しています。
 
 ### UUID・ULID
 

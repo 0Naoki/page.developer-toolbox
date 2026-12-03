@@ -177,6 +177,15 @@ export const toolCatalog = defineTools([
     savesInput: false,
   },
   {
+    id: 'checkdigit',
+    folder: 'check-digit',
+    name: 'チェックディジット検証',
+    description: 'Luhn・JAN/GTIN・ISBNの末尾桁を検証し、期待するチェックディジットを表示',
+    category: '生成・セキュリティ',
+    tags: ['check digit', 'checkdigit', 'luhn', 'jan', 'ean', 'upc', 'gtin', 'isbn', 'チェックディジット', '検証'],
+    savesInput: false,
+  },
+  {
     id: 'jwt',
     folder: 'jwt-decoder',
     name: 'JWTデコーダー',

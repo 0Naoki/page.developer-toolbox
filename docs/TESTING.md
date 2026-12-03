@@ -144,6 +144,7 @@ IDは説明文を変えても維持してください。テストを移すとき
 | 検査対象 | ファイル |
 |---|---|
 | 全ツールの表示 <!-- regression:R001 --> | `e2e/smoke.spec.ts` |
+| チェックディジットの検証・入力の破棄 <!-- regression:R062 --> | `e2e/check-digit.spec.ts`・`src/tools/check-digit/logic.test.ts` |
 | オフライン・マニフェスト・全消去でのオフライン用データの消去 <!-- regression:R060 --> | `e2e/offline.spec.ts` |
 | CSP・埋め込み <!-- regression:R002 --> | `e2e/browser-security.spec.ts`・`src/csp.test.ts` |
 | 設定・opener <!-- regression:R003 --> | `e2e/security.spec.ts` |

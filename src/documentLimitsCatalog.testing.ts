@@ -7,6 +7,7 @@ import { HOLIDAY_MAX_YEAR, HOLIDAY_MIN_YEAR } from './tools/business-days/holida
 import { MAX_BUSINESS_DAYS, MAX_EXTRA_INPUT, MAX_SPAN_YEARS } from './tools/business-days/logic';
 import { MAX_INPUT as CERT_MAX_INPUT, MAX_PEM_BLOCKS } from './tools/cert/pem';
 import { MAX_ERRORS_SHOWN as CERT_MAX_ERRORS } from './tools/cert/diagnostics';
+import { MAX_INPUT_LENGTH as CHECK_DIGIT_MAX_INPUT, MAX_LUHN_DIGITS } from './tools/check-digit/logic';
 import { MAX_NAME_ATTRS } from './tools/cert/name';
 import { HEX_PREVIEW_BYTES } from './tools/cert/extensions';
 import { SEARCH_YEARS } from './tools/cron/nextRuns';
@@ -60,6 +61,7 @@ export const DOCUMENT_LIMITS: DocumentLimits = {
   'パスワード生成': [[limit('password.length', `長さ${MIN_LENGTH}〜${MAX_LENGTH}文字`), limit('password.pin', `PIN ${MIN_PIN_LENGTH}〜${MAX_PIN_LENGTH}桁`), limit('password.config', `記号・除外文字は各${man(MAX_CONFIG_LENGTH)}単位`), limit('password.counts', `1回に${COUNTS.join('・')}件`)], [limit('password.config-preview', `${num(CONFIG_PREVIEW_LIMIT)}単位`)], []],
   'UUID / ULID': [[limit('uuid.counts', `1回に${UUID_COUNTS.join('・')}件`)], [], []],
   'ハッシュ生成': [[limit('hash.file', `ファイル${mib(HASH_MAX_FILE)}`)], [], [limit('hash.chunk', `${mib(MD5_CHUNK)}ずつ`)]],
+  'チェックディジット検証': [[limit('checkdigit.input', `${CHECK_DIGIT_MAX_INPUT}単位`), limit('checkdigit.luhn', `2〜${MAX_LUHN_DIGITS}桁`)], [], []],
   'JWTデコーダー': [[limit('jwt.input', `${man(MAX_CALCULATION_INPUT)}単位`), limit('jwt.key', `公開鍵${num(MAX_KEY)}単位`)], [limit('jwt.preview', `先頭${num(TEXT_PREVIEW_LIMIT)}単位まで表示`), limit('jwt.claim', `先頭${num(VALUE_PREVIEW_LIMIT)}単位まで表示`), limit('jwt.detail', `先頭${DETAIL_PREVIEW_LIMIT}単位の抜粋`)], [limit('jwt.timeout', `Workerで${sec(CALCULATION_TIMEOUT)}`)]],
   '証明書デコーダー': [[limit('cert.input', `貼り付け${num(CERT_MAX_INPUT)}単位`), limit('cert.file', `ファイル${mib(CERT_MAX_INPUT)}`), limit('cert.blocks', `PEMは${MAX_PEM_BLOCKS}ブロック`)], [limit('cert.errors', `先頭${CERT_MAX_ERRORS}件`), limit('cert.list', `先頭${LIST_PREVIEW_LIMIT}件`), limit('cert.value', `${num(VALUE_PREVIEW_LIMIT)}単位まで表示`), limit('cert.issuer', `発行者の名前は先頭${DETAIL_PREVIEW_LIMIT}単位の抜粋`), limit('cert.raw-preview', `${HEX_PREVIEW_BYTES}バイト`)],[limit('cert.attributes', `名前の属性は${MAX_NAME_ATTRS}個`)]],
 };
