@@ -4,7 +4,7 @@ import { CALCULATION_TIMEOUT, MAX_CALCULATION_INPUT } from './lib/worker/calcula
 import { DETAIL_PREVIEW_LIMIT, TEXT_PREVIEW_LIMIT, VALUE_PREVIEW_LIMIT } from './lib/text/textPreview';
 import { HEX_DUMP_MAX, MAX_FILE as BASE64_MAX_FILE, SYNC_LIMIT } from './tools/base64/logic';
 import { HOLIDAY_MAX_YEAR, HOLIDAY_MIN_YEAR } from './tools/business-days/holidays';
-import { MAX_BUSINESS_DAYS, MAX_SPAN_YEARS } from './tools/business-days/logic';
+import { MAX_BUSINESS_DAYS, MAX_EXTRA_INPUT, MAX_SPAN_YEARS } from './tools/business-days/logic';
 import { MAX_INPUT as CERT_MAX_INPUT, MAX_PEM_BLOCKS } from './tools/cert/pem';
 import { MAX_NAME_ATTRS } from './tools/cert/name';
 import { HEX_PREVIEW_BYTES } from './tools/cert/extensions';
@@ -15,7 +15,7 @@ import { MAX_FILE as HASH_MAX_FILE, MD5_CHUNK } from './tools/hash/logic';
 import { MAX_OUTPUT as JSON_MAX_OUTPUT } from './tools/json-formatter/logic';
 import { MAX_TREE_INPUT, TREE_CHILD_PAGE } from './tools/json-formatter/tree';
 import { MAX_KEY } from './tools/jwt-decoder/keys';
-import { CONFIG_PREVIEW_LIMIT, MAX_LENGTH, MIN_LENGTH } from './tools/password-generator/logic';
+import { CONFIG_PREVIEW_LIMIT, MAX_CONFIG_LENGTH, MAX_LENGTH, MIN_LENGTH } from './tools/password-generator/logic';
 import { MAX_DIGITS, MAX_SHIFT } from './tools/radix/logic';
 import { MAX_FLOAT_INPUT } from './tools/radix/float';
 import { MAX_GROUPS, MAX_MATCHES, MAX_OUTPUT as REGEX_MAX_OUTPUT, MAX_PATTERN, MAX_TEXT } from './tools/regex/logic';
@@ -52,9 +52,9 @@ export const DOCUMENT_LIMITS: DocumentLimits = {
   '進数変換・ビット演算': [[limit('radix.digits', `${num(MAX_DIGITS)}桁`), limit('radix.float', `浮動小数点の欄は${num(MAX_FLOAT_INPUT)}単位`), limit('radix.shift', `シフト量は0〜${num(MAX_SHIFT)}`)], [], []],
   'cron式の解説': [[limit('cron.input', `${num(CRON_MAX_INPUT)}単位`)], [], [limit('cron.years', `${SEARCH_YEARS}年後の年末`)]],
   '和暦 ⇔ 西暦': [[limit('wareki.minimum', `${MIN_DATE.y}年）${MIN_DATE.m}月${MIN_DATE.d}日以降`)], [], []],
-  '営業日計算': [[limit('business.ordinal', `第n営業日は1〜${MAX_MONTH_ORDINAL}の整数`), limit('business.span', `期間${MAX_SPAN_YEARS}年`), limit('business.offset', `±${num(MAX_BUSINESS_DAYS)}営業日`), limit('business.holiday-years', `${HOLIDAY_MIN_YEAR}〜${HOLIDAY_MAX_YEAR}年`)], [limit('business.preview', `先頭${LIST_PREVIEW_LIMIT}件を表示`)], []],
+  '営業日計算': [[limit('business.ordinal', `第n営業日は1〜${MAX_MONTH_ORDINAL}の整数`), limit('business.span', `期間${MAX_SPAN_YEARS}年`), limit('business.offset', `±${num(MAX_BUSINESS_DAYS)}営業日`), limit('business.holiday-years', `${HOLIDAY_MIN_YEAR}〜${HOLIDAY_MAX_YEAR}年`), limit('business.extra-input', `独自休日は${man(MAX_EXTRA_INPUT)}単位`)], [limit('business.preview', `先頭${LIST_PREVIEW_LIMIT}件を表示`)], []],
   'IPアドレス・サブネット計算': [[limit('subnet.input', `集約・重複チェック・VLSMは${man(MAX_CALCULATION_INPUT)}単位`), limit('subnet.vlsm-lines', `VLSMは${num(MAX_VLSM_LINES)}行`)], [limit('subnet.split-preview', `分割の一覧は${num(MAX_ROWS)}件`), limit('subnet.split-output', `均等分割の全件出力は${num(MAX_SPLIT_OUTPUT_ROWS)}件まで`), limit('subnet.overlaps', `重複の組み合わせは${num(MAX_OVERLAPS)}組`), limit('subnet.aggregate-output', `集約結果は${man(MAX_AGGREGATE_OUTPUT)}単位`), limit('subnet.preview', `先頭${num(TEXT_PREVIEW_LIMIT)}単位`), limit('subnet.vlsm-output', `全文で${man(MAX_VLSM_OUTPUT)}単位`)], [limit('subnet.timeout', `Worker で${sec(CALCULATION_TIMEOUT)}`)]],
-  'パスワード生成': [[limit('password.length', `長さ${MIN_LENGTH}〜${MAX_LENGTH}文字`)], [limit('password.config-preview', `${num(CONFIG_PREVIEW_LIMIT)}単位`)], []],
+  'パスワード生成': [[limit('password.length', `長さ${MIN_LENGTH}〜${MAX_LENGTH}文字`), limit('password.config', `記号・除外文字は各${man(MAX_CONFIG_LENGTH)}単位`)], [limit('password.config-preview', `${num(CONFIG_PREVIEW_LIMIT)}単位`)], []],
   'ハッシュ生成': [[limit('hash.file', `ファイル${mib(HASH_MAX_FILE)}`)], [], [limit('hash.chunk', `${mib(MD5_CHUNK)}ずつ`)]],
   'JWTデコーダー': [[limit('jwt.input', `${man(MAX_CALCULATION_INPUT)}単位`), limit('jwt.key', `公開鍵${num(MAX_KEY)}単位`)], [limit('jwt.preview', `先頭${num(TEXT_PREVIEW_LIMIT)}単位まで表示`), limit('jwt.claim', `先頭${num(VALUE_PREVIEW_LIMIT)}単位まで表示`), limit('jwt.detail', `先頭${DETAIL_PREVIEW_LIMIT}単位の抜粋`)], [limit('jwt.timeout', `Workerで${sec(CALCULATION_TIMEOUT)}`)]],
   '証明書デコーダー': [[limit('cert.input', `貼り付け${num(CERT_MAX_INPUT)}単位`), limit('cert.file', `ファイル${mib(CERT_MAX_INPUT)}`), limit('cert.blocks', `PEMは${MAX_PEM_BLOCKS}ブロック`)], [limit('cert.list', `先頭${LIST_PREVIEW_LIMIT}件`), limit('cert.value', `${num(VALUE_PREVIEW_LIMIT)}単位まで表示`), limit('cert.issuer', `発行者の名前は先頭${DETAIL_PREVIEW_LIMIT}単位の抜粋`), limit('cert.raw-preview', `${HEX_PREVIEW_BYTES}バイト`)],[limit('cert.attributes', `名前の属性は${MAX_NAME_ATTRS}個`)]],

@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createPasswordPlan,
   isPasswordOptions,
+  MAX_CONFIG_LENGTH,
   AMBIGUOUS,
   CHARSETS,
   DEFAULT_OPTIONS,
@@ -85,6 +86,13 @@ describe('validate', () => {
         expect(createPasswordPlan(o).ok).toBe(false);
         expect(() => generatePassword(o)).toThrow();
       }
+    }
+  });
+  it('記号・除外文字が上限より長い設定は、保存値の復元でも拒む', () => {
+    expect(isPasswordOptions(opts({ symbolSet: '!'.repeat(MAX_CONFIG_LENGTH) }))).toBe(true);
+    for (const o of [opts({ symbolSet: '!'.repeat(MAX_CONFIG_LENGTH + 1) }), opts({ exclude: 'x'.repeat(MAX_CONFIG_LENGTH + 1) })]) {
+      expect(isPasswordOptions(o)).toBe(false);
+      expect(validate(o)).toMatch(/単位までで入力してください/);
     }
   });
   it('必須の文字種が除外設定で空になる場合は生成しない', () => {

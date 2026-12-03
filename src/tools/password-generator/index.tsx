@@ -10,6 +10,7 @@ import { ErrorBox } from '../../components/ErrorMessage';
 import {
   CHARSETS,
   CONFIG_PREVIEW_LIMIT,
+  MAX_CONFIG_LENGTH,
   DEFAULT_OPTIONS,
   MAX_LENGTH,
   MAX_PIN_LENGTH,
@@ -126,7 +127,7 @@ export default function PasswordGenerator() {
                       初期値に戻す
                     </button>
                   </span>
-                  <LargeTextInput label="使用する記号" previewLimit={CONFIG_PREVIEW_LIMIT}
+                  <LargeTextInput label="使用する記号" limit={MAX_CONFIG_LENGTH} previewLimit={CONFIG_PREVIEW_LIMIT}
                     className="input mono"
                     value={options.symbolSet}
                     onChange={(symbolSet) => update({ symbolSet })}
@@ -137,7 +138,7 @@ export default function PasswordGenerator() {
 
               <div className="field">
                 <span className="field-label">除外する文字</span>
-                <LargeTextInput label="除外する文字" previewLimit={CONFIG_PREVIEW_LIMIT}
+                <LargeTextInput label="除外する文字" limit={MAX_CONFIG_LENGTH} previewLimit={CONFIG_PREVIEW_LIMIT}
                   className="input mono"
                   value={options.exclude}
                   onChange={(exclude) => update({ exclude })}

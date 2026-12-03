@@ -191,7 +191,7 @@ IDは説明文を変えても維持してください。テストを移すとき
 | UNIX時間の入力単位 <!-- regression:R028 --> | `e2e/unix-time.spec.ts`・`src/tools/unix-time/logic.test.ts` |
 | 日時の拡張年と往復 <!-- regression:R029 --> | `src/lib/time/dateTimeInput.test.ts`・`e2e/unix-time.spec.ts` |
 | UNIX時間の期間計算 <!-- regression:R030 --> | `src/tools/unix-time/logic.test.ts`・`src/lib/time/civilTime.test.ts`・`e2e/unix-time.spec.ts` |
-| 営業日の期間集計 <!-- regression:R031 --> | `src/tools/business-days/logic.test.ts`・`e2e/business-days.spec.ts` |
+| 営業日の期間集計・独自休日の上限 <!-- regression:R031 --> | `src/tools/business-days/logic.test.ts`・`e2e/business-days.spec.ts` |
 | Kubernetesのcron式 <!-- regression:R032 --> | `src/tools/cron/logic.test.ts`・`e2e/cron.spec.ts` |
 | cron式の組み立て <!-- regression:R033 --> | `e2e/cron.spec.ts`・`src/tools/cron/logic.test.ts` |
 | cron の実行日時の貼り戻し <!-- regression:R034 --> | `e2e/cron.spec.ts`・`src/tools/cron/logic.test.ts`・`src/lib/time/dateTimeInput.test.ts` |

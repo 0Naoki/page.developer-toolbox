@@ -38,6 +38,14 @@ function extraSet(extra: readonly string[]): ReadonlySet<string> {
   return set;
 }
 
+/**
+ * 会社独自の休日の入力の上限（UTF-16単位）。画面は編集のたびに全文を同期で読むため、大きな入力で画面を止めない。
+ * 30年分の毎日（約1.1万行）を、どの書き方・改行でも収める
+ */
+export const MAX_EXTRA_INPUT = 500_000;
+/** 上限を超えたときの文言。超えた入力では独自休日を読まず、営業日も計算しない（独自休日を無視した結果を出さない） */
+export const EXTRA_TOO_LONG = `会社独自の休日が長すぎるため、計算できません（上限は${formatNumber(MAX_EXTRA_INPUT)}単位）。不要な行を削除してください。`;
+
 /** 画面に示す読めない項目の件数 */
 export const MAX_INVALID_SHOWN = 20;
 /** 読めない項目1件の表示の長さ（UTF-16単位）。入力欄はプレビューに制限しているため、診断で長い1行を全文描画しない */

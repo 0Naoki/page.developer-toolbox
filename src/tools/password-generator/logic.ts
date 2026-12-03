@@ -1,6 +1,7 @@
 import { cryptoRng, type Rng as RandomFill } from '../../lib/random';
 import { isBoolean, isRecord, isString, integerBetween } from '../../lib/settings';
 import { findLoneSurrogate } from '../../lib/text/surrogate';
+import { formatNumber } from '../../lib/number';
 
 /** 乱数源。テストで差し替えられるように引数で受け取る */
 export type Rng = RandomFill<Uint32Array<ArrayBuffer>>;
@@ -46,8 +47,16 @@ export const MIN_LENGTH = 4;
 export const MAX_LENGTH = 128;
 /** 多種類の文字を含む設定欄のプレビュー上限。全文はメモリと表示設定の保存値に保持する。 */
 export const CONFIG_PREVIEW_LIMIT = 2_000;
+/**
+ * 記号・除外文字の長さの上限（UTF-16 の単位）。
+ *
+ * @remarks
+ * 絵文字など UTF-16 で2単位の文字を10万種類まで指定できる長さ。設定は localStorage に残り、起動時の検証（{@link isPasswordOptions}）でも全文から文字集合を作る。
+ * 別のタブや古い版が巨大な値を保存しても、検証で拒んで初期値に戻す。
+ */
+export const MAX_CONFIG_LENGTH = 200_000;
 
-/** 保存設定は型だけでなく、実際に生成できる組み合わせかも確かめる。 */
+/** 保存設定は型だけでなく、記号・除外文字の長さと、実際に生成できる組み合わせかも確かめる。 */
 export function isPasswordOptions(value: unknown): value is PasswordOptions {
   if (!isRecord(value) || !integerBetween(MIN_LENGTH, MAX_LENGTH)(value.length) ||
       !isString(value.symbolSet) || !isString(value.exclude) ||
@@ -70,8 +79,10 @@ export function randomInt(max: number, rng: Rng = cryptoRng): number {
   }
 }
 
-/** 文字集合を加工する前に、UTF-16 の片割れが混じっていないか確かめる。 */
+/** 文字集合を加工する前に、長さの上限と、UTF-16 の片割れが混じっていないかを確かめる。 */
 function alphabetError(o: PasswordOptions): string | null {
+  if (o.symbolSet.length > MAX_CONFIG_LENGTH) return `使用する記号は${formatNumber(MAX_CONFIG_LENGTH)}単位までで入力してください`;
+  if (o.exclude.length > MAX_CONFIG_LENGTH) return `除外する文字は${formatNumber(MAX_CONFIG_LENGTH)}単位までで入力してください`;
   if (findLoneSurrogate(o.symbolSet) >= 0) return '使用する記号に不正なUnicodeが含まれています';
   if (findLoneSurrogate(o.exclude) >= 0) return '除外する文字に不正なUnicodeが含まれています';
   return null;

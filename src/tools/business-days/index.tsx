@@ -15,7 +15,7 @@ import { arrayOf, integerBetween, isBoolean, oneOf } from '../../lib/settings';
 import { WEEKDAYS_JA } from '../../lib/time/date';
 import { useTodayJst } from '../../hooks/useTodayJst';
 import { HOLIDAY_MAX_YEAR, HOLIDAY_MIN_YEAR } from './holidays';
-import { DEFAULT_CALENDAR, invalidHolidaysMessage, parseExtraHolidays, type Calendar } from './logic';
+import { DEFAULT_CALENDAR, EXTRA_TOO_LONG, MAX_EXTRA_INPUT, invalidHolidaysMessage, parseExtraHolidays, type Calendar } from './logic';
 import { RangeTab } from './RangeTab';
 import { AddTab } from './AddTab';
 import { MonthTab } from './MonthTab';
@@ -34,7 +34,9 @@ export default function BusinessDays() {
   /** 会社独自の休日は利用者が貼り付ける業務データなので、表示設定（localStorage）ではなく入力として useInput（このタブの sessionStorage）で持つ */
   const [extraText, setExtraText] = useInput('bizdays:extra');
 
-  const extra = useMemo(() => parseExtraHolidays(extraText), [extraText]);
+  /** 上限を超えた入力は読まない（編集のたびに全文を読むため）。営業日の計算もせず、独自休日を無視した結果を出さない */
+  const extraTooLong = extraText.length > MAX_EXTRA_INPUT;
+  const extra = useMemo(() => parseExtraHolidays(extraTooLong ? '' : extraText), [extraText, extraTooLong]);
   /**
    * 読めない項目だけを編集したときは、読めた日付が同じなら同じ配列を使う（暦・期間の結果・全件コピーの関数を作り直さず、
    * コピー中の状態を捨てないように）。日付は「2026-10-26」の形にそろえてあるので、つないだ文字列で同じかを判断できる
@@ -71,8 +73,7 @@ export default function BusinessDays() {
           {/** 入力欄の上に「元に戻す」などのボタンが並ぶため、label ではなく div で囲む（見出しのクリックでボタンが押されないように） */}
           <div className="field">
             <span className="field-label">会社独自の休日（1行に1日付）</span>
-            {/** 長い一覧を普通の textarea で描画すると画面が止まるため、表示を先頭までにする */}
-            <LargeTextInput label="会社独自の休日（1行に1日付）" className="code code-short" value={extraText} onChange={setExtraText} placeholder={'2026-08-13\n2026-08-14'} />
+            <LargeTextInput limit={MAX_EXTRA_INPUT} label="会社独自の休日（1行に1日付）" className="code code-short" value={extraText} onChange={setExtraText} placeholder={'2026-08-13\n2026-08-14'} />
             {/** 読めない項目が大量・長大でも表示が重くならないよう、解析側で件数と1件の長さを制限した抜粋だけを示す */}
             {extra.invalidCount > 0 && (
               <ErrorText
@@ -96,9 +97,11 @@ export default function BusinessDays() {
             ]}
           />
           <div className="stack">
-            {tab === 'range' && <RangeTab cal={cal} today={today} />}
-            {tab === 'add' && <AddTab cal={cal} today={today} />}
-            {tab === 'month' && <MonthTab cal={cal} today={today} />}
+            {/** 祝日一覧は独自休日を使わないため、上限を超えても表示する */}
+            {extraTooLong && tab !== 'holidays' && <ErrorText message={EXTRA_TOO_LONG} />}
+            {!extraTooLong && tab === 'range' && <RangeTab cal={cal} today={today} />}
+            {!extraTooLong && tab === 'add' && <AddTab cal={cal} today={today} />}
+            {!extraTooLong && tab === 'month' && <MonthTab cal={cal} today={today} />}
             {tab === 'holidays' && <HolidaysTab today={today} />}
           </div>
         </div>
