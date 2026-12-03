@@ -4,7 +4,7 @@
  *
  * - [R006] 入力の保存と消去：入力を localStorage に保存せず、タブ内（sessionStorage）だけに残すこと。機密値・編集履歴を含む全消去、西暦入力の保存先と復元
  * - [R007] 保存と全消去の競合：全消去通知を遅らせても、通知前の編集が入力を書き戻さないこと
- * - [R061] 表示設定の部分更新：曜日・タイムゾーン・パスワードの変更で別タブの無関係な変更を保ち、古い画面から最後のタイムゾーンを削除しないこと
+ * - [R061] 表示設定の部分更新：曜日・タイムゾーン・パスワード・CSVの変更で別タブの無関係な変更を保ち、古い画面から最後のタイムゾーンを削除しないこと
  * - [R011] 離れていた間の全消去：別のページへ移動していたタブに戻っても、その間の全消去より前の入力を復元しないこと。起動時に削除できないときは入力画面を出さず、再試行後に空欄で再開すること（あわせて `src/lib/storage/index.test.ts`・`src/lib/storage/clear.test.ts`）
  * - [R013] 古いキーの整理：以前の版が残したキー（localStorage の入力・保存設定・名前空間のない表示設定）と、削除したツールの入力・設定を起動時に消し、入力や設定として読まないこと。
  *   新しく開いたタブが古いキーを消しても、開いているほかのタブを全消去させないこと。テーマを初期値へ戻すと別タブにも反映すること。ツールIDが予約した先頭と重ならないこと（あわせて `src/lib/storage/index.test.ts`・`src/lib/storage/preferences.test.ts`・`src/registry.test.ts`）
@@ -13,6 +13,43 @@ import { expect, test } from './fixtures';
 import type { Locator, Page } from '@playwright/test';
 import { CROSS_BROWSER } from './tags';
 import { clickClearAll, openNavigation } from './app';
+import { pickFile } from './files';
+
+test('CSVの部分更新：古い画面からのファイル選択と入れ替えでも、選んだ向きと区切りを保存する', CROSS_BROWSER, async ({ page, context }) => {
+  await page.goto('./#/csv');
+  const other = await context.newPage();
+  await other.goto('./#/csv');
+  await other.getByRole('combobox', { name: '区切り文字', exact: true }).selectOption('\t');
+  await other.getByRole('button', { name: 'JSON → CSV', exact: true }).click();
+  await pickFile(page, 'review.csv', 'name,value\na,1');
+  await expect(page.getByRole('button', { name: '⇄ 入れ替え', exact: true })).toBeEnabled();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('dev-toolbox:pref:csv:dir') ?? '"csv2json"'))).toBe('csv2json');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('dev-toolbox:pref:csv:c2j') ?? '{"delimiter":","}').delimiter)).toBe(',');
+  await other.getByRole('combobox', { name: '区切り文字', exact: true }).selectOption('\t');
+  await page.getByRole('button', { name: '⇄ 入れ替え', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'JSON → CSV', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('dev-toolbox:pref:csv:j2c') ?? '{"delimiter":","}').delimiter)).toBe(',');
+});
+
+test('CSVの部分更新：別タブの型変換・数式対策の設定を操作やファイル選択で上書きしない', CROSS_BROWSER, async ({ page, context }) => {
+  await page.goto('./#/csv');
+  const other = await context.newPage();
+  await other.goto('./#/csv');
+  await other.getByRole('checkbox', { name: '数値・真偽値に変換', exact: true }).uncheck();
+  await page.getByRole('combobox', { name: '区切り文字', exact: true }).selectOption('\t');
+  await expect(page.getByRole('checkbox', { name: '数値・真偽値に変換', exact: true })).not.toBeChecked();
+  await other.getByRole('checkbox', { name: '空行を飛ばす', exact: true }).uncheck();
+  await pickFile(page, 'review.csv', 'name,value\na,1');
+  await expect(page.getByRole('combobox', { name: '区切り文字', exact: true })).toHaveValue(',');
+  await expect(page.getByRole('checkbox', { name: '空行を飛ばす', exact: true })).not.toBeChecked();
+  await page.getByRole('button', { name: 'JSON → CSV', exact: true }).click();
+  await other.getByRole('button', { name: 'JSON → CSV', exact: true }).click();
+  await other.getByRole('checkbox', { name: '数式を無効化（Excel対策）', exact: true }).uncheck();
+  await page.getByRole('checkbox', { name: 'すべてクォート', exact: true }).check();
+  await expect(page.getByRole('checkbox', { name: '数式を無効化（Excel対策）', exact: true })).not.toBeChecked();
+  await page.reload();
+  await expect(page.getByRole('checkbox', { name: '数式を無効化（Excel対策）', exact: true })).not.toBeChecked();
+});
 
 /** このアプリの入力（:input:）と、入力を保存する設定（:setting:。今の版は持たない）のキー */
 const storedKeys = (page: Page) => page.evaluate(() => {

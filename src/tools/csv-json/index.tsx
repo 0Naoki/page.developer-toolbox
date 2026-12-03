@@ -43,7 +43,7 @@ const SAMPLE_CSV = `社員番号,氏名,部署,入社日,在籍
 export default function CsvJson() {
   const {
     direction, setDirection, input, editInput, replaceInput, inputRevision, fileLoader,
-    csvOptions, setCsvOptions, jsonOptions, setJsonOptions, encoding, setEncoding, bom, setBom,
+    csvOptions, updateCsvOptions, jsonOptions, updateJsonOptions, encoding, setEncoding, bom, setBom,
     calculation, result, swapTooLarge, swap,
   } = useCsvJson();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -112,8 +112,8 @@ export default function CsvJson() {
             value={direction === 'csv2json' ? csvOptions.delimiter : jsonOptions.delimiter}
             onChange={(e) => {
               const d = e.target.value as Delimiter;
-              if (direction === 'csv2json') setCsvOptions({ ...csvOptions, delimiter: d });
-              else setJsonOptions({ ...jsonOptions, delimiter: d });
+              if (direction === 'csv2json') updateCsvOptions({ delimiter: d });
+              else updateJsonOptions({ delimiter: d });
             }}
           >
             {DELIMITERS.map((d) => (
@@ -125,17 +125,17 @@ export default function CsvJson() {
         </label>
         {direction === 'csv2json' ? (
           <>
-            <Check label="1行目は項目名" checked={csvOptions.header} onChange={(v) => setCsvOptions({ ...csvOptions, header: v })} />
-            <Check label="数値・真偽値に変換" checked={csvOptions.inferTypes} onChange={(v) => setCsvOptions({ ...csvOptions, inferTypes: v })} />
-            <Check label="空行を飛ばす" checked={csvOptions.skipEmptyLines} onChange={(v) => setCsvOptions({ ...csvOptions, skipEmptyLines: v })} />
+            <Check label="1行目は項目名" checked={csvOptions.header} onChange={(v) => updateCsvOptions({ header: v })} />
+            <Check label="数値・真偽値に変換" checked={csvOptions.inferTypes} onChange={(v) => updateCsvOptions({ inferTypes: v })} />
+            <Check label="空行を飛ばす" checked={csvOptions.skipEmptyLines} onChange={(v) => updateCsvOptions({ skipEmptyLines: v })} />
             <Check
               label="区切り後の空白を無視"
               checked={csvOptions.skipInitialSpace}
-              onChange={(v) => setCsvOptions({ ...csvOptions, skipInitialSpace: v })}
+              onChange={(v) => updateCsvOptions({ skipInitialSpace: v })}
             />
             <label>
               インデント
-              <select value={csvOptions.indent} onChange={(e) => setCsvOptions({ ...csvOptions, indent: Number(e.target.value) })}>
+              <select value={csvOptions.indent} onChange={(e) => updateCsvOptions({ indent: Number(e.target.value) })}>
                 <option value={2}>2</option>
                 <option value={4}>4</option>
                 <option value={0}>圧縮</option>
@@ -144,17 +144,17 @@ export default function CsvJson() {
           </>
         ) : (
           <>
-            <Check label="項目名の行を出力" checked={jsonOptions.header} onChange={(v) => setJsonOptions({ ...jsonOptions, header: v })} />
-            <Check label="入れ子を列に展開" checked={jsonOptions.flatten} onChange={(v) => setJsonOptions({ ...jsonOptions, flatten: v })} />
-            <Check label="すべてクォート" checked={jsonOptions.quoteAll} onChange={(v) => setJsonOptions({ ...jsonOptions, quoteAll: v })} />
+            <Check label="項目名の行を出力" checked={jsonOptions.header} onChange={(v) => updateJsonOptions({ header: v })} />
+            <Check label="入れ子を列に展開" checked={jsonOptions.flatten} onChange={(v) => updateJsonOptions({ flatten: v })} />
+            <Check label="すべてクォート" checked={jsonOptions.quoteAll} onChange={(v) => updateJsonOptions({ quoteAll: v })} />
             <Check
               label="数式を無効化（Excel対策）"
               checked={jsonOptions.escapeFormulas}
-              onChange={(v) => setJsonOptions({ ...jsonOptions, escapeFormulas: v })}
+              onChange={(v) => updateJsonOptions({ escapeFormulas: v })}
             />
             <label>
               改行
-              <select value={jsonOptions.newline} onChange={(e) => setJsonOptions({ ...jsonOptions, newline: e.target.value as '\n' | '\r\n' })}>
+              <select value={jsonOptions.newline} onChange={(e) => updateJsonOptions({ newline: e.target.value as '\n' | '\r\n' })}>
                 <option value={'\r\n'}>CRLF（Windows）</option>
                 <option value={'\n'}>LF</option>
               </select>

@@ -24,8 +24,10 @@ import type { Direction } from './csvFormat';
 export function useCsvJson() {
   const [direction, setDirection] = usePreference<Direction>('csv:dir', 'csv2json', oneOf('csv2json', 'json2csv'));
   const [input, setInput] = useInput('csv');
-  const [csvOptions, setCsvOptions] = usePreference<CsvToJsonOptions>('csv:c2j', DEFAULT_CSV_TO_JSON, isCsvToJsonOptions);
-  const [jsonOptions, setJsonOptions] = usePreference<JsonToCsvOptions>('csv:j2c', DEFAULT_JSON_TO_CSV, isJsonToCsvOptions);
+  const [csvOptions, saveCsvOptions] = usePreference<CsvToJsonOptions>('csv:c2j', DEFAULT_CSV_TO_JSON, isCsvToJsonOptions);
+  const [jsonOptions, saveJsonOptions] = usePreference<JsonToCsvOptions>('csv:j2c', DEFAULT_JSON_TO_CSV, isJsonToCsvOptions);
+  const updateCsvOptions = (patch: Partial<CsvToJsonOptions>) => saveCsvOptions((previous) => ({ ...previous, ...patch }));
+  const updateJsonOptions = (patch: Partial<JsonToCsvOptions>) => saveJsonOptions((previous) => ({ ...previous, ...patch }));
   const [encoding, setEncoding] = usePreference<TextEncodingName>('csv:encoding', 'utf-8', oneOf('utf-8', 'shift_jis'));
   const [bom, setBom] = usePreference('csv:bom', true, isBoolean);
   /** 編集履歴を作り直して入力を置き換える。読み終えたファイルの内容にも使うため、ファイルの読み込みは止めない */
@@ -43,9 +45,10 @@ export function useCsvJson() {
     decodeErrorMessage: () => 'ファイルを読み込めません。選んだ文字コードと、ファイルの文字コードが合っているか確認してください。',
     onLoaded: (text, file) => {
       replaceValue(text);
-      const next = optionsForFile(file.name, { direction, delimiter: csvOptions.delimiter });
-      if (next.direction !== direction) setDirection(next.direction);
-      if (next.delimiter !== csvOptions.delimiter) setCsvOptions({ ...csvOptions, delimiter: next.delimiter });
+      /** 拡張子で決まる項目だけを保存値へ適用し、拡張子が決めない項目は他タブの最新値を保つ。 */
+      const fromFile = optionsForFile(file.name);
+      if (fromFile.direction) setDirection(fromFile.direction);
+      if (fromFile.delimiter) updateCsvOptions({ delimiter: fromFile.delimiter });
     },
   });
 
@@ -79,14 +82,14 @@ export function useCsvJson() {
     replaceInput(result.output);
     const next = optionsForSwap(direction, { csv2json: csvOptions.delimiter, json2csv: jsonOptions.delimiter });
     setDirection(next.direction);
-    if (next.direction === 'csv2json' && next.delimiter !== csvOptions.delimiter) setCsvOptions({ ...csvOptions, delimiter: next.delimiter });
-    if (next.direction === 'json2csv' && next.delimiter !== jsonOptions.delimiter) setJsonOptions({ ...jsonOptions, delimiter: next.delimiter });
+    if (next.direction === 'csv2json') updateCsvOptions({ delimiter: next.delimiter });
+    else updateJsonOptions({ delimiter: next.delimiter });
   };
 
   return {
     direction, setDirection,
     input, editInput, replaceInput, inputRevision, fileLoader,
-    csvOptions, setCsvOptions, jsonOptions, setJsonOptions,
+    csvOptions, updateCsvOptions, jsonOptions, updateJsonOptions,
     encoding, setEncoding, bom, setBom,
     calculation, result, swapTooLarge, swap,
   };
